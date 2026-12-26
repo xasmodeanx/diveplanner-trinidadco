@@ -1,5 +1,0 @@
-# Trinidad Lake · South Shore
-
-This working copy of `xasmodeanx/diveplanner-trinidadco` on `codex/trinidad-south-shore` adapts the guest adventure and guide tools to Trinidad Lake, Colorado. Use [the site register](docs/SOURCES.md) for the lake pin, MySSI site and water data. A guide may choose a separate meeting. The [terrain model](docs/TERRAIN.md) illustrates the shore and uses invented underwater landmarks.
-
-The application, static fallback, artwork, planner, tests and operating notes have been updated. The [verification record](docs/engineering/VERIFICATION.md#trinidad-delivery) describes the Node and selected Chrome checks and the package. Check the base and branch tips, retest the exact merge tree with Node 24, Python 3 and Playwright, and retire this note before merging. Keep [open work](docs/engineering/ROADMAP.md#open-work) in the project records. A real phone scan, host verification, local access and qualified review remain separate from software testing. See [delivery and rollback](docs/RELEASE.md).
