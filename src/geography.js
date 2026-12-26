@@ -52,7 +52,7 @@ globalThis.TrinidadGeography = (() => {
   // Scenic cameras in feet. Look toward the lake on entry and the moving
   // shoreline on return. Skip shallow or exposed patches along the sightline.
   function approach(grid, surface, head) {
-    const dx = -114 - head.x, dz = -650 - head.z;
+    const dx = -114 - head.x, dz = -760 - head.z;
     const length = Math.hypot(dx, dz);
     const place = (d, y) => [head.x + (d * dx) / length, surface + y, head.z + (d * dz) / length];
     let start = 0;
@@ -98,5 +98,5 @@ globalThis.TrinidadGeography = (() => {
     }
     return null;
   }
-  return { restroom, road, approachRoad, trees, paths, north, landmarks, approach, closeView };
+  return { terrainEdition: 3, restroom, road, approachRoad, trees, paths, north, landmarks, approach, closeView };
 })();

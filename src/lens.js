@@ -98,6 +98,9 @@ globalThis.createCoveLens = function ({
   const walleye = scenery.walleyeHome;
   const byFish = (x, y, z) => walleye.clone().add(v(x, y, z)).toArray();
   const loose = [byFish(1.78, 1.05, -5.25), byFish(0, 0, 0)];
+  // Keep the buddy check clear of the bottom at low pool. Farther
+  // down the slope the camera follows the bed, including during the glide.
+  const checkY = Math.max(surface - 9, grid.surface(-123, -566) + 4);
   const shots = {
     meet: parking,
     pair: parking,
@@ -109,8 +112,8 @@ globalThis.createCoveLens = function ({
     point: cliff,
     float: approach.entry,
     sink: approach.descent,
-    check: [[-123, surface - 9, -566], [-120, surface - 13, -576]],
-    okay: [[-121, surface - 9, -568], [-118, surface - 13, -578]],
+    check: [[-123, checkY, -566], [-120, checkY - 4, -576]],
+    okay: [[-121, checkY, -568], [-118, checkY - 4, -578]],
     wall: [[gx - 18, f + 5.6, gz - 32], [gx - 9, f + 2.5, gz - 23]],
     shells: [[gx - 2.54, c + 1.03, gz + 1.68], [gx - 2.54, c + 0.07, gz + 1.13]],
     claws: [[gx - 1.76, c + 0.56, gz + 1.87], crab],
@@ -118,7 +121,7 @@ globalThis.createCoveLens = function ({
     fish: [[gx + .85, f + .94, gz + 2.35], rock],
     away: [[gx + .85, f + .94, gz + 2.35], [gx + 1.04, f + .92, gz - .86]],
     pass: [byFish(-4.5, 3.6, -.55), byFish(.6, 1.5, 6.8)],
-    dim: [[-27, 21, -870], [-23, 15, -885]],
+    dim: [[-27, grid.surface(-27, -870) + 6, -870], [-23, grid.surface(-23, -885) + 1.5, -885]],
     beam: [point(-4.2, 8.3, 6.9), point(-6.4, 7.45, 3.0)],
     branch: [point(-2.8, 7.4, 5.35), fork],
     trunk: [point(-10, 9, 21), point(0, 7.2, 0)],
@@ -685,3 +688,4 @@ globalThis.createCoveLens = function ({
   }
   return { go, render, end };
 };
+globalThis.createCoveLens.terrainEdition = 3;

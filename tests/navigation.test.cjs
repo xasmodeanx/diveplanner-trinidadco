@@ -36,12 +36,21 @@ test('JB-118 submerged track, stop, gas, oxygen, seek, caps and unit display', (
   }
   assert.equal(Buddy.clock(0.58, 0.9, 0), 957);
   const reference = Buddy.build(6177.53);
-  // JB-118. Independent integration of the reference track, in psi.
-  assert.ok(Math.abs(reference.sample(1).remainingBar / 0.06894757293168 - 1815.397) < 0.01);
+  // Independently integrate 27.5 min of travel and 3 min at 15 ft.
+  // Freshwater, 18 L/min, 77.4 ft³ at 3,000 psi. This exercises the
+  // example trajectory only, independently of a visitor’s plan.
+  let feet = 0;
+  for (let i = 0; i < 40000; i++) feet += 57.53 - Site.position((i + .5) / 40000)[1];
+  const metreMinutes = (27.5 * feet / 40000 + 15 * 3) * .3048;
+  const litres = 18 * (.81 * 30.5 + metreMinutes * .0980665) / 1.01325;
+  const expected = 3000 * (1 - litres / (77.4 * 28.316846592));
+  assert.ok(Math.abs(expected - 1980.400) < .01);
+  assert.ok(Math.abs(reference.sample(1).remainingBar / .06894757293168 - expected) < .01);
   const s = reference.sample(0.36);
   assert.equal(s.ndl.status, 'capped');
   assert.equal(Buddy.screen(s, false)[2], 'NDL ≥99 min');
-  assert.equal(reference.sample(.5).ndl.minutes, 68);
+  assert.equal(reference.sample(.5).ndl.status, 'capped');
+  assert.equal(Buddy.build(6190).sample(.5).ndl.minutes, 86);
   assert.equal(Buddy.screen({ ...s, ndl: { status: 'outside' } }, false)[2], 'NDL Limit exceeded');
   assert.equal(Buddy.screen({ ...s, ndl: { status: 'boundary', minutes: 0 } }, true)[2], 'NDL 0 min');
 });

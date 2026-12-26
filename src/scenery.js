@@ -535,7 +535,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
   const fishHome = (p, rise) => v(p.x, grid.surface(p.x, p.z) + rise, p.z);
   const walleyeHome = fishHome(Site.walleye, 1.43);
   const treeHome = fishHome(Site.snag, 7.5);
-  const gardenHome = fishHome(Site.garden, 3.5);
+  const gardenHome = fishHome(Site.garden, 3.2);
   function placeFlag({ x, z }) {
     const float = boats.getObjectByName('Dive flag');
     float.position.set((x - gx + 6) / 4, 0, (z - gz + 32) / 4);
@@ -549,8 +549,8 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     // Keep both wakes in open water alongside the model swim. The
     // positions and radii here are site feet, before the miniature scale.
     for (const [boat, angle, x, z, rx, rz] of [
-      [boat1Group, time * 0.034 - 0.55, 306, -640, 92, 133],
-      [jetSkiGroup, time * 0.029 + 2.43, -341, -823, 78, 146],
+      [boat1Group, time * 0.034 - 0.55, 306, -770, 92, 133],
+      [jetSkiGroup, time * 0.029 + 2.43, -380, -986, 70, 124],
     ]) {
       boat.position.set((x + rx * Math.sin(angle) - gx) / 4, 0,
         (z - rz * Math.cos(angle) - gz + 32) / 4);
@@ -568,7 +568,9 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
       } else {
         fish.visible = !action || (amongBranches && ['trunk', 'joke', 'circle', 'school'].includes(action));
         fish.position.copy(amongBranches ? treeHome : gardenHome);
-        fish.position.add(v(wide * Math.sin(phase), (i % 5) * .56 + .35 * Math.sin(phase * 2),
+        // The garden school has less vertical room at low water.
+        const spacing = amongBranches ? .56 : .37;
+        fish.position.add(v(wide * Math.sin(phase), (i % 5) * spacing + .35 * Math.sin(phase * 2),
           4.55 * Math.cos(phase) + (i % 2) * .94));
         fish.rotation.y = Math.atan2(4.55 * Math.sin(phase), wide * Math.cos(phase));
       }
@@ -584,3 +586,4 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
   }
   return { treesLayerGroup, fork, boats, animals, walleyeHome, placeFlag, update, cliff, rocks: siteGroup };
 };
+globalThis.createScenery.terrainEdition = 3;

@@ -46,10 +46,10 @@ test('JB-021 JB-025 JB-030 the pool moves the shoreline while the pin and featur
   assert.deepEqual(reference.parking, { x: 0, z: 0 });
   assert.deepEqual(site.snag, { x: 38, z: -988 });
   for (const [level, x, z] of [
-    [6170, -82.0601, -113.0365],
-    [6177.53, -72.5464, 23.4642],
-    [6181.32, -34.9910, 86.3268],
-    [6190, 215.3404, 169.1901],
+    [6170, -87.7938, -195.3030],
+    [6177.53, -72.3958, 25.6250],
+    [6181.32, -42.0390, 81.0266],
+    [6190, 215.5399, 169.2090],
   ]) {
     const marks = geo.landmarks(grid, site, level);
     assert.ok(Math.hypot(marks.inlet.x - x, marks.inlet.z - z) < 0.02);
@@ -58,10 +58,12 @@ test('JB-021 JB-025 JB-030 the pool moves the shoreline while the pin and featur
       assert.deepEqual(marks[key], reference[key]);
   }
   // Display controls only. The shoreline in the screenshot has no established pool date.
-  assert.ok(Math.abs(grid.surface(0, 0) - 57.97) < 0.01);
+  assert.ok(Math.abs(grid.surface(0, 0) - 57.98) < 1e-6);
   assert.ok(grid.surface(0, 0) < 6181.32 - 6120);
-  for (const feet of [6170, 6177.53, 6177.96, 6177.97, 6181.32, 6190])
+  for (const feet of [6170, 6177.53, 6177.96, 6177.97, 6177.98, 6178.27, 6178.28, 6181.32, 6190]) {
     assert.equal(site.pinExposed(feet), feet < 6120 + grid.surface(0, 0));
+    assert.equal(site.pointExposed(feet), feet < 6120 + grid.surface(reference.bluff.x, reference.bluff.z));
+  }
 });
 
 test('JB-032 JB-205 the surface view over the tree looks back toward the South Shore pin', () => {

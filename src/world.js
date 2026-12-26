@@ -328,7 +328,7 @@ globalThis.DiveWorld = (() => {
                 length(Math.abs(start.y - end.y)) +
                 ' · ' +
                 course(start, end)
-            : 'Model depth ≈ ' + point(start) + ' · Pick a second point',
+            : 'Model · About ' + point(start) + ' · Pick a second point',
         );
       }
       if (!globalThis.CoveCompass) return set('Explore the shore');

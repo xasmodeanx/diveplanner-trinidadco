@@ -1,5 +1,11 @@
 # Trinidad Lake release notes
 
+## Trinidad 3 · South Shore depths
+
+- Explore shows a longer shelf west of the pin, a steeper drop to the east and a broader river channel. [Fishing contours, dated photos and the old river map](docs/TERRAIN.md#from-fishing-contours-to-a-local-bed) informed the estimate. Actual depths remain unverified.
+- The buddies, scenic views and example replay follow the revised bed. At Reset the swim reaches 27.88 ft. Existing invitations and personal limits keep their values.
+- New checks compare both banks, the low-water island, the width of the channel and the area flooded between levels. Whole lake keeps the three aerials, north shore and dam.
+
 ## Trinidad 2 · Whole lake
 
 - Open **Whole lake** in Explore or use [the lake link](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake). Visit the river inlet, Carpios Ridge, the dam, two coves, the boat ramp and the South Shore pin. Pan, zoom, turn off labels or try 3D land.

@@ -11,7 +11,7 @@ const CoveProfile = ((site, engine) => {
     if (!fits(total) || stop === null || !(stop > 0.86 && stop < 1))
       throw new RangeError('Expected 20–45 minutes in whole seconds and a return stop');
     // Keep the vertical entry, circuit, safety stop and two-minute exit fixed.
-    // Scale only travel along the shelf. The reference swim has 19 travel minutes.
+    // Scale only travel to and from the tree. The reference swim has 19 travel minutes.
     const circuit = 5,
       travel = total - 1 - circuit - hold - 2;
     const outbound = (n) => 1 + Math.round((n * travel * 60) / 19) / 60;
@@ -19,11 +19,11 @@ const CoveProfile = ((site, engine) => {
     const stages = [
       [0, 0, 'Descent off shore'],
       [1, 0, 'Swim out'],
-      [outbound(3), 0.14, 'Toward the shelf'],
-      [outbound(6), 0.245, 'Along the shelf'],
+      [outbound(3), 0.14, 'Down the slope'],
+      [outbound(6), 0.245, 'Toward the tree'],
       [outbound(9), 0.36, 'Circle the tree'],
       [inbound(9), 0.64, 'Turn for home'],
-      [inbound(12), 0.755, 'Back along the shelf'],
+      [inbound(12), 0.755, 'Back up the slope'],
       [inbound(16), 0.86, 'Rise to stop'],
       [total - 2 - hold, stop, 'Safety stop', 'hold'],
       [total - 2, stop, 'Final ascent'],
@@ -42,7 +42,10 @@ const CoveProfile = ((site, engine) => {
       // Preserve the bends, the far side and both depth extremes of the tilted loop.
       const splits = new Set(site.knots.flatMap(([t]) => [t, 1 - t]));
       if (a.t === 0.36) for (const t of site.circuitExtrema) splits.add(t);
-      const count = Math.ceil((b.t - a.t) * 476);
+      // Spend more of the 512-point budget on the sharper approach
+      // bends. The 19.5 ft circle needs only 68 chords for <0.03 ft error.
+      const density = a.t === 0.36 ? 240 : 590;
+      const count = Math.ceil((b.t - a.t) * density);
       for (let j = 1; j < count; j++) splits.add(a.t + ((b.t - a.t) * j) / count);
       for (const t of [...splits].sort((l, r) => l - r)) {
         if (t <= a.t + 1e-6 || t >= b.t - 1e-6) continue;

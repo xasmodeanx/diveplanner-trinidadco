@@ -45,6 +45,9 @@ globalThis.CoveAtlas = (() => {
   let grid, basin;
   const rasters = new Map();
   function ready() {
+    // A tour or a unit change can ask for a map before the scene starts.
+    if (!Site.matchesTerrain(globalThis.readTrinidadTerrain, globalThis.TrinidadGeography))
+      throw Error('Missing or outdated relief');
     if (!grid) grid = readTrinidadTerrain(TrinidadGrid);
     // The full frame extends outside the fine tile. Never cache a map
     // made with its clamped edge while waiting for the wider basin.
@@ -290,5 +293,5 @@ globalThis.CoveAtlas = (() => {
     const stop = ['inlet', 'snag', 'wall', 'rocks', 'inlet'][Outing.goals.indexOf(goal)];
     return Math.max(0, sequence(goal).indexOf(stop));
   }
-  return { sequence, destination, projection, replayRelief, draw, tour, ready };
+  return { terrainEdition: 3, sequence, destination, projection, replayRelief, draw, tour, ready };
 })();

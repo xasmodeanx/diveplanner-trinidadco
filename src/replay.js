@@ -341,7 +341,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     if (cove)
       el(
         'p',
-        'The example follows the illustrated route at the recreation pool. Five minutes take you around the tree. Changing total time changes the pace along the shelf. Entry, the circuit, the stop and final ascent keep their timing.',
+        'The example follows the illustrated route at the recreation pool. Five minutes take you around the tree. Changing total time changes the pace to and from the tree. Entry, the circuit, the stop and final ascent keep their timing.',
         assumptions,
       );
     if (team)
@@ -509,7 +509,7 @@ function replayTrack(el, board) {
       for (const [x, y, title] of [
         [9, 30, 'South Shore'],
         [153, 89, 'Shale shelf'],
-        [211, 51, 'Tree'],
+        [216, 92, 'Tree'],
         [214, 13, 'N →'],
       ]) {
         const text = shape(

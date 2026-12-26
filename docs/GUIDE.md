@@ -1,6 +1,6 @@
 # Visiting Trinidad Lake · South Shore
 
-[Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) and look for **Trinidad 2**. Use the invitation for your outing, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
+[Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) and look for **Trinidad 3**. Use the invitation for your outing, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
 
 ## Show your class the shore
 
@@ -34,14 +34,16 @@ Choose **Explore on my own → View options → Water → Reset level** to start
 | South Shore | Look across the shore | The pale strip of gravel by the fixed lake pin. |
 | Water’s edge | Face the shore from the water | The moving line where ripples meet gravel. |
 | The point | See the point from the water | The narrow tip that divides two curves of the shore when exposed. |
-| Sunken tree | Look ashore from the surface | Face south toward the pin. The point is on your left when exposed. |
+| Sunken tree | Look ashore from the surface | Face south toward the pin. The gravel point east of the pin is on your left when exposed. |
 | Shale shelf | Look along the shelf | Stripes in the illustrated rock and the slope below. |
 
 Drag to look around. Reopen **Shore guide** to return to the first angle or list. The house restores the overview. The depth and water temperature beside **Bubbles & Wink** follow the buddies. **My dive** follows you in Free swim.
 
-After you find the point, choose **View options → Water → Dec 25, 2026**. Look again from above the tree. Water covers both the point and the pin in this example. **Reset level** restores the 6,177.53 ft recreation pool and clears measurements. **View options → Map layers → Illustrated shelves** compares the rock with the slope. Measure hides the shelves. If a shelf covered the spot, pick it again on the exposed bed. Read the description under **Sunken tree** if graphics are unavailable.
+After you find the point, choose **View options → Water → Dec 25, 2026**. Look again from above the tree. Water covers both the point and the pin in this example. **Point underwater** explains why the marker disappears. **Reset level** restores the 6,177.53 ft recreation pool and clears measurements. **View options → Map layers → Illustrated shelves** compares the rock with the slope. Measure hides the shelves. If a shelf covered the spot, pick it again on the exposed bed. Read the description under **Sunken tree** if graphics are unavailable.
 
-The dashed swim, tree, ledges, depths and wildlife encounters are examples. The group supplied the [lake pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334). Confirm legal parking and the actual water entry and exit when you arrive. A map app may stop short of the pin. Follow posted signs.
+At **Reset level**, use the house button to look north. In **View options → Map layers**, make sure **Contours** is on. The shallows extend farther west of the pin. East of it, the bottom drops sooner. The lines describe an [estimated lakebed](TERRAIN.md#from-fishing-contours-to-a-local-bed). Fishing contours, dated shorelines and the old river course helped shape it.
+
+The dashed swim, tree, ledges and wildlife encounters are examples. The group supplied the [lake pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334). Confirm legal parking and the actual water entry and exit when you arrive. A map app may stop short of the pin. Follow posted signs.
 
 ## Join the dive
 
@@ -52,7 +54,7 @@ Choose **Adventure with Bubbles** or add `#adventure` to the site address to mee
 - **Explore on my own** opens the South Shore model. Select **Whole lake** for the aerial photos. Choose **Shore guide** for a closer look. Pick a place, meet Wink and Bubbles, try the Tree hunt or look through the wildlife and stories. Close the guide with the X to see the full map. Find **Restroom** at South Shore Trailhead, inland from the pin. Tap a car, flag or tree or find it under a nearby landmark. Choose **Thermocline** to compare seasons at seven depths. Move the **Visibility** slider to see when the tree comes into view. Try **High** and **Low** in **Lake level** to follow the shoreline. The house icon restores the overview. Open **View options → Water** to choose Clear water, Lake water or Cutaway. Hold a spot on the lake bed to inspect its depth.
 - **About Trinidad Lake** beside Settings credits Jason Barnett and explains the simulation and its limits. Under **Settings** switch between Imperial and Metric or Light and Dark. A tool with its own input units keeps the scale you choose there.
 
-In Measure, each pair makes a leg. Use Legs to compare a course and its reverse or adjust your kick calibration. A long press or right-click inspects one point. A leg is a straight line between endpoints. Its endpoint depth tells you nothing about the deepest place in between.
+In **Measure**, each pair of points makes a leg. Open **Legs** to see the estimated depth or height above water at each end, compare a course and its reverse or adjust your kick calibration. A long press or right-click inspects one point. A leg is a straight line between endpoints. Its endpoint depth tells you nothing about the deepest place in between.
 
 In **Free swim**, hold the water to swim and drag to steer. Aim up or down to change depth. Release to stop moving. With a keyboard use the arrows to steer and W to swim. Look up to see light ripple through the surface. Bubbles and Wink follow their route. You can swim after them or go your own way.
 

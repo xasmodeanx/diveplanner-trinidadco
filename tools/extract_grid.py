@@ -4,7 +4,7 @@ import base64
 import hashlib
 import heapq
 import json
-from math import cos, exp, hypot, pi, sin
+from math import cos, exp, hypot, pi
 from pathlib import Path
 import struct
 import sys
@@ -87,44 +87,114 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def shore(x):
-    # Interpreted edges in local feet. Dates match daily gauge values, not an
-    # instantaneous survey. The middle curve follows the supplied shoreline shape.
-    shoals = [(-2850, 260), (-1700, 0), (-1050, -100), (-745, -70),
-                    (-470, -125), (-440, -298), (-385, -326), (-325, -445),
-                    (-260, -442), (-200, -382), (-80, -360), (-20, -394),
-                    (-19, -467), (6, -520), (96, -540), (146, -511),
-                    (203, -412), (279, -408), (398, -492), (505, -524),
-                    (558, -470), (597, -293), (711, -285), (1150, -1050),
-                    (1920, -1150), (2160, -720), (2580, -1500)]
-    # A near-vertical reach of shore should not produce a wall running
-    # hundreds of feet offshore. Soften only the inferred low-water edge.
-    weights = [(dx, exp(-0.5 * (dx / 34) ** 2)) for dx in range(-100, 101, 5)]
-    low = sum(w * along(x + dx, shoals) for dx, w in weights) / sum(w for _, w in weights)
-    reference = along(x, [(-2850, 565), (-1760, 285), (-1150, 160), (-889, 184),
-                          (-707, 72), (-505, -2), (-435, -59), (-386, -71),
-                          (-344, 26), (-269, 70), (-202, 66), (-105, 38), (-47, 17),
-                          (0, -7), (40, -38), (86, -94), (108, -119), (119, -97),
-                          (127, -19), (146, 16), (198, 36), (282, 43), (335, 22),
-                          (415, -18), (555, -188), (756, -134), (802, -252),
-                          (888, -647), (1160, -922), (1740, -986), (2000, -412),
-                          (2230, -487), (2520, -1260)])
-    middle = along(x, [(-2850, 620), (-1770, 350), (-1110, 160), (-900, 205),
-                       (-692, 55), (-435, -2), (-362, 43), (-265, 92), (-133, 71),
-                       (-50, 50), (0, 33), (52, 2), (104, -37), (119, 27), (170, 52),
-                       (245, 56), (350, 38), (417, -6), (553, -161), (749, -91),
-                       (796, -200), (898, -591), (1120, -878), (1760, -930),
-                       (2000, -310), (2240, -408), (2500, -1230)])
-    high = along(x, [(-2850, 690), (-2120, 647), (-1750, 423), (-1115, 211),
-                     (-967, 296), (-819, 153), (-661, 47), (-554, 51), (-479, 128),
-                     (-292, 169), (-110, 140), (52, 99), (241, 84), (380, 16),
-                     (565, -137), (776, -29), (812, -164), (846, -485),
-                     (1040, -855), (1630, -854), (1860, -91), (2116, -209),
-                     (2400, -457), (2500, -1150)])
-    # A gently crowned, low gravel access track, flanked by a shallow backwater.
-    road = road_z(x)
-    middle = max(reference + 6, middle)
-    return min(low, reference - 12), reference, middle, max(middle + 8, high), road
+# Interpreted banks from the three co-registered NAIP flights. Local east,
+# south in feet. Each pair of lines bounds the main pool, not every inlet.
+# See docs/TERRAIN.md for the dates, gauge statistics and review stations.
+LOW, MID, HIGH = 6164.29, 6179.62, 6182.87
+NORTH_2013 = [
+    (-2900, -1420), (-2520, -1540), (-2420, -1620), (-2400, -1760), (-2370, -1800),
+    (-2230, -1860), (-2100, -1850), (-2020, -1890), (-1900, -2000), (-1700, -2240),
+    (-1500, -2360), (-1200, -2610), (-1000, -2650), (-980, -2930),
+    (-930, -2940), (-800, -2780), (-690, -2690), (-550, -2640),
+    (-500, -2550), (-390, -2570), (-300, -2440), (-100, -2250),
+    (-10, -2170), (110, -2140), (180, -2190), (320, -2100),
+    (490, -2060), (720, -2070), (740, -2695), (920, -2820),
+    (1020, -2780), (1140, -2735), (1180, -2690), (1220, -2520), (1330, -2440),
+    (1500, -2380), (1540, -2300), (1600, -2300), (1680, -2330),
+    (1720, -2370), (1780, -2470), (1900, -2550),
+    (2000, -2610), (2100, -2700), (2260, -2560), (2420, -2390), (2480, -2300),
+    (2610, -2200), (2720, -2080), (2740, -1730), (2900, -1720),
+]
+SOUTH_2013 = [
+    (-2900, 100), (-2780, 100), (-2760, 205), (-2700, 180), (-2620, 35),
+    (-2440, -20), (-2290, -70), (-2100, -110), (-2060, -195), (-1900, -235),
+    (-1790, -300), (-1610, -290), (-1500, -155), (-1370, -25), (-1220, -50),
+    (-960, -125), (-790, -85), (-490, -165), (-440, -320), (-380, -335),
+    (-325, -460), (-270, -470), (-200, -405), (-80, -365), (-49, -380),
+    (-38, -515), (-20, -525), (60, -550), (105, -560), (145, -525), (205, -430),
+    (275, -420), (390, -490), (540, -540), (560, -505), (568, -300),
+    (690, -345), (760, -495), (900, -705), (1080, -910), (1260, -916),
+    (1360, -980), (1500, -1040),
+    (2000, -1110), (2060, -1030), (2066, -865), (2100, -885), (2180, -860), (2220, -950),
+    (2270, -1180),
+    (2340, -1370), (2680, -1580), (2720, -1545), (2780, -1290), (2900, -1280),
+]
+# A small detached patch of dry ground west of the point at low water.
+ISLAND = [
+    (-1670, -745), (-1540, -820), (-1420, -895), (-1360, -880),
+    (-1230, -945), (-1190, -910), (-1210, -820), (-1330, -805),
+    (-1420, -765), (-1550, -730), (-1670, -745),
+]
+NORTH_2023 = [
+    (-2900, -1480), (-2600, -1590), (-2560, -1690), (-2540, -2045), (-2300, -1920),
+    (-2120, -1900), (-1940, -2045), (-1880, -2120), (-1680, -2335),
+    (-1600, -2380), (-1540, -2430), (-1430, -2530),
+    (-1190, -2710), (-1100, -2740), (-1080, -3120), (-940, -3110),
+    (-730, -2930), (-600, -2880), (-460, -2850), (-310, -2760), (-210, -2680),
+    (-130, -2470), (-60, -2450), (0, -2330), (150, -2320),
+    (295, -2170), (450, -2130), (500, -2150), (520, -2870),
+    (560, -2810), (620, -2680), (835, -2800), (880, -2950), (1020, -2810),
+    (1140, -2850), (1200, -2720), (1240, -2710), (1280, -2495),
+    (1380, -2450), (1520, -2420), (1640, -2380), (1720, -2430),
+    (1840, -2540), (1880, -2575), (1940, -2600), (1960, -2895), (2220, -2640),
+    (2560, -2305), (2680, -2180), (2910, -1950),
+]
+NORTH_2019 = [
+    (-2900, -1490), (-2600, -1640), (-2580, -1690), (-2560, -2070), (-2340, -1950),
+    (-2130, -1910), (-1940, -2070), (-1880, -2140), (-1680, -2350),
+    (-1600, -2390), (-1540, -2440), (-1440, -2545), (-1200, -2750), (-1140, -2760),
+    (-1120, -3130), (-900, -3120), (-720, -2950), (-420, -2870),
+    (-300, -2790), (-140, -2680), (-60, -2510), (100, -2370),
+    (220, -2310), (300, -2190), (480, -2155), (495, -2920),
+    (560, -2840), (620, -2700), (700, -2730), (825, -2850), (880, -2990), (1010, -2825),
+    (1140, -2860), (1200, -2730), (1240, -2725), (1280, -2520),
+    (1380, -2460), (1520, -2435), (1640, -2395), (1720, -2445),
+    (1840, -2550), (1880, -2585), (1940, -2610), (1960, -2920), (2200, -2680),
+    (2370, -2510), (2680, -2200), (2900, -1980),
+]
+SOUTH_2023 = [
+    (-2900, 375), (-2750, 590), (-2660, 610), (-2640, 180), (-2580, 105), (-2470, 140),
+    (-2460, 685), (-2250, 645), (-2090, 425), (-1780, 285), (-1700, 230),
+    (-1170, 195), (-950, 225), (-700, 55), (-450, 5), (-355, 70), (-265, 95),
+    (-133, 70), (-50, 50), (0, 33), (52, 2), (104, -37), (119, 27), (170, 52),
+    (245, 56), (350, 21), (417, -40), (553, -155), (740, -105), (760, -260), (800, -440),
+    (870, -580), (960, -695), (1040, -803), (1120, -855), (1260, -855),
+    (1340, -930), (1400, -972), (1500, -990), (1820, -1020), (1980, -980),
+    (2000, -590), (2060, -505), (2068, -250), (2220, -365), (2400, -640),
+    (2405, -1070), (2500, -1195), (2680, -1220), (2900, -1160),
+]
+SOUTH_2019 = [
+    (-2900, 650), (-2620, 625), (-2600, 165), (-2540, 125), (-2520, 665),
+    (-2485, 725), (-2481, 975), (-2450, 970), (-2445, 710),
+    (-2180, 645), (-2100, 470), (-1980, 400), (-1740, 350), (-1610, 335),
+    (-1170, 220), (-1050, 220), (-940, 295), (-810, 135), (-665, 55),
+    (-550, 50), (-460, 120), (-355, 90), (-245, 155), (-95, 115), (50, 85),
+    (246, 86), (380, 19), (560, -135), (760, -65), (800, -300), (840, -515),
+    (960, -645), (1040, -785), (1110, -840), (1310, -850), (1360, -925),
+    (1400, -960), (1500, -975), (1550, -975), (1630, -805), (1860, -845),
+    (1900, -515), (1940, -185), (1980, -180), (2100, -245), (2200, -330),
+    (2340, -445), (2416, -600), (2422, -1040), (2500, -1170),
+    (2600, -1195), (2680, -1200), (2900, -1110),
+]
+# Shape at the group pin from the undated reference, positioned for Reset.
+POINT = [
+    (-915, 175), (-707, 40), (-505, -20), (-435, -59), (-386, -71),
+    (-344, 26), (-269, 70), (-202, 66), (-105, 38), (-47, 17),
+    (0, -9), (40, -38), (86, -94), (108, -119), (119, -97),
+    (127, -19), (146, 16), (198, 36), (282, 43), (335, 10),
+    (415, -65), (555, -188), (756, -145), (820, -555),
+]
+
+# Approximate plan position of the pre-dam Purgatoire River, read from
+# USGS Trinidad (1951), 1:24,000. No old elevation is a modern sounding.
+RIVER = [
+    (-2960, 90), (-2590, -10), (-2170, -230), (-1980, -430),
+    (-1800, -830), (-1620, -1200), (-1430, -1450), (-1300, -1730),
+    (-1080, -1860), (-830, -1920), (-520, -1910), (-250, -1850),
+    (0, -1730), (230, -1520), (520, -1300), (740, -1130),
+    (1010, -1040), (1270, -1030), (1490, -1100), (1740, -1300),
+    (2040, -1560), (2250, -1930), (2380, -2290), (2640, -2640),
+]
 
 
 def road_z(x):
@@ -132,61 +202,171 @@ def road_z(x):
                      (272, 181), (703, 195), (1202, 216), (1530, 214), (1810, 188), (2630, 41)])
 
 
-def illustrated_floor(x, z, elevation):
-    """Limit deep water in this drawing. No surveyed bed is available.
+def line_at(x, line):
+    """Crossing and distance to the nearest segment for one grid column.
 
-    Preserve the shallow banks and the existing story around the tree.
-    Outside that scene, lift the broad trough progressively. Inside, round
-    the narrow hollow off above the zero-storage reference. All shape and
-    transition constants here are artistic. The separate regression checks
-    area and storage against whole-lake bounds, never point depths.
+    Using Z alone would project each narrow point into a long ridge. Search
+    in order of horizontal distance so we can stop once no closer line fits.
     """
-    if elevation >= 6150:
-        return elevation
-    radius = hypot(x / 220, max(0, -z - 980) / 100)
-    blend = smooth((radius - .6) / 1.9)
-    outer = elevation + 17.2 * ((6150 - elevation) / 48.2) ** 1.15
-    local = elevation if elevation >= 6123 else 6116 + 7 * exp((elevation - 6123) / 7)
-    return local + blend * (outer - local)
+    segments = []
+    for (xa, za), (xb, zb) in zip(line, line[1:]):
+        dx, dz = xb - xa, zb - za
+        gap = max(0, min(xa, xb) - x, x - max(xa, xb))
+        segments.append((gap * gap, x - xa, za, dx, dz, dx * dx + dz * dz))
+    segments.sort()
+
+    def distance(z):
+        best = float('inf')
+        for gap, u, za, dx, dz, square in segments:
+            if gap >= best:
+                break
+            v = z - za
+            t = max(0, min(1, (u * dx + v * dz) / square))
+            a, b = u - t * dx, v - t * dz
+            best = min(best, a * a + b * b)
+        return best ** .5
+
+    return along(x, line), distance
 
 
-def terrain(x, z, edges, point):
+def island_at(x):
+    # A separate shoreline is needed here. The main ground falls away
+    # again on the landward side of the low-water island.
+    _, distance = line_at(x, ISLAND)
+    cuts = sorted(za + (zb - za) * (x - xa) / (xb - xa)
+                  for (xa, za), (xb, zb) in zip(ISLAND, ISLAND[1:])
+                  if min(xa, xb) <= x < max(xa, xb))
+
+    def height(z):
+        d = distance(z)
+        if len(cuts) == 2 and cuts[0] <= z <= cuts[1]:
+            return LOW + .05 * d
+        return LOW - .06 * d
+
+    return height
+
+
+def shore(x):
+    south, south_dist = line_at(x, SOUTH_2013)
+    north, north_dist = line_at(x, NORTH_2013)
+    s_mid, s_mid_dist = line_at(x, SOUTH_2023)
+    n_mid, n_mid_dist = line_at(x, NORTH_2023)
+    s_high, s_high_dist = line_at(x, SOUTH_2019)
+    n_high, n_high_dist = line_at(x, NORTH_2019)
+    island = island_at(x)
+
+    # Retreat from the old river where the modern pool cuts across a bend.
+    # The deep band lies in open water, not at the bottom of a V-shaped cut.
+    def center(q):
+        s, n = along(q, SOUTH_2013), along(q, NORTH_2013)
+        span = s - n
+        return max(n + .25 * span, min(s - .25 * span,
+                                       .75 * along(q, RIVER) + .125 * (n + s)))
+
+    # Average along the bend, so that small headlands do not steer the river.
+    axis = sum(center(x + i * 40) * (7 - abs(i)) for i in range(-6, 7)) / 49
+    axis = max(north + 70, min(south - 70, axis))
+    # Relative relief below the July 2013 edge. The fishing chart suggests
+    # a shallower western reach, then a broad lower floor toward the dam.
+    relief = along(x, [(-2900, 22), (-1950, 27), (-1250, 31),
+                       (-400, 34), (800, 35), (1750, 36), (2900, 33)])
+    east = smooth((x + 540) / 740)
+    road = road_z(x)
+    ref = min(s_mid - 6, max(south + 8, along(x, POINT)))
+    spit = smooth((x + 1130) / 480) * smooth((810 - x) / 290)
+
+    def elevation(z, d):
+        if north <= z <= south:
+            # Approximate the shape visible on the fishing chart. A shelf
+            # extends farther on the west side of the bend. On the east the
+            # slope breaks earlier. Across the river the bank rises quickly.
+            if z < axis:
+                side = north_dist(z)
+                t = side / (side + axis - z)
+                fall = 1 - (1 - t) ** 3.5
+            else:
+                side = south_dist(z)
+                t = side / (side + z - axis)
+                west = .33 * t + .67 * smooth((t - .43) / .53)
+                drop = .22 * t + .78 * smooth(t / .56)
+                fall = west + (drop - west) * east
+            # A historic bend can run into the side of the present pool.
+            # Taper the available relief against both banks, including
+            # promontories on the opposite side of the section.
+            clearance = min(south_dist(z), north_dist(z))
+            bank_limit = 1 - (1 - min(1, clearance / 190)) ** 2
+            bed = LOW - relief * min(fall, bank_limit)
+            if -2350 < x < -500:
+                bed = max(bed, island(z))
+            return bed
+
+        # Above the lowest waterline, interpolate *between* the dated
+        # boundaries. Keep small separations where photo registration differs.
+        if z < north:
+            a, b, c = north_dist(z), n_mid_dist(z), n_high_dist(z)
+            within_mid, within_high = z >= n_mid, z >= n_high
+        else:
+            a, b, c = south_dist(z), s_mid_dist(z), s_high_dist(z)
+            within_mid, within_high = z <= s_mid, z <= s_high
+        if within_mid:
+            bank = LOW + (MID - LOW) * a / max(1, a + b)
+        elif within_high:
+            bank = MID + (HIGH - MID) * b / max(1, b + c)
+        else:
+            bank = HIGH + (6190.14 - HIGH) * c / max(1, c + d)
+        if z < north or not spit:
+            return bank
+
+        # Gravel point, road and the backwater visible behind it. The
+        # undated point shape is illustrative and only used near the pin.
+        ridge = max(s_high + 20, road)
+        local = along(z, [(south, LOW), (ref, 6177.53), (s_mid, MID),
+                          (s_high, HIGH), (ridge, 6184.9), (max(600, ridge + 180), 6190.2)])
+        if z > ridge:
+            centre = road + 130 - x * .057
+            local -= (9.9 * smooth((227 - x) / 301) * exp(-((z - centre) / 97) ** 2)
+                      * smooth((z - ridge) / 60))
+        local -= 6.5 * exp(-((x + 935) / 43) ** 2 - ((z - 250) / 157) ** 2)
+        return bank + spit * (local - bank)
+
+    return elevation
+
+
+# Limit the amount of ground flooding at once. The unadjusted valley and
+# upper bank both put more area into some elevation bands than the entire
+# reservoir has available. These monotone adjustments redistribute relief
+# within the unobserved ranges only. Each pair maps an initial estimate
+# to a revised bed elevation, feet NGVD 29. See docs/TERRAIN.md.
+LOWER = [
+    (6128.29, 6128.29), (6128.75, 6130), (6129.1, 6131),
+    (6130.1, 6133), (6131.2, 6134), (6134.59, 6136),
+    (6135.44, 6137), (6136, 6138), (6138.57, 6141),
+    (6140.2, 6142), (6142.6, 6143), (6144.8, 6144.8),
+]
+UPPER = [
+    (6182.87, 6182.87), (6183.62, 6185), (6184.45, 6186),
+    (6186.53, 6187), (6190.14, 6190.14),
+]
+
+
+def terrain(x, z, elevation, point):
     dem, d = point(x, z)
     if not d:
         return ORIGIN + dem
-    low, ref, middle, high, road = edges
-    channel = min(low - 526, -1380 + 128 * sin(x / 316))
-    # This is a schematic slope below the lowest exposed bank. Do not infer
-    # soundings, submerged objects, navigable courses or access from it.
-    depth_curve = [(channel, 6103), (low + (channel - low) * .55, 6124),
-                   (low, 6164.29), (ref, 6177.53), (middle, 6179.62), (high, 6182.87)]
-    ridge = max(high + 20, road)
-    depth_curve.extend([(ridge, 6184.9), (max(600, ridge + 180), 6190.2)])
-    south = along(z, depth_curve)
-    if z < channel:
-        south = 6103 + (channel - z) * .055
-    # Local shoals, the hollow west of the spit and silt texture. The small
-    # relief is artistic. Preserve continuity at the interpreted shorelines.
-    hollow = hypot((x + 165) / 205, (z + 144 - (x + 165) * -.27) / 92)
-    south -= 4.1 * smooth((1.09 - hollow) / .56)
-    south += .75 * exp(-((hollow - 1.10) / .16) ** 2)
-    if z > ridge:
-        west = smooth((227 - x) / 301) * smooth((x + 1080) / 180)
-        centre = road + 130 - x * .057
-        south -= 9.9 * west * exp(-((z - centre) / 97) ** 2) * smooth((z - ridge) / 60)
-    crossing = exp(-((x + 935) / 43) ** 2 - ((z - 250) / 157) ** 2)
-    south -= 6.5 * crossing
-    fine = .12 * sin(x / 7 + z / 5) + .07 * cos(z / 2.7 - x / 4.3)
-    ripple = .54 * cos(z / 23 + x / 48) + .62 * sin(x / 29) * cos(z / 17)
-    south += fine + smooth((ref - z) / 150) * ripple
-    # Outer shore and broad floor, feathered to the 3DEP land boundary.
-    bank = 6190.14 - min(87, d * .081)
-    south = min(south, 6190.14 - d * .009)
-    weight = smooth(d / 108) * smooth((z - channel + 1050) / 676)
-    if z < channel:
-        weight *= smooth((d - 120) / 460)
-    elevation = bank + (south - bank) * weight + max(0, dem - 70.14)
-    return illustrated_floor(x, z, elevation)
+    # Only soften the last few cells where the DEM was hydro-flattened.
+    bed = elevation(z, d)
+    bank = 6190.14 - d * .081
+    y = bank + (bed - bank) * smooth(d / 32) + max(0, dem - 70.14)
+    if LOWER[0][0] < y < LOWER[-1][0]:
+        return along(y, LOWER)
+    if MID < y < HIGH:
+        # A steeper last section spreads inundation away from HIGH.
+        # Both lake elevations still cross at their original banks.
+        t = (y - MID) / (HIGH - MID)
+        return MID + (y - MID) * (.70 + .30 * t)
+    if HIGH < y < UPPER[-1][0]:
+        return along(y, UPPER)
+    return y
 
 
 def tile(bounds):

@@ -6,7 +6,7 @@ Compare three aerial photos from the river inlet to Trinidad Dam. Then join Bubb
 
 [Run the site](#run-a-local-copy) · [Guest and guide instructions](docs/GUIDE.md) · [Site sources](docs/SOURCES.md) · [Release notes](CHANGELOG.md)
 
-Look for **Trinidad 2** on the welcome screen. A plain visit shows an example. Open the message from your guide for a particular outing.
+Look for **Trinidad 3** on the welcome screen. A plain visit shows an example. Open the message from your guide for a particular outing.
 
 | Where to go | What to try |
 | --- | --- |
@@ -16,7 +16,7 @@ Look for **Trinidad 2** on the welcome screen. A plain visit shows an example. O
 | Read the plan | Check gear, park access, the meeting and proposed dive. Open the MySSI QR for **Lake Trinidad State Park South Shore** and find Emergency Information. |
 | Settings → Enable Pro Mode | Prepare a dive in this tab, check the guest version and copy its link. Rehearse with Briefing and use Tools for calculations. |
 
-[Directions to the South Shore pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334) identify the group’s intended spot. Water levels move. Confirm permitted parking, access, diving, conditions and the actual entry and exit with the park and your dive leader. The [model](docs/TERRAIN.md) illustrates a possible shoreline and an invented underwater scene. Never navigate or determine a real dive profile from it.
+[Directions to the South Shore pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334) identify the group’s intended spot. Water levels move. Confirm permitted parking, access, diving, conditions and the actual entry and exit with the park and your dive leader. The [South Shore model](docs/TERRAIN.md#from-fishing-contours-to-a-local-bed) estimates the slope using fishing contours, three photographed shorelines and the former river channel. The rock shelves and tree belong to the story. Never navigate or determine a real dive profile from it.
 
 ## Before you share
 
