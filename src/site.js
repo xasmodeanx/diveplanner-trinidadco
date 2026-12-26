@@ -81,17 +81,17 @@ const Site = (() => {
     ['South Shore', 'Lake pin', 'The pin stays put as the lake rises. At the starting level it’s near the waterline.',
       'parking', 'MapPin', 'See the pale track beside the lake? Our pin is near the point.'],
     ['Water’s edge', 'Shore entry', 'Here’s the waterline in this view. Check the actual entry and exit together on site.',
-      'inlet', 'Waves', 'Watch the waterline move when you change the lake level.'],
+      'inlet', 'Waves', 'Watch the waterline move. Check the real entry and exit together at the lake.'],
     ['The point', 'Gravel spit', 'The narrow tip of land east of the pin separates two curves in the shore.',
       'bluff', 'Mountain', 'Look for the folks waving on the point. How much of the gravel is above water?'],
     ['Rock garden', 'Catfish and crayfish', 'A channel catfish rests in the shadows between the rocks.',
       'rocks', 'Fish', 'Slow down a second. See those whiskers?'],
     ['Sunken tree', 'A school in the branches', 'Look for a fork in the trunk. The tree is part of our story. Its location is imaginary.',
       'snag', 'Trees', 'I count two branches. Wait a second. Is one of them swimming?'],
-    ['Shale shelf', 'Under the point', 'Follow the stripes in the rock down the slope. These layers are illustrated.',
-      'wall', 'Waves', 'Look how the pale ledges stand out against the dark shale.'],
+    ['Shale shelf', 'Layers along the slope', 'Follow the stripes in the rock down the slope. These layers are illustrated.',
+      'wall', 'Waves', 'See the pale bands against the dark shale? We made these ledges up for the story.'],
     ['Restroom', 'South Shore Trailhead', 'Colorado Trail Explorer lists bathrooms at South Shore Trailhead. Check seasonal access with the park.',
-      'restroom', 'House', 'The trailhead is inland, south of our lake pin.'],
+      'restroom', 'House', 'The trailhead is inland, south of our lake pin. Check with the park before counting on the restrooms.'],
   ];
   // JB-067. Distances in feet, playback in seconds. Locate the final
   // ascent on the unchanged route so its tangent remains well defined.

@@ -341,7 +341,7 @@ globalThis.DiveWorld = (() => {
         ($('season').value ? CoveWater.sample(depth, month).name + ' · ' : '') +
           'Model · View ' +
           label +
-          (flags.buddies ? ' · Water ≈' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ''),
+          (flags.buddies ? ' · Simulated water ' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ''),
       );
     }
     return { paint, reset, clear };

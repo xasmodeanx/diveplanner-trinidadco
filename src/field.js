@@ -20,7 +20,7 @@ const FieldBook = (() => {
       stop: 5,
       art: 2,
       title: 'Two fins on a walleye',
-      text: 'A walleye has two fins along its back. The front fin has stiff spines. The second is soft and fan-shaped.',
+      text: 'A walleye has two fins along its back. The front fin has stiff spines. Most rays in the second fin are soft.',
     },
     {
       stop: 3,
@@ -32,7 +32,7 @@ const FieldBook = (() => {
       stop: 1,
       art: 4,
       title: 'The moving shore',
-      text: 'Watch the narrow spit of gravel on the right. A higher lake can cover the tip and leave a smooth curve.',
+      text: 'Face north from South Shore. Look for the narrow spit east of the pin. Higher water can cover the tip.',
     },
     {
       stop: 0,
@@ -60,7 +60,7 @@ const FieldBook = (() => {
     },
     {
       stop: 0, art: 5, title: 'The streets of Sopris',
-      text: 'Before there was a lake, families lived here in the mining town of Sopris. The 1951 map shows streets, a school and a railroad where today you see the reservoir and its shores.',
+      text: 'Before the dam, families lived in the mining town of Sopris in this valley. The 1951 map shows streets, a school and a railroad where today you see the reservoir and its shores.',
       source: ['1951 map', 'https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CO/24000/CO_Trinidad_401980_1951_24000_geo.pdf'],
     },
     {

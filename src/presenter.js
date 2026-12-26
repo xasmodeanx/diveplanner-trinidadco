@@ -16,6 +16,9 @@ function createPresenter($, el) {
     const turn = (e.swim ? Itinerary.describe(e.swim).stages[3].min : +e.profile.duration[0] / 2) + ' min';
     const goal = e.goal;
     const night = DiveGuide.dark(Trinidad, e);
+    const turnCue = e.swim
+      ? 'Turn at ' + turn + ' or turn pressure, whichever comes first.'
+      : 'The gas example assumes a turn at ' + turn + '. Let’s agree on a turn time and pressure for today.';
     const gas = 'Start ' + v.start + ' · Turn ' + v.turn + ' · Reserve ' + v.reserve;
     const bounds = v.depth + ' · ' + v.duration + ' · O₂ ' + v.oxygen;
     const guiding = ['plan', 'SSI guiding · 15 criteria × 3', '30/45 minimum across the whole outing.'];
@@ -27,7 +30,7 @@ function createPresenter($, el) {
         critical('Losing group control, missing diver or buddy checks, missing gas checks or failing to recognize and resolve problems.'),
         full('Stay professional, address every concern and keep the group involved through the finish.')],
       ['Talk through the dive',
-        say('We planned for ' + goal + '. What did you notice? What worked well with your buddy?'),
+        say('Think back to our plan. What did you notice? What worked well with your buddy?'),
         doNow('Compare actual computer readings and remaining gas with the plan. Ask what you would change together.'),
         full('Give specific, encouraging feedback. Offer two concrete reasons to keep diving over the outing, such as another shore dive to work on trim and a wildlife dive to practice slow approaches.')],
       ['Verify every log',
@@ -46,21 +49,21 @@ function createPresenter($, el) {
         doNow((example ? Trinidad.crew + '. ' : '') + 'Introduce yourself and the team. Ask about experience, qualifications, recent dives, equipment and concerns.'),
         full('SSI briefing · 16 criteria × 3 · Pass at 32/48. State your role and expectations. A 0 or 1 on any critical criterion fails the briefing regardless of total.')],
       ['Read the shore',
-        say('Look at the point on South Shore. Let’s pick out our entry and exit from here. ' + interest[goal]),
+        say('Look along South Shore. Can you see the point today? Let’s pick out our entry and exit together. ' + interest[goal]),
         doNow('Point out the actual landmarks. Confirm permission for this group, parking, access for emergency crews, visibility, temperature, wind and boat traffic. Explain how today’s conditions affect the route or the decision to dive.'),
         critical('Conditions and dive plan. Match the plan to today’s water and this group.'),
         full('Identify the site’s defining features and give everyone something specific to look for.')],
       ['Entry, route and exit',
-        say('This is a ' + (night ? 'night ' : '') + 'shore dive in freshwater at altitude. ' + Trinidad.route[goal] + ' We’ll return to the agreed exit and regroup at the vehicles.'),
+        say('This is a shore dive in freshwater at altitude. ' + Trinidad.route[goal] + ' We’ll return to the agreed exit and regroup at the vehicles.'),
         say(Trinidad.safety(e.system === 'SI') +
-          ' Watch for cold layers and low visibility.' + (night ? ' We’ll check lights and practice light signals.' : '')),
+          ' Watch for cold layers and low visibility.' + (night ? ' The meeting time suggests low light. We’ll check the light at entry and exit and practice light signals.' : '')),
         full('Show the footing, entry and exit. Explain dive type, route in order and precautions for every local hazard.')],
       ['Depth and time',
-        say('Our maximum depth is ' + v.depth + '. Total time is ' + v.duration + ' from descent until we surface, including the stop.'),
+        say('Our maximum depth is ' + v.depth + '. Total time is ' + v.duration + ' from descent until we surface. Allow time for the return, ascent and any stops.'),
         doNow('Elevation ' + v.altitude + ' · O₂ ' + v.oxygen + '. Verify gas, computers, altitude settings and prior dives. Agree on the ascent and stop.'),
         full('Set limits everyone can meet. Check qualifications, comfort and the most restrictive computer.')],
       ['Gas and signals',
-        say(gas + '. Turn at ' + turn + ' or turn pressure, whichever comes first. Show me your pressure signal. Tell me when you reach turn pressure or need to go back sooner. We’ll surface with reserve intact.'),
+        say(gas + '. ' + turnCue + ' Show me your pressure signal. Tell me when you reach turn pressure or need to go back sooner. We’ll surface with reserve intact.'),
         doNow('Check fills. Demonstrate pressure reports, turn, low gas and out of gas. Have everyone respond.'),
         critical('Gas management. Give a clear, workable policy.'),
         full('Explain start, turn and reserve and review the gas signals together.')],
@@ -83,7 +86,8 @@ function createPresenter($, el) {
       say('Here’s our proposed timing. We’ll confirm the route and available depth here at the lake.'),
       ...Outing.timeline(e.swim, e.system).map(say)]);
     cards.push(['In the water',
-      ['plan', goal, bounds + ' · Turn by ' + turn + ' or ' + v.turn + ' · Reserve ' + v.reserve],
+      ['plan', Outing.goalLabel?.(goal) ?? goal, bounds + (e.swim ? ' · Turn by ' + turn + ' or ' : ' · Assumed turn ' + turn + ' · Turn pressure ') +
+        v.turn + ' · Reserve ' + v.reserve],
       critical('Control the group. Locate every diver and check buddy contact. Check all gauges often. Spot and solve problems.'),
       doNow('Lead by example. Use two control aids. Calm stress early. Show everyone a highlight.'),
       guiding]);
@@ -105,7 +109,7 @@ function createPresenter($, el) {
     const cards = sequence(edition, post);
     const key = post ? 'Post-Dive' : 'Pre-Dive';
     let index = saved.get(key)?.index ?? 0;
-    $('cue-source').textContent = edition === Trinidad.standard ? 'Example dive · ' + edition.goal :
+    $('cue-source').textContent = edition === Trinidad.standard ? 'Example dive · ' + (Outing.goalLabel?.(edition.goal) ?? edition.goal) :
       'Proposed · ' + DiveGuide.when(edition) + ' · ' + edition.meet;
     // JB-111. A fixed offset is precise until a font or viewport reflows.
     // Keep the first fully visible word as an anchor across those changes.

@@ -245,7 +245,7 @@ const CoveStory = [
     'The shore comes into view from above.',
   ],
 ];
-// JB-188. Adventure is the only public shortcut. Saved cameras are retired.
+// JB-188. The controller handles #lake independently of Adventure. Saved cameras are retired.
 const CoveLink = {
   parse(hash) {
     return hash === '#adventure' ? { adventure: true } : null;

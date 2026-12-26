@@ -132,6 +132,24 @@ def road_z(x):
                      (272, 181), (703, 195), (1202, 216), (1530, 214), (1810, 188), (2630, 41)])
 
 
+def illustrated_floor(x, z, elevation):
+    """Limit deep water in this drawing. No surveyed bed is available.
+
+    Preserve the shallow banks and the existing story around the tree.
+    Outside that scene, lift the broad trough progressively. Inside, round
+    the narrow hollow off above the zero-storage reference. All shape and
+    transition constants here are artistic. The separate regression checks
+    area and storage against whole-lake bounds, never point depths.
+    """
+    if elevation >= 6150:
+        return elevation
+    radius = hypot(x / 220, max(0, -z - 980) / 100)
+    blend = smooth((radius - .6) / 1.9)
+    outer = elevation + 17.2 * ((6150 - elevation) / 48.2) ** 1.15
+    local = elevation if elevation >= 6123 else 6116 + 7 * exp((elevation - 6123) / 7)
+    return local + blend * (outer - local)
+
+
 def terrain(x, z, edges, point):
     dem, d = point(x, z)
     if not d:
@@ -167,7 +185,8 @@ def terrain(x, z, edges, point):
     weight = smooth(d / 108) * smooth((z - channel + 1050) / 676)
     if z < channel:
         weight *= smooth((d - 120) / 460)
-    return bank + (south - bank) * weight + max(0, dem - 70.14)
+    elevation = bank + (south - bank) * weight + max(0, dem - 70.14)
+    return illustrated_floor(x, z, elevation)
 
 
 def tile(bounds):

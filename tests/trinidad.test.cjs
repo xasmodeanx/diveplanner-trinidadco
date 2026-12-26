@@ -43,8 +43,8 @@ test('JB-021 JB-068 compare station pressure and both example profiles with inde
     assert.ok(Math.abs(result.usedL - litres) < .005);
     assert.ok(Math.abs(result.cylinders[0].finish - bar) < .005);
   }
-  assert.match(source.safety(false), /visible from 100 yards.*within 100 feet.*at least 100 feet/);
-  assert.match(source.safety(true), /visible from 91\.44 metres.*within 30\.48 metres.*at least 30\.48 metres/);
+  assert.match(source.safety(false), /descent point.*white diagonal stripe.*identifiable from at least 100 yards.*within 100 feet.*at least 100 feet.*dam outlet structures/);
+  assert.match(source.safety(true), /identifiable from at least 91\.44 metres.*within 30\.48 metres.*at least 30\.48 metres/);
 });
 
 // The predecessor used the same goals for wildlife and shore visits, but

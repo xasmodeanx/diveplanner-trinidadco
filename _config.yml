@@ -1,4 +1,4 @@
-# If Pages is enabled at the repository root, ship the app only.
+# Pages serves the repository root. Ship the app only.
 # Prevent the default Pages theme from adding an unused assets/css/style.css.
 theme: null
 include: [vendor]

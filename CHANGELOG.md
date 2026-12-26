@@ -1,5 +1,13 @@
 # Trinidad Lake release notes
 
+## Trinidad 2 · Whole lake
+
+- Open **Whole lake** in Explore or use [the lake link](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake). Visit the river inlet, Carpios Ridge, the dam, two coves, the boat ramp and the South Shore pin. Pan, zoom, turn off labels or try 3D land.
+- Switch between USDA aerials from 2013, 2019 and 2023 at the same spot. Compare USGS water elevations and Corps area estimates. The map and [source record](docs/TERRAIN.md#whole-lake) explain what those numbers mean.
+- Correct the deep part of the local drawing that still held water at the Corps’ zero-storage reference. The [bounds check](docs/TERRAIN.md#lakewide-check) does not validate any point depth. The swim and underwater landmarks remain illustrations.
+- Clarify the pin, flag, access restrictions, lighting preview and halfway gas assumption. Preserve the invited meeting, MySSI link, timed route and calculations. Fix hidden shelves replacing the wrong view description.
+- Keep the map usable with missing 3D, failed photos and interrupted visits. The initial Explore view and Adventure return still show the South Shore model.
+
 ## Trinidad 1 · 25 December 2026
 
 - Start at the group’s [South Shore pin](docs/SOURCES.md#group-pin-and-logbook). Plan, directions, Emergency Information and MySSI use the Trinidad destination. An invitation can give a different meeting place.

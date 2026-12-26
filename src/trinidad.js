@@ -33,8 +33,8 @@ const Trinidad = (() => {
     safety(metric) {
       const feet = metric ? '30.48 metres' : '100 feet';
       const yards = metric ? '91.44 metres' : '100 yards';
-      return 'Watch for boats and fishing line. Display a red flag with a white diagonal stripe visible from ' +
-        yards + '. Stay within ' + feet + ' of it and at least ' + feet + ' from dam outlets.';
+      return 'Watch for boats and fishing line. Mark the descent point with a red flag with a white diagonal stripe. Keep it identifiable from at least ' +
+        yards + '. Stay within ' + feet + ' of it and at least ' + feet + ' from dam outlet structures. Don’t dive at launch sites, public docks, designated moorings or in closed areas.';
     },
     rulesLabel: 'Colorado scuba rules & gear cleaning',
     shop: 'Diventures Colorado Springs',
@@ -47,14 +47,14 @@ const Trinidad = (() => {
       'Sunken tree':
         'We’ll check the entry from South Shore, explore the slope and retrace our path. The tree marks the turn in the illustration. We’ll choose a real turning point on site.',
       'Shale shelf':
-        'We’ll look for layers of rock off the point, then follow our route back to the entry.',
+        'The shelf is part of the illustration. At the lake we’ll check the entry, agree on a turning point and retrace our route.',
       Wildlife:
-        'We’ll take our time over the rocks, watching for channel catfish and walleye, then return to shore.',
-      'Shore orientation': 'We’ll look out from South Shore and identify the waterline and the point together.',
+        'We’ll watch for channel catfish and walleye along the way, then return to shore.',
+      'Shore orientation': 'We’ll follow the waterline on foot and see how much of the point is above water.',
       'To discuss': 'We’ll choose our route together at the lake.',
     },
     landmarks:
-      'Face the lake from the South Shore pin. The point is to your right. The waterline changes with the reservoir. The depths and underwater landmarks here are examples.',
+      'Face north from South Shore. When the point is exposed, it’s to the right of the lake pin. The waterline moves. The map shows example depths and imaginary underwater landmarks.',
     afterDark:
       'We’ll check park hours, compare lights and practice light signals before deciding whether to enter.',
     conditions:

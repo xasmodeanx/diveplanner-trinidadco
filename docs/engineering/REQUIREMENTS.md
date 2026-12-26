@@ -1,6 +1,6 @@
 # Trinidad Lake · Requirements
 
-- **Scope** Trinidad 1 · 201 current obligations and 29 retained retirements. The requirement column governs.
+- **Scope** Trinidad 2 · 202 current obligations and 29 retained retirements. The requirement column governs.
 - **Status** current
 - **Basis** [prior requirements](../HISTORY.md#docs-requirements) at 4962817, [scenarios](CONOPS.md#scenarios) and [constraints](CONSTRAINTS.md).
 - **Format** 1
@@ -169,13 +169,13 @@
 | JB-162 | A swimmer shall be able to leave directly for Adventure, the overhead Explore map or Plan. | Use the same navigation as the rest of the guide without a reload. | A guest mistook a position chart for the exit. |
 | JB-163 | Free swim shall advance in the direction the swimmer looks while they hold the scene. | Drag to steer horizontally and vertically. Hold to continue straight. | A swimmer needs to follow a subject without repeated strokes. |
 | JB-164 | Swimmer translation shall stop when the gesture ends or is interrupted. | Let go to stay put. | A missed release can strand a swimmer. |
-| JB-165 | Guests shall be able to encounter Bubbles and Wink on their route across Explore views. | Look for the pair from the map or swim after them yourself. | An independent swim does not need playback controls. |
+| JB-165 | Guests shall be able to encounter Bubbles and Wink on their route across the simulated Explore views. | Look for the pair from the map or swim after them yourself. | An independent swim does not need playback controls. |
 | JB-166 | Free swim shall show the swimmer’s own simulated exposure over active time. | The computer uses your depth history, including time at rest. | A fixed buddy profile describes a different dive. |
 | JB-167 | The simulation shall prompt a submerged swimmer to ascend at 500 psi remaining. | Watch for the low gas alert. | The guest needs time to surface within the simulation. |
 | JB-168 | The simulation shall return a submerged swimmer to the overhead map at 200 psi remaining. | The swim ends if you have yet to surface. | The guest needs a clear ending and way back. |
 | JB-169 | Every entry into Free swim shall start with fresh simulated gas and exposure. | Each swim starts independently. | The guest can explore again without changing a real plan. |
 | JB-170 | Swimmers shall be able to adjust the underwater view through the world controls. | Look for the same View options symbol on the map and underwater. | Scene settings belong with the scene. |
-| JB-171 | Leaving Adventure shall return the guest to the full Explore overview. | Leave the story at any point and see the whole cove with no panel selected. | A close-up of the last scene made the guest lose their bearings. |
+| JB-171 | Leaving Adventure shall return the guest to the full Explore overview. | Leave the story at any point and see the South Shore model with no panel selected. | A close-up of the last scene made the guest lose their bearings. |
 | JB-172 | A submerged guest shall be able to recognize the water surface when looking up in clear and lake water. | Light ripples and reflections change with viewpoint, visibility and time of day. | A featureless background gave no sense of the surface above. |
 | JB-173 | Plan shall default to guest information until the visitor explicitly enables Pro Mode. | Read the plan opens the guest view. | Guests need the day’s details without entering the editor. |
 | JB-174 | A guest shall find view controls in the same corner on the map and in Free swim. | Use the house to reset the map and View options to change the water. | A control that moves can be hard to find. |
@@ -195,7 +195,7 @@
 | JB-188 | Guests shall be able to open invitations from the current writer at the current site address. | Use the root address and the current message. Unsupported input identifies a failed link. | The owner confirmed no previous URLs need migration. |
 | JB-189 | Guests shall be able to review diving equipment, rental pickup and park access in order before the meeting details. | Find the snorkel and marker buoy in the kit and seasonal gear under exposure protection. | The guest may need to collect a tank or obtain a pass first. |
 | JB-190 | Visitors shall be able to show the dive site code from the welcome screen and workspace header independently of any buddy or meeting. | Enlarge the site code and return to the same choices. | A diver may only need the site for a log. |
-| JB-191 | Guests shall be able to identify and look up the dive types on the proposal, including Night for a night dive. | Learn what each type means for this cove. | A guest may be unfamiliar with local diving conditions. |
+| JB-191 | Guests shall be able to look up the proposed dive types, including a Night preview identified as an estimate from the meeting time. | Learn what each type means. The meeting time can suggest a night preview but cannot establish the time of entry. | A guest may be unfamiliar with local diving conditions. |
 | JB-192 | A professional shall be able to prepare an outing in the order a guest encounters its editable details. | Relate meeting, route, dive and buddy details to guest sections. | Unrelated map controls and hidden setup interrupt proofreading. |
 | JB-193 | A professional shall be able to fill optional buddy details from a local MySSI image without sending the image elsewhere. | Read a photo or enter details manually. | A transcription error can identify the wrong diver. |
 | JB-194 | An imported buddy code shall retain its exact supported payload when reproduced for the guest. | Check the regenerated code before accepting a match, including an optional professional ID. | A visually plausible code can contain the wrong fields. |
@@ -210,6 +210,7 @@
 | JB-203 | Pre-Dive shall end with one reminder of the planned limits and in-water guiding checks. | Check the group and gas during the dive. | The guide needs a short final prompt. |
 | JB-204 | A visitor shall be able to inspect the authorship, modeling methods, comparison evidence, disclaimer and software license in About. | Understand the origin of the guide and its numbers. | Calculator agreement and logged measurements answer different questions. |
 | JB-205 | At the example level a guest shall be able to look south from the surface above the illustrated tree toward the South Shore pin and identify the point on the left. | Look ashore and compare the exposed point with higher water. | The apparent side of the point changes with viewpoint. A modeled view cannot establish an underwater position. |
+| JB-206 | A guest in Explore shall be able to inspect Trinidad Lake from the river inlet to the dam, including the north shore. | Find the two shores, river arm and dam in relation to each other. | The South Shore simulation leaves most of the reservoir out of view. |
 | JB-001<br>Retired | The professional shall be able to send an outing link without a proposed dive profile. | Plan 4 · Complete dive required under JB-197. | Previous version at 913d9be. |
 | JB-016<br>Retired | The guide shall be able to capture questions at each stage of the outing. | Plan 4 · Guide no longer takes notes. | Previous version at 913d9be. |
 | JB-029<br>Retired | Guests shall be able to distinguish a group briefing from a private rehearsal. | Plan 4 · Private cards replace screen handoffs under JB-201. | Previous version at 913d9be. |
@@ -242,6 +243,8 @@
 
 ### Reading the register
 
+Trinidad 2 adds whole-lake orientation to S3. JB-159 and JB-171 still refer to the South Shore overview. JB-165 follows the two buddies through the illustrated swim. A historical photograph cannot place a diver. See [D10](ARCHITECTURE.md#decisions) and [the whole-lake check](VERIFICATION.md#whole-lake-review).
+
 Trinidad 1 carries the established IDs forward. Site-specific clauses use the South Shore pin, local reference level, illustrated tree and return view. Parent tests and field outcomes remain historical. Under JB-062, JB-197 and JB-200 the guide must identify the same surviving row in successful and failed checks. Under JB-012, JB-110 and JB-112 conversions must preserve order and typed edits. JB-027 and JB-056 govern who can select or copy a link. See [the counterexamples and controls](VERIFICATION.md#correction-replay).
 
 Find the same ID in the [verification matrix](VERIFICATION.md#verification-matrix). Status applies to the individual ID. Retired rows preserve earlier wording and replacement links. Their old exercises carry no present acceptance claim. G, L and B6 retain their original guest, lake and group names. JB-034 and JB-035 were unassigned. Follow every From annotation in both directions. The same need retains its ID through clarification.
@@ -250,6 +253,9 @@ Find the same ID in the [verification matrix](VERIFICATION.md#verification-matri
 
 | Revision | Affected ID | Previous wording | Change and reason | Source |
 | --- | --- | --- | --- | --- |
+| Trinidad 2 | JB-165 | Guests shall be able to encounter Bubbles and Wink on their route across Explore views. | Limit that wording to simulated views. Keep the swim separate from actual aerial photographs. | [S3](CONOPS.md#scenarios) and [D10](ARCHITECTURE.md#decisions) |
+| Trinidad 2 | JB-191 | Guests shall be able to identify and look up the dive types on the proposal, including Night for a night dive. | Qualify the lighting preview. The organizer enters a meeting time and no actual time of descent. | [Guest proposal](../GUIDE.md) and [site limits](CONSTRAINTS.md#constraints) |
+| Trinidad 2 | JB-206 | New | Inspect the whole reservoir including the north shore and dam. | [Owner direction](ROADMAP.md#decision-history) |
 | Trinidad 1 | JB-008 | The guest adventure shall depict the visit through surfacing back at the V. | Return to South Shore after the story. | [Previous wording](../HISTORY.md#last-parent-revision) and [site inputs](../SOURCES.md) |
 | Trinidad 1 | JB-025 | A guest shall be able to distinguish the surveyed relief from a reconstruction at different water levels. | The source covers dry land. Underwater relief here is illustrative. | [Previous wording](../HISTORY.md#last-parent-revision) and [site inputs](../SOURCES.md) |
 | Trinidad 1 | JB-046 | A guest shall be able to follow the wreck hunt at their own pace through the return to their original view. | The Tree hunt follows a local story. | [Previous wording](../HISTORY.md#last-parent-revision) and [site inputs](../SOURCES.md) |
@@ -476,4 +482,4 @@ Find the same ID in the [verification matrix](VERIFICATION.md#verification-matri
 
 See [decision chronology](../HISTORY.md#docs-requirements-changes-in-authority-and-scope) for original dates, reasons and earlier boundaries. Dates in the table identify recoverable wording, without inferring the date of a decision from the build alone. See [earlier design](../DESIGN.md) and [historical checks](../HISTORY.md#docs-verification-reading-earlier-tests) for aliases, V numbers and superseded exercises.
 
-The owner chose independent messages and a single in-tab editor. JB-187 and JB-188 replace parallel drafts and migration. JB-197 requires a full scheduled dive. JB-201–203 supersede partial publishing, notes and group-facing rehearsal. No earlier reference to outward display, a cancellation workflow, notes, automatic tracking or a new shore walk reinstates these options. JB-130 ends the guest journey at the V. JB-128 keeps actual debriefing with the guide. JB-159 and JB-171 supersede the initial open-guide preference. The ordinary address and direct Adventure remain supported. The intake changes no product obligation.
+The owner chose independent messages and a single in-tab editor. JB-187 and JB-188 replace parallel drafts and migration. JB-197 requires a full scheduled dive. JB-201–203 supersede partial publishing, notes and group-facing rehearsal. No earlier reference to outward display, a cancellation workflow, notes, automatic tracking or a new shore walk reinstates these options. JB-130 ends the guest journey at South Shore. JB-128 keeps actual debriefing with the guide. JB-159 and JB-171 supersede the initial open-guide preference. The ordinary address and direct Adventure remain supported. The intake changes no product obligation.

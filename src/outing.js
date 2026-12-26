@@ -13,6 +13,8 @@ const Outing = (() => {
   const units = { US: { length: 'ft', pressure: 'psi' }, SI: { length: 'm', pressure: 'bar' } };
   const destination = 'trinidad-co';
   const goals = ['To discuss', 'Sunken tree', 'Shale shelf', 'Wildlife', 'Shore orientation'];
+  // Keep the invitation vocabulary stable. A story landmark is not a dive destination.
+  const goalLabel = goal => ['Sunken tree', 'Shale shelf'].includes(goal) ? goal + ' (illustrated)' : goal;
   const pressureRatio = { psi: 6894757293168n, bar: 100000000000000n };
   const scale = {
     ft: 0.3048,
@@ -345,7 +347,7 @@ const Outing = (() => {
     else {
       if (e.message) lines.push(e.message);
       lines.push(e.meet ? 'Meet · ' + e.meet : 'Meeting details to come');
-      if (e.goal !== goals[0]) lines.push('Objective · ' + e.goal);
+      if (e.goal !== goals[0]) lines.push('Objective · ' + goalLabel(e.goal));
       const proposal = details(e);
       if (proposal) lines.push(proposal);
     }
@@ -359,6 +361,7 @@ const Outing = (() => {
     buddyName,
     destination,
     goals,
+    goalLabel,
     unit,
     display,
     guestValues,

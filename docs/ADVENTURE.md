@@ -1,6 +1,6 @@
 # A guest’s first dive at Trinidad Lake
 
-## Trinidad 1 · The guest’s point of view
+## Trinidad 2 · The guest’s point of view
 
 Bubbles stays part of the welcome and the guide. Use the [approved greeting](engineering/VOICE.md). Lake water in Free swim has its own visibility setting. The guide example, Explore water selection and Adventure keep their separate controls.
 

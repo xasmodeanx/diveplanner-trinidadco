@@ -1,6 +1,6 @@
 # Trinidad Lake · Release decisions
 
-- **Scope** South Shore · Source integration
+- **Scope** Whole lake and South Shore · Trinidad 2
 - **Status** current
 - **Basis** [Scenarios](CONOPS.md) and [evidence](VERIFICATION.md)
 - **Format** 1
@@ -9,7 +9,7 @@
 
 | Goal | Phase | Exit check | Evidence | Next action |
 | --- | --- | --- | --- | --- |
-| Use the South Shore pin in every relevant view while keeping the three guest choices and private guide tools. | Trinidad 1 · Source integration | Inspect invitations, level, discovery, return, pressure, briefing, text fallback and package. | [Site record](../SOURCES.md) and [checks](VERIFICATION.md#trinidad-delivery) | Check the logbook record in MySSI, confirm access with the park and complete qualified review before operational use. |
+| Find both shores, the inlet and the dam. Return to the illustrated South Shore dive. | Trinidad 2 · Release verification | Check dated photographs, full extent, controls, landmark placement, data limits and recovery. Repeat guest, Pro and delivery checks. | [Site record](../SOURCES.md), [lake checks](VERIFICATION.md#whole-lake-review) and [prior checks](VERIFICATION.md#trinidad-delivery) | Match the deployed tree to the verified package on every release. Keep field review separate. |
 
 ### Destination
 
@@ -22,12 +22,16 @@ The fork uses a fixed group pin and a moving example shoreline. A sunken tree an
 | Now | F01–F04 · Interpreting results | [Correction replay](VERIFICATION.md#correction-replay) | A guide can mistake a pressure or diver identity | Software counterexamples corrected. Operational reliance still held. | Qualified reviewer and guide | Recheck the calculation assumptions and readout on site. Include a screen reader and enlarged text. |
 | Now | F05–F06 · Interruptions and privacy | [Copy controls](VERIFICATION.md#correction-replay) | Wrong link or access on a borrowed device | Participating tabs checked. Hard interruption and unlocked-device limits remain. | Organizer and maintainer | Use two real pages and the native clipboard. Close one tab mid-write. Check pasted contents and a separate recipient. |
 | Now | F07 · Qualified review | [Binding limits](CONSTRAINTS.md#constraints) | Reliance beyond the evidence | JB-C6 remains in effect | Qualified reviewer and guide | Check projection, gas, ascent, training criteria, local access and field controls before renewed reliance. |
+| Now | F13 · Depth evidence | [Area and storage check](../TERRAIN.md#lakewide-check) | A visitor may mistake a drawing for a sounding. | The drawing now respects the limits. Point depths remain unverified. | Terrain maintainer and local guide | Reopen with a dated, georeferenced bed survey and a known elevation reference. |
 | Next | F09 · Example map in guest proof | [Trinidad comparison](VERIFICATION.md#trinidad-delivery) | A local preview might affect what the guide expects guests to see. | Fixed in Trinidad 1. Regression covers level, unit changes, delayed terrain and a fresh recipient. | Maintainer and guide | Repeat on actual phones and after atlas or invitation changes. |
 | Next | F08 and F10 · Reader and field tasks | [Validation cases](VERIFICATION.md#validation-cases) | Older trials cannot settle current comprehension or shared context | Open | Facilitator and device testers | Record independent phone, message client, QR and assistive results with actual conditions. |
 | Next | F12 · Specific earlier gaps | [Outstanding checks](VERIFICATION.md#findings-and-gaps) | False confidence from partial numerical or visual evidence | Open | Reviewer and facilitator | Close each targeted comparison on its own evidence. |
 | Next | F11 · Browser repeatability | [Current commands](VERIFICATION.md#browser-replay) | Timeouts may obscure a regression | Timeouts also occurred at night entry and Adventure in Plan 4a. Isolated retries passed. | Test maintainer | Repeat the complete sequence and investigate readiness if it recurs. |
+| Next | F14 · Small displays and updates | [Whole lake review](VERIFICATION.md#whole-lake-review) | A short screen or mixed release can obscure a choice. | Browser replays passed. Phone checks remain open. | Interface maintainer | Repeat V2, V3 and V6 on actual phones after an update. |
 | Later | Changed surveys, local guidance or use | [Maintenance](../SUSTAINMENT.md) | New inputs can invalidate observations | Reopen on change | Local guide and maintainer | Revisit the affected requirements, field evidence and review thresholds. |
 
 ### Decision history
+
+Trinidad 2 expands Explore to the whole reservoir. The earlier local mesh cuts off most of the western arm and part of the north shore. Use historical aerials to orient visitors and preserve the local simulation separately. Never extend illustrative depths beyond it. A survey with usable positions, date and elevation reference would reopen the bed model and its qualified review. The first Trinidad release was published from main through GitHub Pages.
 
 On 25 December 2026 the project changed to Trinidad Lake, Colorado. Keep the greeting, full overview, illustrated tour, chronological Plan and private Pro controls. Preserve engineering IDs to follow checks across the fork. [Earlier decisions](../HISTORY.md) and source 862aa74 describe the parent. Source delivery uses a PR into main. Hosting is separate.

@@ -91,7 +91,7 @@ test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
   const bytes = Buffer.from(TrinidadGrid.heights, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    'cee5fe0fe5d3011d0f626ba0b67d8198cc9a97eeca867a4dc473111ccb25d01a',
+    '6dac2974470bc06440d1ec7602708ab96899671cd21a6fc6d240dad3e0e4149f',
   );
   // The pin sits on the gravel at the reference level, underwater at the dated level.
   assert.ok(surface(0, 0) > 57.53 && surface(0, 0) < 61.32);
@@ -154,7 +154,7 @@ test('V17 static assets and scripts are local and parse independently', () => {
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (file.startsWith('#')) assert.ok(html.includes(' id="' + file.slice(1) + '"'));
     else if (file.startsWith('tel:')) assert.ok(['tel:911', 'tel:+19196849111', 'tel:+17198466951'].includes(file));
-    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad1$/, '')));
+    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad2$/, '')));
   }
   for (const file of [
     'src/app.js',
@@ -857,10 +857,10 @@ test('JB-054 JB-188 reject retired and damaged copies, omit workflow and private
 test('V17 changed release resources carry the displayed edition through scene imports', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const html = read('index.html');
-  assert.match(html, /id="edition-label">Trinidad 1</);
-  const edition = 'Trinidad1';
+  assert.match(html, /id="edition-label">Trinidad 2</);
+  const edition = 'Trinidad2';
   assert.ok(!html.includes('compare-readings'));
-  assert.ok(read('compare.html').includes('class="gold">Trinidad 1<'));
+  assert.ok(read('compare.html').includes('class="gold">Trinidad 2<'));
   for (const file of [
     'style.css',
     'assets/buddies.webp',
@@ -975,7 +975,7 @@ test('JB-L6 wider basin is checked, agrees with the cove and shares every seam s
   const bytes = Buffer.from(TrinidadBasin, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '21ca058f8dad72fd4f1fd97e1e09c12374b186ef79429043393248ca2836f2f4',
+    '9b185ab1196c84a3b014e3b9d9d0231384e09428fea712e9c29041df35fb6706',
   );
   for (const damaged of [TrinidadBasin.slice(4), 'Z' + TrinidadBasin.slice(1)])
     assert.throws(() => readTrinidadBasin(damaged, terrain));
