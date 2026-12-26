@@ -159,12 +159,15 @@ test('JB-086 reject reused output, symlinked templates and unfiltered recorded-m
   const output = render(result);
   const target = path.join(dir, 'compare.html');
   const build = () =>
-    spawnSync('python3', ['tools/stage.py', path.join(temp, 'stage')], { cwd: dir, encoding: 'utf8' });
+    spawnSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), ['tools/stage.py', path.join(temp, 'stage')], { cwd: dir, encoding: 'utf8' });
   fs.writeFileSync(target, output);
   const bad = build();
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /Invalid comparison trace/);
   fs.unlinkSync(target);
-  fs.symlinkSync(path.join(root, 'compare.html'), target);
+  // A Windows junction also redirects a stage input, without Developer Mode.
+  const original = path.join(root, 'compare.html');
+  if (process.platform === 'win32') fs.symlinkSync(path.dirname(original), target, 'junction');
+  else fs.symlinkSync(original, target);
   assert.match(build().stderr, /Expected a regular source file/);
 });

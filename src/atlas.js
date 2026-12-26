@@ -3,33 +3,33 @@
 globalThis.CoveAtlas = (() => {
   const tours = [
     ['inlet', 'bluff', 'inlet'],
-    ['inlet', 'rocks', 'wall', 'wreck', 'wall', 'inlet'],
+    ['inlet', 'rocks', 'wall', 'snag', 'wall', 'inlet'],
     ['inlet', 'bluff', 'wall', 'inlet'],
     ['inlet', 'rocks', 'inlet'],
     ['parking', 'inlet', 'bluff', 'parking'],
   ];
   const labels = {
-    parking: 'Pullout',
-    inlet: 'The V',
-    bluff: 'Cliff',
+    parking: 'Lake pin',
+    inlet: 'Shore',
+    bluff: 'Point',
     rocks: 'Rocks',
-    wall: 'East wall',
-    wreck: 'Wreck area',
+    wall: 'Shale shelf',
+    snag: 'Tree',
   };
   const questions = {
-    parking: 'Where will everyone meet?',
-    inlet: 'What will the V look like from the water?',
-    bluff: 'Can you pick out the point east of the V?',
+    parking: 'Where is the pin in relation to the water?',
+    inlet: 'How does the waterline compare with the lake pin?',
+    bluff: 'Can you spot the point east of the pin?',
     rocks: 'Which shadows would make you stop for a closer look?',
-    wall: 'Where does the cliff continue below the surface?',
-    wreck: 'What would give away a truck lying upside down?',
+    wall: 'Where do the layers of rock dip into the water?',
+    snag: 'Can you spot the fork in the illustrated tree in Explore?',
   };
   // Return a new sequence. Only allow the fixed site objectives.
   function sequence(goal) {
     return [...(tours[Outing.goals.indexOf(goal)] || tours[0])];
   }
   function projection(wide, north) {
-    const [cx, cz, span] = wide ? [-212, -122, 742] : [-89, 0, 442];
+    const [cx, cz, span] = wide ? [0, -369, 1750] : [0, -435, 1610];
     const scale = 720 / span,
       c = Math.cos(north),
       s = Math.sin(north);
@@ -42,10 +42,13 @@ globalThis.CoveAtlas = (() => {
       },
     };
   }
-  let grid;
+  let grid, basin;
   const rasters = new Map();
   function ready() {
-    if (!grid) grid = readJuniperTerrain(JuniperGrid, Site.wreck);
+    if (!grid) grid = readTrinidadTerrain(TrinidadGrid);
+    // The full frame extends outside the fine tile. Never cache a map
+    // made with its clamped edge while waiting for the wider basin.
+    if (!basin) basin = readTrinidadBasin(TrinidadBasin, grid);
     return grid;
   }
   // Cache elevations in the two fixed frames. Recolor from the selected
@@ -56,7 +59,7 @@ globalThis.CoveAtlas = (() => {
     if (!rasters.has(wide)) {
       const z = new Float32Array(w * h);
       for (let i = 0; i < z.length; i++)
-        z[i] = grid.survey(...view.local(2 * (i % w) + 1, 2 * Math.floor(i / w) + 1)) + Site.level.origin;
+        z[i] = basin.surface(...view.local(2 * (i % w) + 1, 2 * Math.floor(i / w) + 1)) + Site.level.origin;
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
@@ -90,7 +93,7 @@ globalThis.CoveAtlas = (() => {
     paint.putImageData(img, 0, 0);
     ctx.drawImage(canvas, 0, 0, 720, 576);
   }
-  // JB-079. Crop the same north-up relief for the replay track. A third
+  // JB-079. Turn the same relief north-right for the replay track. A third
   // cache key keeps this projection independent of both pocket maps.
   function replayRelief(canvas) {
     ready();
@@ -99,7 +102,7 @@ globalThis.CoveAtlas = (() => {
     ctx.translate(0, -128);
     relief(
       ctx,
-      { local: (x, y) => [x / 3 - 190, (y - 128) / 3 - 25] },
+      { local: (x, y) => Site.replay.local(x, y - 128) },
       'replay',
       Site.level.reference,
       false,
@@ -113,7 +116,7 @@ globalThis.CoveAtlas = (() => {
   ) {
     if (!Number.isFinite(elevation) || elevation < Site.level.min || elevation > Site.level.max)
       throw Error('Invalid lake level');
-    const geo = JuniperGeography,
+    const geo = TrinidadGeography,
       marks = geo.landmarks(ready(), Site, elevation);
     const view = projection(wide, geo.north),
       pt = view.point;
@@ -142,11 +145,6 @@ globalThis.CoveAtlas = (() => {
       path(geo.road.map(pt), 10, '#685749');
       path(geo.road.map(pt), 4, '#fff2b4');
       geo.paths.forEach((trace) => path(trace.map(pt), 3, '#fff2b4'));
-      path(
-        geo.bays.map((pair) => pt(pair[0])),
-        27,
-        '#454747',
-      );
     }
     function tag(name, x, y, active) {
       ctx.font = 'bold 31px system-ui';
@@ -162,23 +160,29 @@ globalThis.CoveAtlas = (() => {
       ctx.fillStyle = active ? dark : white;
       ctx.fillText(name, x, y + 1);
     }
+    const trackShore = compare && wide;
     for (const id of new Set(places)) {
       const [x, y] = pt(marks[id]),
         active = id === focus;
-      if (active) {
-        dot(x, y, 34, '#ffcf6266');
-        dot(x, y, 21, dark);
-      }
-      dot(x, y, 15, dark);
-      dot(x, y, 10, active ? gold : white);
+      // The waterline moves from west of the pin to the road on its east.
+      // In the level comparison keep Shore to the left and give Point and
+      // Lake pin separate rows on the right, with a line to each mark.
       const [a, b] = {
-        parking: [0, 55],
-        inlet: [-30, -55],
-        bluff: [64, -53],
-        wall: [123, -15],
-        rocks: [-52, 57],
-        wreck: [50, 80],
+        parking: trackShore ? [143, 8] : [42, 65],
+        inlet: trackShore ? [-110, 0] : [-110, -28],
+        bluff: trackShore ? [100, -24] : [95, -17],
+        wall: [131, 10],
+        rocks: [-97, -28],
+        snag: [-90, 6],
       }[id];
+      if (trackShore && id !== 'snag') {
+        const leader = [[x, y], [x + a, y + b]];
+        path(leader, 6, dark);
+        path(leader, 2, active ? gold : white);
+      }
+      if (active) dot(x, y, 17, gold);
+      dot(x, y, active ? 14 : 12, dark);
+      dot(x, y, 8, active ? gold : white);
       tag(labels[id], x + a, y + b, active);
     }
     if (camera) {
@@ -230,8 +234,8 @@ globalThis.CoveAtlas = (() => {
     );
   }
   // One synchronous drawing per step. Detaching a card removes all its
-  // children and handlers. An absent canvas or survey leaves text controls.
-  function tour(host, goal, elevation, start = 0, onPlace) {
+  // children and handlers. An absent canvas or relief leaves text controls.
+  function tour(host, goal, elevation, start = 0, onPlace, metric = CoveSettings.metric) {
     host.replaceChildren();
     const steps = sequence(goal);
     let page = Math.max(0, Math.min(start, steps.length - 1));
@@ -270,12 +274,10 @@ globalThis.CoveAtlas = (() => {
       question.textContent = returning ? 'How will the group know everyone is back?' : questions[focus];
       try {
         // Keep the return and the outbound stop legible even for duplicate locations.
-        const places = steps.includes('parking')
-          ? ['parking', 'inlet', 'bluff']
-          : ['inlet', 'bluff', ...steps];
-        draw(map, elevation, { focus, wide: places.includes('parking'), places });
+        const places = ['parking', 'inlet', 'bluff', ...steps];
+        draw(map, elevation, { focus, wide: true, places });
         map.hidden = false;
-        note.textContent = 'Example · Lake elevation ' + CoveSettings.length(elevation) + ' NGVD 29';
+        note.textContent = 'Illustrated route · Lake elevation ' + CoveSettings.length(elevation, 2, metric()) + ' NGVD 29';
       } catch {
         map.hidden = true;
         note.textContent = 'Example · Map unavailable';
@@ -285,7 +287,7 @@ globalThis.CoveAtlas = (() => {
     return paint;
   }
   function destination(goal) {
-    const stop = ['inlet', 'wreck', 'wall', 'rocks', 'inlet'][Outing.goals.indexOf(goal)];
+    const stop = ['inlet', 'snag', 'wall', 'rocks', 'inlet'][Outing.goals.indexOf(goal)];
     return Math.max(0, sequence(goal).indexOf(stop));
   }
   return { sequence, destination, projection, replayRelief, draw, tour, ready };

@@ -1,4 +1,6 @@
-# Juniper Breaks · Historical design record
+# Trinidad Lake · Inherited design history
+
+> Archive of the parent project through 862aa74. Locations, trials, URLs and release decisions below apply to that project. For current work use the [Trinidad engineering guide](engineering/index.md).
 
 This historical record preserves engineering rationale. For current procedures use [the engineering guide](engineering/index.md).
 
@@ -431,7 +433,7 @@ The deployment target remains a static GitHub Pages subpath with local assets an
 | [Swimmers](../src/crew.js) | Three.js, sample progress, position and forward vector, observer mode and local water height in feet | Uses shared profile and kick frames, registers lamps and returns a submerged lens position | Scene and geometry checks |
 | [Grid](../src/grid.js), [basin](../src/basin.js) and [terrain](../src/terrain.js) | Survey payload and proposed wreck center | Checked elevation samples, optional modeled bed and triangle heights | Lake, scenery, vehicle seating and tests |
 | [Geography](../src/geography.js) and [shore](../src/shore.js) | Aerial traces, survey, visual level and named stop keys | Fixed reference points, shoreline crossing, geographic north, curved road and footpaths | Tour cameras, compass, scenery and tests |
-| [Lake](../src/lake.js), [wreck](../src/wreck.js), [scenery](../src/scenery.js) and [habitat](../src/habitat.js) | Geometry, visual level, eye height, common lighting and motion time | Meshes, illustration and visibility of underwater effects | [Scene](../src/scene.js) and regression tests |
+| [Lake](../src/lake.js), [wreck](https://github.com/xasmodeanx/diveplanner-trinidadco/blob/862aa74551da86f7d2a1ff5e0586e819c8754c17/src/wreck.js), [scenery](../src/scenery.js) and [habitat](../src/habitat.js) | Geometry, visual level, eye height, common lighting and motion time | Meshes, illustration and visibility of underwater effects | [Scene](../src/scene.js) and regression tests |
 | Scene | Camera, cursor, level, layer flags, pause and loss callbacks | Rendering, framing and projected labels | UI requests a view and receives no planning quantities |
 
 The page owns the optional module manifest. Over HTTP the browser imports these modules in parallel after loading Three and OrbitControls. Local files load the same factories with script tags. A missing grid must never select a fictitious replacement site. Without graphics, preserve the written stops and worksheet. If core scripts never start, preserve native notes. On delayed startup, keep the active notes field available.

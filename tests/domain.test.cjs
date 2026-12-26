@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const O = require('../src/outing.js');
-const Site = require('../src/site.js');
+const Site = globalThis.Site = require('../src/site.js');
 const old = require('./retired-links.json');
 const sample = {
   date: '2027-05-15',
@@ -79,66 +79,60 @@ test('V13 unsupported, truncated, contradictory and incomplete inputs fail as a 
 require('../src/grid.js');
 require('../src/basin.js');
 require('../src/terrain.js');
-require('../src/wreck.js');
-const terrain = readJuniperTerrain(JuniperGrid, Site.wreck);
-const basin = readJuniperBasin(JuniperBasin, terrain);
-test('V21 V25 survey edition, origin, interpolation and invalid inputs', () => {
-  const { x0, z0, x1, z1, survey, surface } = terrain;
-  assert.equal(x0, -760.5776082612574);
-  assert.equal(z0, -637.3850753536681);
+require('../src/snag.js');
+const terrain = readTrinidadTerrain(TrinidadGrid, Site.snag);
+const basin = readTrinidadBasin(TrinidadBasin, terrain);
+test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
+  const { x0, z0, x1, z1, bed, surface } = terrain;
+  assert.equal(x0, -540);
+  assert.equal(z0, -1180);
   assert.equal(x1 - x0, 1100);
-  assert.equal(z1 - z0, 920);
-  const bytes = Buffer.from(JuniperGrid.heights, 'base64');
+  assert.equal(z1 - z0, 1520);
+  const bytes = Buffer.from(TrinidadGrid.heights, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    'd147c1567dbb553c6b7f01582e6d8f245bbecc1d70fc15dc058023bcaa63a173',
+    'cee5fe0fe5d3011d0f626ba0b67d8198cc9a97eeca867a4dc473111ccb25d01a',
   );
-  // The wider crop must retain every byte from the previous cove.
-  const cove = require('node:crypto').createHash('sha256');
-  for (let row = 72; row < 72 + 109; row++) {
-    const start = 2 * (row * 221 + 72);
-    cove.update(bytes.subarray(start, start + 145 * 2));
-  }
-  assert.equal(cove.digest('hex'), 'f3f12446b94e61b988ca3df4d4dd5c3044ba4a135b5053d4988b08cd60f818f7');
-  for (let row = 0; row < 185; row++)
+  // The pin sits on the gravel at the reference level, underwater at the dated level.
+  assert.ok(surface(0, 0) > 57.53 && surface(0, 0) < 61.32);
+  for (let row = 0; row < 305; row++)
     for (let col = 0; col < 221; col++) {
       const x = x0 + 5 * col,
         z = z0 + 5 * row;
       const expected = bytes.readInt16LE((row * 221 + col) * 2) / 100;
-      assert.ok(Math.abs(surface(x, z, false) - expected) < 1e-6);
-      if (Math.hypot(x - Site.wreck.x, z - Site.wreck.z) > 21)
-        assert.ok(Math.abs(surface(x, z) - expected) < 1e-6);
+      assert.ok(Math.abs(bed(x, z) - expected) < 1e-6);
+      assert.ok(Math.abs(surface(x, z) - expected) < 1e-6);
     }
-  assert.equal(survey(x0 + 2.5, z0), (survey(x0, z0) + survey(x0 + 5, z0)) / 2);
-  assert.ok(Math.abs(surface(Site.wreck.x, Site.wreck.z) - surface(Site.wreck.x, Site.wreck.z, false)) > 1);
+  assert.equal(bed(x0 + 2.5, z0), (bed(x0, z0) + bed(x0 + 5, z0)) / 2);
+  assert.equal(surface(Site.snag.x, Site.snag.z), surface(Site.snag.x, Site.snag.z, false));
   for (const patch of [
     { nx: 0 },
     { x: x0 + 0.2 },
     { z: z0 + 0.2 },
     { z: NaN },
     { heights: '' },
-    { heights: 'A' + JuniperGrid.heights.slice(1) },
+    { heights: 'A' + TrinidadGrid.heights.slice(1) },
   ])
-    assert.throws(() => readJuniperTerrain({ ...JuniperGrid, ...patch }, Site.wreck));
+    assert.throws(() => readTrinidadTerrain({ ...TrinidadGrid, ...patch }, Site.snag));
 });
-test('V09 V10 V25 sample camera above the floor and outside the reconstructed wreck', () => {
+test('V09 V10 V25 sample camera above the floor and outside the reconstructed snag', () => {
   const { min, max, reference, origin } = Site.level;
   for (const pool of [min, reference, max]) {
     assert.deepEqual(Site.position(0, pool), Site.position(1, pool));
     for (let i = 0; i <= 1000; i++) {
       const [x, y, z] = Site.position(i / 1000, pool);
-      assert.ok(pool - origin - y > 3 && Math.hypot(x - Site.wreck.x, z - Site.wreck.z) > 14, 'camera ' + i);
+      assert.ok(pool - origin - y > 3 && Math.hypot(x - Site.snag.x, z - Site.snag.z) > 14, 'camera ' + i);
       for (let a = -5; a <= 5; a++)
         for (let b = -5; b <= 5; b++) {
           assert.ok(y - terrain.surface(x + a, z + b) > 3, 'floor at ' + i);
-          assert.ok(y - terrain.surface(x + a, z + b, false) > 3, 'survey at ' + i);
+          assert.ok(y - terrain.surface(x + a, z + b, false) > 3, 'model at ' + i);
         }
     }
   }
 });
 test('V21 V25 visual model contact and sensitivity, independent of the reported dive depth', () => {
   const T = require('../vendor/three.min.js');
-  const model = buildWreck(T, { uniforms: {}, lamp: '' }, terrain.surface, Site.wreck);
+  const model = buildSnag(T, { uniforms: {}, lamp: '' }, terrain.surface, Site.snag);
   model.updateMatrixWorld(true);
   const mesh = model.children[0],
     vertices = mesh.geometry.getAttribute('position');
@@ -148,20 +142,19 @@ test('V21 V25 visual model contact and sensitivity, independent of the reported 
     const { x, y, z } = new T.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrixWorld);
     gap = Math.min(gap, y - terrain.surface(x, z));
     high = Math.max(high, y);
-    assert.ok(Math.hypot(x - Site.wreck.x, z - Site.wreck.z) < 14);
+    assert.ok(Math.hypot(x - Site.snag.x, z - Site.snag.z) < 14);
   }
-  assert.ok(gap >= 0 && gap < 0.1);
+  assert.ok(gap > -1.6 && gap < -1.45, 'roots enter the sediment');
   const depth = Site.level.reference - Site.level.origin - high;
-  console.log('Visual mesh only. Minimum vertex gap', gap, 'ft, top below reference', depth, 'ft');
-  assert.ok(Math.abs(depth - 42.524) < 0.01, 'reassess model if changing the pose');
+  assert.ok(Math.abs(depth - 39.062) < .01, 'reassess the illustrated tree if changing the pose');
 });
 test('V17 static assets and scripts are local and parse independently', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const html = read('index.html');
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (file.startsWith('#')) assert.ok(html.includes(' id="' + file.slice(1) + '"'));
-    else if (file.startsWith('tel:')) assert.ok(['tel:911', 'tel:+19196849111', 'tel:+17195619320'].includes(file));
-    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Shore1$/, '')));
+    else if (file.startsWith('tel:')) assert.ok(['tel:911', 'tel:+19196849111', 'tel:+17198466951'].includes(file));
+    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad1$/, '')));
   }
   for (const file of [
     'src/app.js',
@@ -183,8 +176,8 @@ test('V17 static assets and scripts are local and parse independently', () => {
 
 require('../src/geography.js');
 require('../src/shore.js');
-const geography = JuniperGeography;
-test('V30 road, apron and distinct wet and dry landmarks agree in world feet', () => {
+const geography = TrinidadGeography;
+test('V30 road, group pin and distinct wet and dry landmarks agree in world feet', () => {
   const T = (global.THREE = require('../vendor/three.min.js'));
   const scene = new T.Scene();
   const drive = createShore(scene, terrain, geography, basin);
@@ -201,7 +194,8 @@ test('V30 road, apron and distinct wet and dry landmarks agree in world feet', (
   assert.equal(Site.stops[0][3], 'parking');
   assert.equal(Site.stops[5][3], 'wall');
   assert.ok(terrain.surface(marks.wall.x, marks.wall.z) + 3 < Site.level.min - Site.level.origin);
-  assert.ok(terrain.surface(marks.bluff.x, marks.bluff.z) > Site.level.max - Site.level.origin);
+  const tip = terrain.surface(marks.bluff.x, marks.bluff.z) + Site.level.origin;
+  assert.ok(tip > Site.level.reference && tip < Site.level.comparison);
   assert.equal(Site.stops[1][3], 'inlet');
   assert.equal(Site.stops[2][3], 'bluff');
   // Independent controls from the original coordinate projection and
@@ -216,50 +210,39 @@ test('V30 road, apron and distinct wet and dry landmarks agree in world feet', (
     }
     assert.ok(gap <= max, name + ' missed control by ' + gap);
   };
-  close('Parking bays', -372.98, -365.55, 6);
-  close('Parking bays', marks.parking.x, marks.parking.z, 2);
-  for (const [x, z] of [
-    [-577, -415],
-    [-406, -373],
-    [-318, -412],
-    [-285, -492],
-  ])
-    close('North Picnic Road', x, z, 5);
-  assert.ok(Math.hypot(marks.parking.x + 409, marks.parking.z + 351) < 4);
-  assert.ok(Math.hypot(marks.parking.x - marks.inlet.x, marks.parking.z - marks.inlet.z) > 315);
-  assert.ok(Math.hypot(marks.parking.x - marks.inlet.x, marks.parking.z - marks.inlet.z) < 355);
-  const { x, z } = geography.fromPhoto(762, 639);
-  assert.ok(Math.hypot(x, z) < 1);
-  assert.ok(Math.abs(geography.north + 0.00793) < 0.0001);
-  // A shift of the apron independent of its label must fail the control.
-  scene.getObjectByName('Parking bays').position.x += 230;
+  for (const [x, z] of [[-605, 166], [-405, 167], [0, 176], [708, 195]])
+    close('South Shore road', x, z, 5);
+  assert.deepEqual(marks.parking, {x: 0, z: 0});
+  assert.ok(Math.hypot(marks.inlet.x, marks.inlet.z) > 70 && Math.hypot(marks.inlet.x, marks.inlet.z) < 80);
+  assert.equal(geography.north, 0);
+  // A displacement of the road independent of the pin must fail the control.
+  scene.getObjectByName('South Shore road').position.z += 230;
   scene.updateMatrixWorld(true);
-  assert.throws(() => close('Parking bays', -372.98, -365.55, 6), /missed control/);
+  assert.throws(() => close('South Shore road', 0, 176, 5), /missed control/);
 });
-test('V30 inlet follows the shoreline while the pullout, cliff and wreck stay fixed', () => {
+test('V30 inlet follows the shoreline while the pin, point and tree stay fixed', () => {
   const { min, max, origin, reference } = Site.level;
-  let last = Infinity;
+  let last = -Infinity;
   for (let n = min * 100; n <= max * 100; n++) {
     const pool = n / 100;
-    const { parking, inlet, bluff, wreck } = geography.landmarks(terrain, Site, pool);
+    const { parking, inlet, bluff, snag } = geography.landmarks(terrain, Site, pool);
     const shots = geography.approach(terrain, pool - origin, inlet);
     const [x, , z] = shots.entry[0];
     const distance = Math.hypot(x - inlet.x, z - inlet.z);
-    assert.ok(distance >= 14 && distance <= 32);
-    assert.ok(pool - origin - terrain.surface(x, z) >= 5);
+    assert.ok(distance >= 20 && distance < 425);
+    assert.ok(pool - origin - terrain.surface(x, z) >= 9);
     const [sx, sy, sz] = shots.descent[0];
     assert.ok(sy - terrain.surface(sx, sz) > 4);
     assert.deepEqual(shots.back[0], shots.entry[0]);
     assert.equal(shots.back[1][0], inlet.x);
     assert.equal(shots.back[1][2], inlet.z);
     assert.ok(Math.abs(terrain.surface(inlet.x, inlet.z) + origin - pool) < 1e-6);
-    assert.ok(inlet.z <= last + 0.001);
+    assert.ok(inlet.z >= last - .001);
     last = inlet.z;
-    assert.ok(parking.x < inlet.x && parking.z < inlet.z);
-    assert.ok(inlet.x < bluff.x && bluff.x < wreck.x && bluff.z < wreck.z);
-    assert.deepEqual(wreck, { x: -2.5, z: 37.5 });
-    assert.ok(terrain.surface(bluff.x, bluff.z) > pool - origin);
-    if (pool === reference) assert.ok(Math.hypot(inlet.x + 211, inlet.z + 82) < 3);
+    assert.deepEqual(parking, { x: 0, z: 0 });
+    assert.deepEqual(bluff, { x: 105, z: -86 });
+    assert.deepEqual(snag, { x: 38, z: -988 });
+    if (pool === reference) assert.ok(Math.hypot(inlet.x + 72.546, inlet.z - 23.464) < .01);
   }
 });
 
@@ -275,7 +258,7 @@ test('V32 vegetation has complete colors and stays off roads, parking and trails
   // Sample the actual draped meshes, independent of the placement filter.
   const pavement = [];
   scene.traverse((obj) => {
-    if (!['Parking bays', 'Shoulders', 'Access shoulders', 'Visible trail'].includes(obj.name)) return;
+    if (!['South Shore road', 'Gravel shoulders', 'Gravel spur'].includes(obj.name)) return;
     const points = obj.geometry.attributes.position;
     for (let i = 0; i < points.count; i++) pavement.push([points.getX(i), points.getZ(i)]);
   });
@@ -287,7 +270,8 @@ test('V32 vegetation has complete colors and stays off roads, parking and trails
       mesh.getMatrixAt(i, matrix);
       matrix.premultiply(mesh.matrixWorld);
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix);
-      assert.ok(y > Site.level.max - Site.level.origin);
+      if (mesh.name === 'Driftwood at South Shore') assert.ok(y > Site.level.reference - Site.level.origin);
+      else assert.ok(y > Site.level.max - Site.level.origin);
       if (mesh.name === 'Plant shade') continue;
       const r = matrix.getMaxScaleOnAxis();
       assert.ok(
@@ -311,7 +295,7 @@ test('V32 fish size, motion and clearance use world feet', () => {
     animals.updateMatrixWorld(true);
     for (const animal of animals.children) {
       const { x, y, z } = animal.getWorldPosition(new T.Vector3());
-      assert.ok(y + 2 < pool && y - (animal === fish ? 0.14 : 2) > terrain.surface(x, z));
+      assert.ok(y + 2 < pool && y - (animal === fish ? .14 : animal.name === 'Walleye' ? 1 : 2) > terrain.surface(x, z));
     }
   }
   assert.ok(fish.position.distanceTo(start) < 0.1);
@@ -434,19 +418,19 @@ test('V12 V28 displayed decimals can be entered again without changing a stored 
 test('V36 guide names the expected cameras, seven plates and five optional discoveries', () => {
   const { spots, stories } = require('../src/field.js');
   const stops = (pages) => pages.map((entry) => Site.stops[entry.stop][3]);
-  assert.deepEqual(stops(spots), ['wreck', 'rocks', 'rocks', 'rocks', 'inlet', 'parking', 'inlet']);
-  assert.deepEqual(stops(stories), ['bluff', 'inlet', 'bluff', 'wreck']);
+  assert.deepEqual(stops(spots), ['snag', 'rocks', 'wall', 'rocks', 'inlet', 'parking', 'inlet']);
+  assert.deepEqual(stops(stories), ['bluff', 'inlet', 'parking', 'snag']);
   assert.deepEqual(
     spots.map((entry) => entry.art),
     [0, 1, 2, 3, 4, 5, 6],
   );
   assert.ok(spots.every((entry) => !entry.clue && !entry.reveal));
   assert.ok(stories.every((entry) => !entry.source || entry.text.includes(entry.source[0])));
-  assert.match(stories.at(-1).text, /when.*how/i);
+  assert.match(stories.at(-1).text, /farther west.*part of our story/i);
   for (const entry of [...spots, ...stories]) {
     assert.ok(entry.title && entry.text && spots[entry.art]);
     if (entry.source)
-      assert.ok(['www.usbr.gov', 'cpw.state.co.us', 'www.pueblowestmetro.us'].includes(new URL(entry.source[1]).hostname));
+      assert.ok(['www.spa.usace.army.mil', 'cpw.state.co.us', 'prd-tnm.s3.amazonaws.com'].includes(new URL(entry.source[1]).hostname));
   }
 });
 
@@ -475,7 +459,7 @@ test('V45 remembered daylight is bounded, monotonic and separate from route dept
   const { reference, origin, max } = Site.level;
   const deepest = (pool) =>
     Math.max(...Array.from({ length: 1001 }, (_, i) => pool - origin - Site.position(i / 1000, pool)[1]));
-  assert.ok(Math.abs(deepest(reference) - 44.37) < 0.01);
+  assert.ok(Math.abs(deepest(reference) - 44.33) < 0.01);
   assert.ok(deepest(max) < 57);
 });
 test('V44 the diver-free background and approved greeting stay identical and both kick sequences repeat on seek', () => {
@@ -631,8 +615,8 @@ test('JB-G3 one complete orbit and an exact retrace at every lake level', () => 
       assert.ok(Math.hypot(...Site.facing(t, pool)) > 0.1);
       if (i <= 360) assert.ok(p.every((v, k) => Math.abs(v - Site.position(1 - t, pool)[k]) < 1e-8));
       if (i >= 360 && i <= 640) {
-        const x = p[0] - Site.wreck.x,
-          z = p[2] - Site.wreck.z;
+        const x = p[0] - Site.snag.x,
+          z = p[2] - Site.snag.z;
         assert.ok(Math.abs(Math.hypot(x, z) - 19.5) < 1e-6);
         const a = Math.atan2(z, x);
         if (i > 360) angle += Math.atan2(Math.sin(a - previous), Math.cos(a - previous));
@@ -715,6 +699,20 @@ test('JB-G10 surface wakes and shot-specific habitat stay in their own scenes', 
       assert.ok(prior.distanceTo(boat.position) < 0.05);
     }
   }
+  // Both boat paths stay over open water inside the detailed view,
+  // clear of the example divers even at the lowest displayed level.
+  for (let time = 0; time <= 220; time += 2) {
+    update(time, 50);
+    for (const boat of boats.children.slice(0, 2)) {
+      const { x, z } = boat.getWorldPosition(new T.Vector3());
+      assert.ok(z > terrain.z0 && z < terrain.z1 && x > terrain.x0 && x < terrain.x1);
+      assert.ok(50 - terrain.surface(x, z) > 10);
+      for (let i = 0; i <= 50; i++) {
+        const [sx, , sz] = Site.position(i / 50, 6170);
+        assert.ok(Math.hypot(sx - x, sz - z) > 110);
+      }
+    }
+  }
   const visible = (name) => {
     let node = scene.getObjectByName(name);
     assert.ok(node, name);
@@ -736,7 +734,7 @@ test('JB-G11 camera headings use true north and seasonal readings follow the sel
   require('../src/conditions.js');
   require('../src/compass.js');
   const { reading } = CoveCompass;
-  const north = JuniperGeography.north;
+  const north = TrinidadGeography.north;
   const labels = 'N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
   function view(degrees, depth = 0) {
     const radians = (degrees * Math.PI) / 180 + north;
@@ -746,15 +744,15 @@ test('JB-G11 camera headings use true north and seasonal readings follow the sel
     for (const d of [-11.249, 0, 11.249]) assert.equal(view(i * 22.5 + d).label, label);
   }
   assert.equal(view(359.9).label, 'N');
-  assert.equal(reading({ x: 0.19, z: -0.98 }, north, 0).label, 'NNE');
+  assert.equal(reading({ x: 0.20, z: -0.98 }, north, 0).label, 'NNE');
   assert.equal(view(0, -1).feet, 0);
   assert.equal(view(0, 4.7).feet, 5);
   const profiles = [
-    [59, 59, 59, 59],
-    [59, 57, 55, 52],
-    [76, 74, 68, 64],
-    [66, 66, 66, 66],
-    [61, 61, 61, 61],
+    [39, 39, 39, 39],
+    [54, 52, 50, 48],
+    [70, 67, 55, 52],
+    [62, 60, 58, 56],
+    [49, 49, 49, 49],
   ];
   for (const [month, season] of [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 0].entries()) {
     const at = (d) => CoveCompass.waterAt(d, month);
@@ -762,10 +760,10 @@ test('JB-G11 camera headings use true north and seasonal readings follow the sel
     assert.equal(at(-1), at(0));
     assert.equal(at(90), at(65));
   }
-  assert.equal(CoveCompass.waterAt(30, 6), 72);
-  assert.equal(CoveCompass.waterAt(30, 6, true), 22);
-  assert.equal(CoveCompass.waterAt(35, 2), 56);
-  assert.deepEqual(CoveCompass.labels(30, true, 6), ['9 m', '22°C']);
+  assert.equal(CoveCompass.waterAt(30, 6), 63);
+  assert.equal(CoveCompass.waterAt(30, 6, true), 17);
+  assert.equal(CoveCompass.waterAt(35, 2), 51);
+  assert.deepEqual(CoveCompass.labels(30, true, 6), ['9 m', '17°C']);
 });
 
 test('JB-G11 marker bearings cross north and respect projection, pitch and actual dialogue bounds', () => {
@@ -859,10 +857,10 @@ test('JB-054 JB-188 reject retired and damaged copies, omit workflow and private
 test('V17 changed release resources carry the displayed edition through scene imports', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const html = read('index.html');
-  assert.match(html, /id="edition-label">Shore 1</);
-  const edition = 'Shore1';
+  assert.match(html, /id="edition-label">Trinidad 1</);
+  const edition = 'Trinidad1';
   assert.ok(!html.includes('compare-readings'));
-  assert.ok(read('compare.html').includes('class="gold">Shore 1<'));
+  assert.ok(read('compare.html').includes('class="gold">Trinidad 1<'));
   for (const file of [
     'style.css',
     'assets/buddies.webp',
@@ -874,7 +872,7 @@ test('V17 changed release resources carry the displayed edition through scene im
     'src/outing.js',
     'src/itinerary.js',
     'src/guide.js',
-    'src/juniper.js',
+    'src/trinidad.js',
     'src/planner.js',
     'src/gas.js',
     'src/profile.js',
@@ -899,8 +897,8 @@ test('V17 changed release resources carry the displayed edition through scene im
 test('JB-L1 late fall is mixed and summer changes gradually across the layer', () => {
   require('../src/conditions.js');
   for (let z = 0; z <= 70; z += 0.25) {
-    assert.equal(CoveWater.temperature(z, 10), 61);
-    assert.equal(CoveWater.temperature(z, 10, true), 16);
+    assert.equal(CoveWater.temperature(z, 10), 49);
+    assert.equal(CoveWater.temperature(z, 10, true), 9);
     assert.ok(CoveWater.temperature(z + 1, 6) <= CoveWater.temperature(z, 6));
     assert.ok(CoveWater.sample(z + 1, 6).light <= CoveWater.sample(z, 6).light);
     assert.ok(CoveWater.sample(z, 10).haze > CoveWater.sample(z, 0).haze);
@@ -910,33 +908,27 @@ test('JB-L1 late fall is mixed and summer changes gradually across the layer', (
   assert.equal(CoveWater.sample(30, 11).name, 'Winter');
 });
 
-test('JB-L2 one loose casing stays seated on the return slope as the pool changes', () => {
+test('JB-L2 one walleye holds beside the return shelf through every water setting', () => {
   const T = (global.THREE = require('../vendor/three.min.js'));
   const scene = new T.Scene();
-  const { update } = createScenery(scene, terrain, geography);
-  const tire = scene.getObjectByName('Loose tire');
-  const original = tire.position.clone();
-  assert.ok(Math.abs((tire.rotation.x * 180) / Math.PI + 25) < 0.01);
-  assert.ok(original.x < Site.wreck.x - 30);
-  const vertices = tire.geometry.attributes.position;
-  const p = new T.Vector3();
-  let gap = Infinity;
-  tire.updateMatrixWorld();
-  for (let i = 0; i < vertices.count; i++) {
-    p.fromBufferAttribute(vertices, i).applyMatrix4(tire.matrixWorld);
-    gap = Math.min(gap, p.y - terrain.surface(p.x, p.z));
-    assert.ok(p.y < Site.level.min - Site.level.origin);
-  }
-  assert.ok(gap < 0 && gap > -0.12, 'bottom tread sits in the silt');
-  for (const pool of [45, 70]) {
-    for (const key of ['pass', 'loose', 'buddy', '']) {
+  const { update, walleyeHome } = createScenery(scene, terrain, geography);
+  const fish = scene.getObjectByName('Walleye');
+  assert.equal(walleyeHome.x, Site.walleye.x);
+  assert.equal(walleyeHome.z, Site.walleye.z);
+  assert.ok(walleyeHome.distanceTo(new T.Vector3(Site.shelf.x, walleyeHome.y, Site.shelf.z)) < 13);
+  for (const pool of [50, 57.53, 70]) {
+    for (const key of ['pass', 'loose', 'buddy', '', 'school', 'claws']) {
       update(4, pool, key);
-      assert.deepEqual(original, tire.position);
-      assert.ok(tire.visible && tire.parent.visible);
+      assert.ok(fish.position.distanceTo(walleyeHome) < .07);
+      // The shelf appears first. The fish stays hidden until Wink turns on the light.
+      assert.equal(fish.visible, ['', 'loose', 'buddy'].includes(key));
+      const bounds = new T.Box3().setFromObject(fish);
+      assert.ok(bounds.max.y < pool);
+      assert.ok(bounds.min.y > terrain.surface(fish.position.x, fish.position.z));
+      assert.ok(bounds.max.x - bounds.min.x > 2);
     }
   }
 });
-
 test('JB-L1 separated layers hold steady between temperature breaks', () => {
   require('../src/conditions.js');
   const example = [
@@ -952,7 +944,7 @@ test('JB-L1 separated layers hold steady between temperature breaks', () => {
   assert.equal(CoveWater.sample(60, 10).layer, 0);
   assert.deepEqual(
     [25, 35].map((z) => CoveWater.temperature(z, 6, true)),
-    [23, 21],
+    [19, 14],
   );
 });
 
@@ -979,17 +971,17 @@ test('JB-L5 guests and guides never need file transfers', () => {
   }
 });
 
-test('JB-L6 wider survey is checked, agrees with the cove and shares every seam segment', () => {
-  const bytes = Buffer.from(JuniperBasin, 'base64');
+test('JB-L6 wider basin is checked, agrees with the cove and shares every seam segment', () => {
+  const bytes = Buffer.from(TrinidadBasin, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '17796bb89592626f755cdb3a81215ee1002376b22cf66d9ac7f23f7959ba8f77',
+    '21ca058f8dad72fd4f1fd97e1e09c12374b186ef79429043393248ca2836f2f4',
   );
-  for (const damaged of [JuniperBasin.slice(4), 'Z' + JuniperBasin.slice(1)])
-    assert.throws(() => readJuniperBasin(damaged, terrain));
-  for (let j = 75; j <= 121; j++)
+  for (const damaged of [TrinidadBasin.slice(4), 'Z' + TrinidadBasin.slice(1)])
+    assert.throws(() => readTrinidadBasin(damaged, terrain));
+  for (let j = 98; j <= 174; j++)
     for (let i = 115; i <= 170; i++)
-      assert.ok(Math.abs(basin.height(i, j) - terrain.survey(basin.x0 + i * 20, basin.z0 + j * 20)) < 1e-8);
+      assert.ok(Math.abs(basin.height(i, j) - terrain.bed(basin.x0 + i * 20, basin.z0 + j * 20)) < 1e-8);
   const T = require('../vendor/three.min.js');
   const scene = new T.Scene();
   createLake(T, scene, terrain, Site, basin);
@@ -998,27 +990,27 @@ test('JB-L6 wider survey is checked, agrees with the cove and shares every seam 
   const bed = scene.getObjectByName('Reservoir bed').geometry;
   const seam = new Map();
   const key = (a, b) => Math.min(a, b) * bed.attributes.position.count + Math.max(a, b);
-  for (let row of [0, 368]) for (let a = row * 441; a < row * 441 + 440; a++) seam.set(key(a, a + 1), 0);
-  for (let col of [0, 440]) for (let a = col; a < 368 * 441; a += 441) seam.set(key(a, a + 441), 0);
+  for (let row of [0, 608]) for (let a = row * 441; a < row * 441 + 440; a++) seam.set(key(a, a + 1), 0);
+  for (let col of [0, 440]) for (let a = col; a < 608 * 441; a += 441) seam.set(key(a, a + 441), 0);
   const triangles = bed.index.array;
   for (let i = 0; i < triangles.length; i += 3)
     for (let j = 0; j < 3; j++) {
       const id = key(triangles[i + j], triangles[i + ((j + 1) % 3)]);
       if (seam.has(id)) seam.set(id, seam.get(id) + 1);
     }
-  assert.equal(seam.size, 1616);
+  assert.equal(seam.size, 2096);
   assert.ok([...seam.values()].every((n) => n === 2));
 });
 
-test('JB-L7 the west bend is a dry, named destination outside the inner map', () => {
+test('JB-L7 the trailhead is a dry, named destination outside the inner map', () => {
   const T = (global.THREE = require('../vendor/three.min.js'));
   const scene = new T.Scene();
   createShore(scene, terrain, geography, basin);
   const { restroom, parking } = geography.landmarks(terrain, Site, Site.level.max);
   const roof = scene.getObjectByName('Restroom').position;
-  assert.ok(Math.hypot(roof.x + 1388.88, roof.z + 601.1) < 1);
+  assert.ok(Math.hypot(roof.x - 276, roof.z - 1060) < 1);
   assert.equal(roof.y, basin.surface(restroom.x, restroom.z));
-  assert.ok(roof.y > Site.level.max - Site.level.origin && roof.x < terrain.x0 && roof.x < parking.x);
+  assert.ok(roof.y > Site.level.max - Site.level.origin && roof.z > terrain.z1 && roof.z > parking.z);
   assert.equal(Site.stops[6][3], 'restroom');
   const parse = vm.runInNewContext(
     fs.readFileSync(path.join(__dirname, '../src/adventure.js'), 'utf8') + ';CoveLink.parse',
@@ -1026,16 +1018,19 @@ test('JB-L7 the west bend is a dry, named destination outside the inner map', ()
   );
   assert.equal(parse('#place-6'), null);
   assert.equal(parse('#place-6?host=test'), null);
-  for (const name of ['North Picnic Road', 'Access road', 'Access shoulders', 'Parking bays']) {
-    const mesh = scene.getObjectByName(name);
+  const surfaces = [];
+  scene.traverse((m) => { if (['South Shore road', 'Gravel shoulders', 'Gravel spur'].includes(m.name)) surfaces.push(m); });
+  assert.equal(surfaces.length, 6);
+  for (const mesh of surfaces) {
+    const { name } = mesh;
     const { position, uv, uv2 } = mesh.geometry.attributes;
     assert.ok(mesh.material.map.isDataTexture);
-    const period = name === 'Parking bays' ? 36 : 128;
+    const period = 55;
     for (let i = 0; i < position.count; i++) {
       assert.ok(position.getZ(i) >= basin.z0 && Number.isFinite(position.getY(i)));
       assert.ok(Math.abs(period * uv.getX(i) - position.getX(i)) < 0.001, name + ' texture x');
       assert.ok(Math.abs(period * uv.getY(i) - position.getZ(i)) < 0.001, name + ' texture z');
-      if (name !== 'Access shoulders') {
+      if (name === 'South Shore road') {
         assert.ok(mesh.material.aoMap.isDataTexture);
         assert.ok(Math.abs(87 * uv2.getX(i) - position.getX(i)) < 0.001, name + ' shading x');
         assert.ok(Math.abs(87 * uv2.getY(i) - position.getZ(i)) < 0.001, name + ' shading z');
@@ -1045,12 +1040,12 @@ test('JB-L7 the west bend is a dry, named destination outside the inner map', ()
 });
 
 test('JB-067 the shared safety stop tracks the return at every water setting', () => {
-  for (let i = 0; i <= 2500; i++) {
-    const level = 4845 + i / 100,
+  for (let i = 0; i <= 2000; i++) {
+    const level = 6170 + i / 100,
       at = Site.stopAt(level);
     assert.ok(at > 0.64 && at < 1);
     const [x, y, z] = Site.position(at, level);
-    assert.ok(Math.abs(level - 4800 - y - 15) < 1e-7);
+    assert.ok(Math.abs(level - 6120 - y - 15) < 1e-7);
     assert.ok(y - terrain.surface(x, z) > 13);
     const arrival = Site.advanceSwim(at - 0.001, 0, 0.055 + 1 / 30, at);
     assert.equal(arrival.t, at);
@@ -1064,7 +1059,7 @@ test('JB-067 the shared safety stop tracks the return at every water setting', (
     assert.ok(Site.advanceSwim(done.t, done.elapsed, 1, at).t > done.t);
   }
   assert.equal(Site.stopAt(NaN), null);
-  assert.equal(Site.stopAt(4800), null);
+  assert.equal(Site.stopAt(6169.99), null);
 });
 
 test('JB-067 slow rendering does not extend the stop clock or jump the camera', () => {
@@ -1081,17 +1076,17 @@ test('JB-067 slow rendering does not extend the stop clock or jump the camera', 
   assert.equal(Site.advanceSwim(0, 0, 10, null).t, 0.18 / 55);
 });
 
-test('JB-175 winter is two degrees cooler than late fall with independent visibility', () => {
+test('JB-175 winter is ten degrees cooler than late fall with independent visibility', () => {
   for (const month of [11, 0, 1]) {
     for (const depth of [0, 5, 15, 25, 30, 35, 45, 55, 65, 80]) {
-      assert.equal(CoveWater.temperature(depth, month), 59);
-      assert.equal(CoveWater.temperature(depth, month, true), 15);
-      assert.equal(CoveWater.temperature(depth, month), CoveWater.temperature(depth, 10) - 2);
+      assert.equal(CoveWater.temperature(depth, month), 39);
+      assert.equal(CoveWater.temperature(depth, month, true), 4);
+      assert.equal(CoveWater.temperature(depth, month), CoveWater.temperature(depth, 10) - 10);
     }
     assert.notEqual(CoveWater.sample(20, month).haze, CoveWater.sample(20, 10).haze);
     assert.deepEqual(CoveWater.thermoclines(month), []);
   }
-  assert.deepEqual([5, 25, 35, 65].map(ft => CoveWater.temperature(ft, 6)), [76, 74, 69, 64]);
+  assert.deepEqual([5, 25, 35, 65].map(ft => CoveWater.temperature(ft, 6)), [70, 67, 58, 52]);
 });
 
 test('JB-112 round only guest conversions and keep adjacent pressure limits distinct', () => {

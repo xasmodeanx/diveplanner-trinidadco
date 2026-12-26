@@ -1,6 +1,6 @@
-// Share the lamp position and aim across terrain, wreck and suspended silt.
+// Share the lamp position and aim across terrain, snag and suspended silt.
 globalThis.createLake = function createLake(T, scene, grid, site, basin) {
-  const { survey: floorAt } = grid;
+  const { bed: floorAt } = grid;
   const { nx, nz, x0, z0, x1, z1, spacing } = basin;
   const level = site.level.reference,
     clamp = (x, min, max) => Math.max(min, Math.min(x, max));
@@ -12,7 +12,7 @@ uniform float elapsed;
 uniform vec3 buddyHit,waterTint;
 uniform float buddyOn,haze,swimHaze,sky;
 uniform sampler2D grain;
-// A refracted light pattern shared by the bottom and the wreck. Its
+// A refracted light pattern shared by the bottom and the snag. Its
 // strength is artistic and independent of the profile and human visibility.
 float caustic(vec3 p,float depth){
   vec2 q=(p.xz+p.y*vec2(.32,-.24))*.00081;
@@ -64,7 +64,7 @@ vec3 illuminate(vec3 color,vec3 point){
   const uniforms = {
     grain: { value: grain },
     elapsed: { value: 0 },
-    water: { value: level - 4800 },
+    water: { value: level - site.level.origin },
     cutaway: { value: 0 },
     vista: { value: 0 },
     reflection: { value: null },
@@ -83,8 +83,8 @@ vec3 illuminate(vec3 color,vec3 point){
     beam: { value: new T.Vector3() },
     emitter: { value: new T.Vector3() },
     aperture: { value: 0 },
-    wreckCenter: { value: new T.Vector2(site.wreck.x, site.wreck.z) },
-    showTruck: { value: 1 },
+    snagCenter: { value: new T.Vector2(site.snag.x, site.snag.z) },
+    showTree: { value: 1 },
   };
   // Colors for the plotted surface are authored in display space.
   const vertexSource = `
@@ -119,7 +119,7 @@ float iso(float h,float stepSize){
   const earthShader =
     commonSource +
     `
-uniform float side; uniform float showTruck; uniform vec2 wreckCenter;
+uniform float side; uniform float showTree; uniform vec2 snagCenter;
 #ifdef ROCK_FACE
 uniform sampler2D rockShade;
 #endif
@@ -127,7 +127,7 @@ uniform sampler2D rockShade;
 // Pale shelves at the point and the cooler, broken rock on its flanks
 // share a mineral pattern above and below the selected water. The
 // submerged finish is illustrative. Only the wet margin moves.
-vec3 limestone(vec3 p,vec3 n,float facingLight){
+vec3 sandstone(vec3 p,vec3 n,float facingLight){
   // Project across the dominant face to avoid dragging vertical pores
   // into long streaks across the horizontal undersides of a shelf.
   vec3 axis=abs(n);
@@ -191,19 +191,19 @@ void main(){
   float detail=1.-smoothstep(65.,176.,dist);
   float stony=smoothstep(.09,.34,1.-normal.y);
 #ifdef ROCK_FACE
-  vec2 shadeUv=(pos.xz+pos.y*vec2(.5,-26./60.)+vec2(224.,166.))/vec2(300.,192.);
-  float blocker=texture2D(rockShade,shadeUv).r*51.+25.;
+  vec2 shadeUv=(pos.xz+pos.y*vec2(.5,-26./60.)+vec2(200.,840.))/vec2(480.,1040.);
+  float blocker=texture2D(rockShade,shadeUv).r*96.-12.;
   float shade=smoothstep(.36,1.02,blocker-pos.y)*(1.-night);
   float grainShadow=smoothstep(.21,1.03,light);
-  earth=limestone(pos,normal,sun)*(.29+.83*grainShadow);
+  earth=sandstone(pos,normal,sun)*(.29+.83*grainShadow);
   earth-=.68*max(vec3(0.),earth-.89);
   earth*=mix(vec3(1.03,1.,.96),vec3(.54,.56,.6),shade);
   stony=1.;
 #else
-  // The gravel fan at the head of the inlet breaks up the exposed beds.
-  float fan=1.-smoothstep(12.,37.,length((pos.xz-vec2(-205.,-94.))*vec2(1.,.7)));
+  // Pale gravel along the point and the adjacent shore.
+  float fan=1.-smoothstep(67.,249.,length((pos.xz-vec2(55.,48.))*vec2(.52,1.)));
   if(detail>0. && side<.5){
-    vec3 stone=limestone(pos,normal,sun);
+    vec3 stone=sandstone(pos,normal,sun);
     float tint=clamp(.97+.4*(d-.5)-.46*weather,.41,1.12);
     earth=mix(earth,stone*tint*occl,detail*stony*.73);
     float chert=noise2(pos.xz*.064)+.59*(noise2(pos.xz*.17)-.5);
@@ -259,12 +259,11 @@ void main(){
     color+=vec3(.29,.34,.21)*caustic(pos,depth)*(1.-cutaway)
        *mix(.25,1.,fade)*(.35+.65*sun);
     vec3 tracing=depth>0.?vec3(.6,.96,1.):vec3(.205,.11,.024);
-    color=mix(color,tracing,contours*iso(pos.y+4800.,10.)*.68);
+    color=mix(color,tracing,contours*iso(pos.y+${site.level.origin.toFixed(1)},10.)*.68);
 
-    vec2 offset=pos.xz-wreckCenter;
-    vec2 box=max(abs(offset-vec2(1.,.1))-vec2(2.95,6.3),vec2(0.));
-    float shadow=(1.-smoothstep(0.,3.2,length(box)));
-    color*=1.-.61*shadow*showTruck;
+    vec2 offset=pos.xz-snagCenter;
+    float shadow=1.-smoothstep(.35,4.6,length((offset-vec2(1.,-.4))*vec2(.74,1.)));
+    color*=1.-.61*shadow*showTree;
     if(fade>.05){
       float fog=smoothstep(2.,14.,dist);
       color=mix(color,vec3(.106,.345,.283),fog*natural*fade);
@@ -287,7 +286,7 @@ void main(){
   vec3 lit=illuminate(color,pos);
   lit=mix(lit,vec3(.095,.265,.22),natural*fade*smoothstep(5.,16.,dist));
   if(fade>.99){
-    // Soften the edge of the finite survey as the diver looks downhill.
+    // Soften the edge of the finite model as the diver looks downhill.
     vec3 farColor=mix(vec3(.208,.526,.592),vec3(.20,.386,.33),natural);
     vec2 edge=min(pos.xz-vec2(${x0},${z0}),vec2(${x1},${z1})-pos.xz);
     float blend=1.-smoothstep(0.,32.,min(edge.x,edge.y));
@@ -443,7 +442,7 @@ void main(){
         height = basin.height(col, row),
         u = i * 2,
         v = (u + 2) % (points.length * 2);
-      xyz.push(x, wet ? Math.max(height, level - 4800) : height, z, x, wet ? height : -60, z);
+      xyz.push(x, wet ? Math.max(height, level - site.level.origin) : height, z, x, wet ? height : -60, z);
       id.push(u, v, u + 1, u + 1, v, v + 1);
     }
     const geo = new T.BufferGeometry();
@@ -518,7 +517,7 @@ void main(){
   addMesh(geo, terrainMat(0)).name = 'Reservoir bed';
   const rockMaterial = terrainMat(0);
   rockMaterial.defines.ROCK_FACE = 1;
-  // JB-021, JB-025. Only the underlying bed supplies surveyed contours.
+  // JB-021, JB-025. Only the underlying bed supplies illustrative contours.
   // A lip and the slope it covers can differ in height by several feet.
   rockMaterial.uniforms.contours = { value: 0 };
   rockMaterial.uniforms.rockShade = { value: null };
@@ -566,7 +565,7 @@ vec2 slope(vec2 p) {
   vec2 chop = q + .19*fine + waves.xz*.038;
   vec2 ripple = texture2D(grain,(chop*vec2(9.,24.)+t*vec2(.81,-3.))/256.).gb-.5;
   vec2 tilt = vec2(dot(waves,vec4(.031,-.035,.018,-.014)),
-                   dot(waves,vec4(.092,.074,.052,.038))) + .21*broad + .164*fine + .135*ripple;
+                   dot(waves,vec4(.092,.074,.052,.038))) + .21*broad + .207*fine + .198*ripple;
   return mat2(.8,-.6,.6,.8)*tilt;
 }
 void main() {
@@ -677,20 +676,9 @@ void main() {
     for (let i = 0; i < pos.count; i += 2) pos.setY(i, Math.max(pos.getY(i + 1), y));
     pos.needsUpdate = true;
   }
-  let reconstructed = false;
+  // The tree toggles independently. It never modifies the bed or the depth readout.
   function reconstruction(visible) {
-    if (visible === reconstructed) return;
-    reconstructed = visible;
-    uniforms.showTruck.value = visible ? 1 : 0;
-    const pos = geo.attributes.position;
-    const height = visible ? grid.bed : grid.survey;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i),
-        z = pos.getZ(i);
-      if (Math.hypot(x - site.wreck.x, z - site.wreck.z) < 21) pos.setY(i, height(x, z));
-    }
-    pos.needsUpdate = true;
-    geo.computeVertexNormals();
+    uniforms.showTree.value = visible ? 1 : 0;
   }
   // Cross sections of the light cone, in local feet. One draw call. The depth
   // buffer clips each slice against solid objects. Sample more densely at the lens.

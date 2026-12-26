@@ -308,7 +308,7 @@ function createCoveSound($) {
   const cache = new Map();
   function restore() {
     try {
-      const [enabled, m, f] = JSON.parse(localStorage.getItem('juniper-sound-1'));
+      const [enabled, m, f] = JSON.parse(localStorage.getItem('trinidad-sound-1'));
       listen.checked = enabled === true;
       if ([m, f].every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) {
         musicLevel.value = m;
@@ -325,7 +325,7 @@ function createCoveSound($) {
     sync();
     try {
       localStorage.setItem(
-        'juniper-sound-1',
+        'trinidad-sound-1',
         JSON.stringify([listen.checked, +musicLevel.value, +fxLevel.value]),
       );
     } catch {}

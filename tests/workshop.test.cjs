@@ -109,7 +109,7 @@ const O = require('../src/outing.js'),
 test('JB-110 only the validated schedule enters v3 and outstanding copies retain their original owner', async () => {
   const swim = [...I.sample];
   const e = {
-    goal: 'Truck & trailer',
+    goal: 'Sunken tree',
     system: 'US',
     date: '2027-07-07',
     host: 'Sky',
@@ -164,10 +164,12 @@ test('JB-110 only the validated schedule enters v3 and outstanding copies retain
   }
 });
 
-// JB-113. Synthetic geometry, deliberately unrelated to the Juniper lakebed.
-test('JB-113 a second route changes positions and labels without changing the clock, gas or earlier links', () => {
-  const hash =
+// JB-113. Synthetic geometry, deliberately unrelated to the Trinidad lakebed.
+test('JB-113 a second route changes positions and labels without changing the clock, gas or Trinidad links', () => {
+  const prior =
     '#invite=3.WyIyMDI3LTA3LTA3IiwiRXhhbXBsZSBjb3ZlIiwiIiwiIiwiVHJ1Y2sgJiB0cmFpbGVyIiwiVVMiLHsiZGVwdGgiOlsiMTUuMjQiLCJtIl0sImR1cmF0aW9uIjpbIjMyLjUiLCJtaW4iXSwib3h5Z2VuIjpbIjMyIiwiJSJdfSxudWxsLCIwOTowMCIsWzIwLDgwLDc1LDgwLDIwLDMwLDIwLDkxNDQwMDAsMTUyNDAwMDAsNDU3MjAwMF1d.eo74jn';
+  assert.throws(() => O.decode(prior), /different site/);
+  const hash = '#invite=3.WyJ0cmluaWRhZC1jbyIsIjIwMjctMDctMDciLCJFeGFtcGxlIGNvdmUiLCIiLCIiLCJTdW5rZW4gdHJlZSIsIlVTIix7ImRlcHRoIjpbIjE1LjI0IiwibSJdLCJkdXJhdGlvbiI6WyIzMi41IiwibWluIl0sIm94eWdlbiI6WyIzMiIsIiUiXX0sbnVsbCwiMDk6MDAiLFsyMCw4MCw3NSw4MCwyMCwzMCwyMCw5MTQ0MDAwLDE1MjQwMDAwLDQ1NzIwMDBdXQ.1adsofj';
   const e = O.decode(hash),
     values = e.swim;
   const route = {
@@ -195,8 +197,8 @@ test('JB-113 a second route changes positions and labels without changing the cl
   assert.equal(visitor.stages[2].name, 'Arch');
   near(visitor.at(10).x, 37);
   near(visitor.at(10).z, 2.5);
-  near(home.at(10).x, -2.5);
-  near(home.at(10).z, 57);
+  near(home.at(10).x, 38);
+  near(home.at(10).z, -968.5);
   for (const t of [27.5, 28.75, 30.5]) near(visitor.at(t).x, -16);
   for (const t of [0, 2, 10, 16.4, 27.5, 30, 32.5]) {
     const { x, z, ...a } = visitor.at(t),
@@ -214,7 +216,7 @@ test('JB-113 a second route changes positions and labels without changing the cl
     assert.throws(() => compile(invalid));
   assert.throws(() => compile(route, { ...other, position: () => [1, 2, NaN] }));
   assert.equal(O.encode({ ...e, route }), hash);
-  assert.equal(O.timeline(values, 'US')[2], '10:00 · Circle the truck · 50 ft');
+  assert.equal(O.timeline(values, 'US')[2], '10:00 · Begin the bottom leg · 50 ft');
   assert.equal(O.timeline(values, 'US').at(-1), '32:30 · Surface');
   assert.equal(I.describe([100, 200, 300, 300, 100, 100, 100, 12000000, 40000000, 5000000]).minutes, 120);
   assert.throws(() => I.describe([101, 200, 300, 300, 100, 100, 100, 12000000, 40000000, 5000000]));

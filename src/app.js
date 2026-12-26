@@ -5,10 +5,9 @@
     typeof createOutingSession === 'undefined' ||
     typeof shapes === 'undefined' ||
     typeof Outing === 'undefined' ||
-    typeof Juniper === 'undefined' ||
     typeof CoveSettings === 'undefined' ||
     typeof DiveGuide === 'undefined' ||
-    typeof Site === 'undefined'
+    typeof DiveGuide.mount !== 'function'
   )
     return;
   const $ = (id) => document.getElementById(id);
@@ -16,6 +15,11 @@
   // newly fetched controller. Recover before consuming the fragment,
   // opening a session or touching the visitor's settings.
   if (
+    typeof Trinidad === 'undefined' ||
+    typeof Site === 'undefined' ||
+    Site.id !== 'trinidad-co' || Trinidad.id !== Site.id || Outing.destination !== Site.id ||
+    (typeof Itinerary !== 'undefined' && Itinerary.destination !== Site.id) ||
+    $('edition-label')?.textContent !== 'Trinidad 1' ||
     !$('photo-level') ||
     !$('near-view') ||
     !$('angle-note') ||
@@ -23,7 +27,7 @@
   ) {
     if ($('welcome').open && !location.search && /^https?:$/.test(location.protocol) && navigator.onLine) {
       const next = new URL(location.href);
-      next.search = '?v=Shore1';
+      next.search = '?v=Trinidad1';
       location.replace(next.href);
       return;
     }
@@ -38,7 +42,7 @@
     $('loading').hidden = true;
     $('load-label').textContent = 'Open the guide';
     $('enter').disabled = false;
-    if (location.search === '?v=Shore1') {
+    if (location.search === '?v=Trinidad1') {
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'outline wide';
@@ -49,7 +53,7 @@
     return;
   }
   const pool = $('pool');
-  const decemberLevel = 4861.07; // Feet NGVD 29. Provisional comparison in docs/TERRAIN.md.
+  const decemberLevel = Site.level.comparison; // Feet NGVD 29. Provisional comparison in docs/TERRAIN.md.
   const all = (sel) => Array.from(document.querySelectorAll(sel));
   const click = (id, fn) => $(id).addEventListener('click', fn);
   const show = (id, visible) => ($(id).hidden = !visible);
@@ -100,7 +104,7 @@
   let dirty = false,
     scene = null;
   const session = createOutingSession();
-  const standard = Juniper.standard;
+  const standard = Trinidad.standard;
   let attached;
   let editorUnitsChosen = false;
   let receivedHash = '';
@@ -191,32 +195,32 @@
   };
   // JB-119. Each object has the same reading in the keyboard and map views.
   const finds = {
-    road: [0, 'Path to the water', 'From the parking bays, the path slopes down to the V. The return walk is uphill.'],
-    trees: [0, 'Junipers', 'The junipers grow along the bluff between the road and the shoreline.'],
-    fork: [1, 'The forked tree', 'Look above the loose gravel at the head of the V. The tree was bare in December.'],
-    boats: [1, 'Boat traffic', 'Boats cross the mouth of the cove. Their wakes can reach the entry.'],
+    road: [0, 'Gravel track', 'The light strip follows South Shore. High water can cut off the track. Park only where allowed.'],
+    trees: [0, 'Piñon and juniper', 'Beyond the pale shore, look for dark patches of woodland on the slopes.'],
+    fork: [1, 'Driftwood', 'Look for a forked branch on the gravel. The waterline shifts around it.'],
+    boats: [1, 'Boat traffic', 'Wakes can reach shore. Check for boats before surfacing.'],
     flag: [1, 'Dive flag', 'Look for the red flag with a white diagonal stripe above the divers.'],
-    cliff: [2, 'The point', 'The shelf above the water is visible from the inlet. Cliff jumping is prohibited here.'],
+    cliff: [2, 'The point', 'Two curves in the beach meet here. When the lake is low, look for people waving on the point.'],
     rocks: [3, 'Crayfish', 'Look for long antennae extending from gaps beneath the rocks.'],
-    animals: [3, 'Fish and clams', 'Small fish school above the rocks. Look for dark clam shells on the bottom.'],
-    wreck: [4, 'Pickup and trailer', 'The wheels face up. The trailer frame rests across the underside of the pickup.'],
+    animals: [3, 'Fish and shells', 'Small fish school above the rocks. Look for dark shells on the bottom.'],
+    snag: [4, 'Sunken tree', 'A forked trunk shelters a school of fish in this illustration.'],
   };
   // JB-119, JB-176. Keep each map observation with its landmark in the guide.
   function observations(index) {
     const host = $('finds');
     host.replaceChildren();
     for (const [stop, title, text] of Object.values(finds)) {
-      // The wreck page already describes both vehicles in its main caption.
-      if (stop !== index || Site.stops[index][3] === 'wreck') continue;
+      // The tree page already describes the trunk in its main caption.
+      if (stop !== index || Site.stops[index][3] === 'snag') continue;
       el('h3', title, host);
       el('p', text, host);
     }
-    // JB-205. Keep the field observation in the text guide. It stays
+    // JB-205. Keep the model description in the text guide. It stays
     // available before entering the view, after orbiting and without 3D.
-    if (Site.stops[index][3] === 'wreck') {
+    if (Site.stops[index][3] === 'snag') {
       el('h3', 'Looking ashore', host);
-      const note = el('p', 'From the surface above the pickup, a diver saw a vertical split in the pale slabs to the north. Its position in the model is approximate. High water can hide it.', host);
-      note.id = 'split-note';
+      const note = el('p', 'The tree is part of the story. Look south toward the pale strip of gravel. The point is on your left. Higher water can cover it.', host);
+      note.id = 'shore-view-note';
       $('near-view').setAttribute('aria-describedby', note.id);
     } else $('near-view').removeAttribute('aria-describedby');
   }
@@ -276,19 +280,19 @@
     });
   }
   function help() {
-    CoveSettings.about(modal('About Juniper Breaks'), el);
+    CoveSettings.about(modal('About Trinidad Lake'), el);
   }
   // JB-161. Native buttons give the same contextual help by touch and keyboard.
   const definitions = {
     altitude: 'The lake sits high above sea level. Air pressure at the surface is lower here than it is at the coast.',
     visibility: 'Suspended silt and plankton can make it hard to see your buddy, even in daylight.',
-    freshwater: 'Lake Pueblo is fresh water. With the same gear, you’ll be less buoyant here than in salt water.',
-    wreck: 'A wreck dive takes you to a sunken vehicle or vessel. At Juniper Breaks, there’s a pickup and trailer.',
-    night: 'After dark, your dive light illuminates a small part of the cove at a time.',
+    freshwater: 'Trinidad Lake is fresh water. With the same gear, you’ll be less buoyant here than in salt water.',
+    shore: 'A shore dive starts and ends on land. The entry and exit here depend on water level, footing and access.',
+    night: 'After dark, your dive light illuminates a small part of the lake at a time.',
     thermocline: 'A layer of water where the temperature drops quickly as you go deeper.',
     ndl: 'No-decompression limit. Time left at this depth on the dive computer before a direct ascent would require decompression stops.',
-    inlet: 'The little V where the lake reaches into the shore.',
-    pullout: 'The parking area beside Picnic Road.',
+    inlet: 'A place where the lake reaches into the shore.',
+    pullout: 'A place to stop off the main road. Check signs before parking.',
     ledge: 'A shelf in the rock wall.',
   };
   document.addEventListener('click', (event) => {
@@ -341,7 +345,7 @@
         if (result.message) return result.message;
         profile = candidate;
         attached = Object.freeze([...swim]);
-        $('goal').value = 'Truck & trailer';
+        $('goal').value = 'Sunken tree';
         changed();
         stopReplay();
         $('modal').close();
@@ -520,7 +524,7 @@
     return message;
   }
   function goalLink() {
-    $('route-copy').textContent = Juniper.route[$('goal').value];
+    $('route-copy').textContent = Trinidad.route[$('goal').value];
   }
   $('goal').addEventListener('change', detach);
   $('goal').addEventListener('change', goalLink);
@@ -532,6 +536,7 @@
   });
   $('stage').addEventListener('ruler', ({ detail: d }) => {
     const box = modal('Measured legs');
+    el('p', 'Illustration only. Use your own instruments and check the site with your buddy.', box, 'fine');
     const notes = el('div', '', box);
     const step = el('label', 'Distance per kick cycle (' + (d.metric ? 'm' : 'ft') + ')', box);
     const length = el('input', '', step);
@@ -542,13 +547,13 @@
     const apply = el('button', 'Update courses', box, 'outline');
     el(
       'p',
-      'Read from the open circle to the solid one. Dashed lines are earlier measurements. Each leg is a separate straight span, including slope. Keep up to 24. New legs replace the oldest. Changing the lake level or wreck clears them. The compass stays on true north.',
+      'These distances and depths come from an illustrated lakebed. Read from the open circle to the solid one. Dashed lines are earlier measurements. Each leg is a separate straight span, including slope. Keep up to 24. New legs replace the oldest. Changing the lake level or tree layer clears them. The compass stays on true north.',
       box,
       'fine',
     );
     const refresh = () => {
       notes.replaceChildren();
-      if (d.missed) el('p', 'Try closer to the cove.', notes);
+      if (d.missed) el('p', 'Try closer to the pin.', notes);
       else if (d.p) {
         const feet = pool.valueAsNumber - Site.level.origin - d.p.y;
         el('strong', 'Last point · ' + d.point(d.p), notes);
@@ -556,13 +561,13 @@
           $('modal').close();
           d.zoom(d.p);
         };
-        // Include boundary triangles touching the replacement patch.
+        // Keep transfers away from the illustrated trunk and roots.
         const rebuilt =
-          flags.wreck && Math.hypot(d.p.x - Site.wreck.x, d.p.z - Site.wreck.z) < 21 + 2.5 * Math.SQRT2;
+          flags.snag && Math.hypot(d.p.x - Site.snag.x, d.p.z - Site.snag.z) < 21 + 2.5 * Math.SQRT2;
         if (rebuilt)
           el(
             'p',
-            'Choose a point outside the wreck to transfer a bed depth.',
+            'Choose a point away from the tree to transfer an example depth.',
             notes,
           );
         if (!rebuilt && feet >= 1) {
@@ -570,10 +575,10 @@
           bedPick = {
             feet,
             level: pool.valueAsNumber,
-            wreck: flags.wreck,
+            snag: flags.snag,
             source: leg ? 'Leg ' + leg.number + ' end' : 'Map point',
           };
-          if (preferences.pro) el('p', 'Open Plan to use this depth.', notes, 'fine');
+          if (preferences.pro) el('p', 'Open Plan to use this example depth. Check real depths separately.', notes, 'fine');
         }
       }
       if (!d.saved.length) el('p', 'Tap two points on the map to compare them.', notes);
@@ -619,7 +624,7 @@
   });
   function measuredLimit() {
     const action = $('bed-limit');
-    action.hidden = !bedPick || bedPick.level !== pool.valueAsNumber || bedPick.wreck !== flags.wreck;
+    action.hidden = !bedPick || bedPick.level !== pool.valueAsNumber || bedPick.snag !== flags.snag;
     if (!action.hidden && bedPick.feet > 60) action.hidden = true;
     if (action.hidden) return;
     const pick = bedPick;
@@ -633,7 +638,7 @@
       if (
         bedPick !== pick ||
         !confirm(
-          'Replace your plan depth limit with the estimated bed depth of ' +
+          'This depth is illustrative. Replace your plan depth limit with the model depth of ' +
             label +
             ' at lake level ' +
             CoveSettings.length(pick.level) +
@@ -645,7 +650,7 @@
         return;
       detach();
       profile.depth = value;
-      origin('Estimated bed depth · ' + CoveSettings.length(pick.level) + ' lake level');
+      origin('Model depth · ' + CoveSettings.length(pick.level) + ' lake level');
       changed();
       drawPlan();
       inputs.depth.input.focus();
@@ -719,7 +724,8 @@
     drawPlan();
     required();
   });
-  const activeHeading = ({ source, edition }) => source + ' · ' + DiveGuide.when(edition);
+  const activeHeading = ({ source, edition }) =>
+    (source === 'Received' ? 'Invitation' : source) + (edition.time ? ' · Meet ' : ' · ') + DiveGuide.when(edition);
   // JB-196–202. Exactly one editable plan. A section view never owns a link.
   const steps = ['Meet the group', 'Route', 'Proposed dive', 'MySSI QR codes'];
   const parts = [['composer','clearInvite'], ['route-step'],
@@ -826,6 +832,7 @@
     }
     box.replaceChildren();
     el('strong', 'Within the depth, NDL and gas limits', box);
+    el('p', 'These checks use your proposed depths. Confirm the route and available depth on site.', box, 'fine');
     for (const [i, end] of result.ends.entries()) {
       const label = result.team[i].serial;
       el('div', label + ' · Turn ' + pressure(result.turns[i], 'turn') +
@@ -1005,6 +1012,7 @@
     if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
     const write = () => navigator.clipboard.writeText(link);
     if (!navigator.locks?.request) throw Error('Clipboard coordination unavailable');
+    // Other planners under the same origin use this lock for the shared clipboard.
     return navigator.locks.request('juniper-copy', { ifAvailable: true }, (lock) => {
       if (!lock) return 'busy';
       if (!current()) throw Error('Preview closed');
@@ -1042,20 +1050,23 @@
   if (!buddyScan) show('scan-label', false);
   // JB-190. The welcome never reads the guest's outing or buddy details.
   function siteCode(parent, miniature = false) {
-    codeCard(parent, Juniper.name + ' · Site ID ' + Juniper.siteCode, 'site;' + Juniper.siteCode, miniature);
+    codeCard(parent, Trinidad.siteNameSSI + ' · Site ID ' + Trinidad.siteCode, 'site;' + Trinidad.siteCode, miniature);
   }
   for (const id of ['site-qr', 'header-qr']) {
     siteCode($(id), true);
-    click(id, () => siteCode(modal('Dive site QR code')));
+    click(id, () => siteCode(modal('MySSI · Dive site')));
   }
   click('emergency-info', () => {
     const host = modal('Emergency Information');
+    el('p', 'Call 911 first. Give your actual location and the access point for responders. For a dive emergency, call DAN next.', host);
     const contacts = el('div', '', host, 'emergency-calls');
     for (const [label, number] of [
       ['Call 911', '911'],
       ['DAN · +1 919-684-9111', '+19196849111'],
-      ['Park office · 719-561-9320', '+17195619320'],
+      ['Park office · ' + Trinidad.parkOffice, '+1' + Trinidad.parkOffice.replaceAll('-', '')],
     ]) el('a', label, contacts, number === '911' ? 'primary' : 'outline').href = 'tel:' + number;
+    el('p', 'Trinidad Lake State Park · South Shore, Las Animas County, Colorado', host);
+    el('p', 'South Shore lake pin · ' + Trinidad.latitude + ', ' + Trinidad.longitude, host, 'paper');
   });
   function showLeader(dest, e) {
     if (!e?.leader) return;
@@ -1087,7 +1098,7 @@
       buddy.setAttribute('aria-pressed', person);
       if (!person) return siteCode(panel);
       // JB-137. Only the built-in buddy carries the author's professional number.
-      const pro = owner ? edition.leader.pro : Juniper.authorProId;
+      const pro = owner ? edition.leader.pro : Trinidad.authorProId;
       const label = Outing.buddyName(edition) + ' · Diver ID ' + edition.leader.id;
       const payload = Outing.buddyPayload({ ...edition.leader, pro });
       codeCard(panel, pro ? label + ' · SSI Pro ' + pro : label, payload);
@@ -1258,7 +1269,7 @@
   // JB-057. Original public divePlan and buddy code from 9f97cca. No date,
   // current conditions or implied assignment to a visiting guide's group.
   click('standard-plan', () => useProposal(standard));
-  const guide = DiveGuide.mount(Juniper, $, el, () => pool.valueAsNumber, preferences.display, showCodes);
+  const guide = DiveGuide.mount(Trinidad, $, el, () => Site.level.reference, preferences.display, showCodes);
   click('home', () => {
     if (session.pending) return report('Wait for the link to finish copying before reloading.');
     if (dirty) {
@@ -1288,7 +1299,6 @@
     const metric = $('display-units').value === 'SI';
     const depth = (ft) => Math.round(ft * (metric ? 0.3048 : 1));
     const temp = (ft) => CoveWater.temperature(ft, month, metric) + (metric ? '°C' : '°F');
-    const name = CoveWater.sample(0, month).name;
     let line;
     if (bands.length) {
       const label = bands.length === 1 ? 'Thermocline' : 'Thermoclines';
@@ -1306,8 +1316,8 @@
             temp(bottom),
         ),
       ].join('\n');
-    } else if (name === 'Spring') {
-      line = 'Gradual cooling from ' + temp(5) + ' to ' + temp(55) + '.';
+    } else if (temp(5) !== temp(65)) {
+      line = 'Gradual cooling from ' + temp(5) + ' to ' + temp(65) + '.';
     } else line = 'About ' + temp(5) + ' from the shallows to the bottom.';
     for (const id of ['layer-band', 'swim-band']) {
       $(id).textContent = line;
@@ -1321,10 +1331,10 @@
     const metric = $('display-units').value === 'SI';
     const [{ top, bottom }] = CoveWater.thermoclines(6);
     const depth = (ft) => Math.round(ft * (metric ? 0.3048 : 1));
-    el('p', 'A thermocline is a layer where the water cools quickly with depth. In summer, look for the biggest drop between ' +
+    el('p', 'A thermocline is a layer where the water cools quickly with depth. In the summer example, look for the biggest drop between ' +
       depth(top) + ' and ' + depth(bottom) + (metric ? ' metres.' : ' feet.'), host);
     const table = el('table', '', host, 'temperatures');
-    el('caption', 'Water temperature · ' + (metric ? '°C' : '°F'), table);
+    el('caption', 'Example water temperature · ' + (metric ? '°C' : '°F'), table);
     const heading = table.createTHead().insertRow();
     const seasons = [3, 6, 9, 10, 0];
     el('th', metric ? 'm' : 'ft', heading).scope = 'col';
@@ -1368,7 +1378,7 @@
     guide.display(owner?.edition, owner?.source);
     $('meet-pin').hidden = owner?.edition.status === 'Canceled';
     $('adventure-tab').disabled = !canTour || owner?.edition.status === 'Canceled';
-    if (night !== DiveGuide.dark(Juniper, owner?.edition)) $('night').click();
+    if (night !== DiveGuide.dark(Trinidad, owner?.edition)) $('night').click();
     document.body.dataset.month = owner?.edition.date?.slice(5, 7) || '';
     seasonOptions();
     const received = owner?.source === 'Received' && owner.edition.status !== 'Canceled';
@@ -1468,6 +1478,7 @@
     if (canceled) el('p', Outing.cancellation, panel);
     else {
       if (next.message) el('p', next.message, panel);
+      el('strong', 'Meet the group', panel);
       el('div', next.meet || 'Meeting details to come', panel);
       if (next.leader) el('div', 'MySSI buddy · ' + Outing.buddyName(next), panel);
       if (next.goal !== Outing.goals[0])
@@ -1475,9 +1486,7 @@
           'div',
           next.goal === 'Shore orientation'
             ? next.goal
-            : next.goal === 'Truck & trailer'
-              ? 'Dive goal · Explore the wreck'
-              : 'Dive goal · ' + next.goal,
+            : 'Dive goal · ' + next.goal,
           panel,
         );
       if (Outing.issue(next.profile)) el('p', 'Ask for a corrected proposal.', panel);
@@ -1506,13 +1515,14 @@
     const elevation = pool.valueAsNumber;
     poolLabel(elevation);
     scene?.level(elevation);
+    if (selected >= 0 && !$('story').hidden) describeStop();
   }
   function poolLabel(elevation) {
     const label = CoveSettings.length(elevation);
     $('pool-note').textContent = (CoveSettings.metric() ? 'Metres' : 'Feet') + ' · NGVD 29';
     $('pool-value').textContent = label;
     pool.setAttribute('aria-valuetext', label + ' NGVD 29');
-    const source = elevation === decemberLevel ? 'Dec 20, 2026' : 'Lake';
+    const source = elevation === decemberLevel ? 'Dec 25, 2026' : 'Lake';
     $('pool-badge').textContent = source + ' preview · ' + label;
     show('pool-badge', elevation !== Site.level.reference);
   }
@@ -1539,7 +1549,7 @@
     });
     const note = el('div', '', detail);
     const caption = el('p', '', note, 'tideline');
-    el('p', 'The white line follows the water. Watch the V move along the shore.', note, 'fine');
+    el('p', 'The white line follows the water. Compare it with the fixed lake pin.', note, 'fine');
     for (const [text, level] of [
       ['Low', Site.level.min],
       ['Reset', Site.level.reference],
@@ -1563,7 +1573,7 @@
           (diff > 0 ? 'higher.' : 'lower.')
         : 'Try High or Low, or slide to change the level.';
       try {
-        CoveAtlas.draw(map, level, { compare: true, places: ['inlet', 'bluff', 'rocks', 'wreck'] });
+        CoveAtlas.draw(map, level, { compare: true, wide: true, places: ['parking', 'inlet', 'bluff', 'snag'] });
       } catch {
         map.hidden = true;
         caption.textContent = 'The shoreline view is unavailable.';
@@ -1577,7 +1587,7 @@
   });
   pool.oninput = () => changePool(pool.valueAsNumber);
   click('pool-reset', () => changePool(Site.level.reference));
-  // JB-025. Provisional gauge median during the December visit. This
+  // JB-025. Dated USACE reading, not a visit or live feed. This
   // comparison follows the existing level control, outside the planner.
   click('photo-level', () => changePool(decemberLevel));
   changePool(Site.level.reference);
@@ -1599,7 +1609,7 @@
   // JB-059. Keep one branch of the guide open. Back changes the page,
   // Closing a panel preserves the camera. The house button restores the overview.
   // JB-159. Places and discoveries share one list and one return path.
-  function guidePage(page = 'home', title = 'Cove guide') {
+  function guidePage(page = 'home', title = 'Shore guide') {
     $('explore').dataset.page = page;
     $('guide-heading').textContent = title;
     show('back', page === 'stop');
@@ -1715,6 +1725,7 @@
       $('place').hidden = false;
       $('place').textContent = title;
 
+      show('pin-access', index === 0);
       show('directions', index === 0);
       observations(index);
       describeStop();
@@ -1726,31 +1737,31 @@
   }
   // A guest can deliberately hide the object a buddy would point to.
   const subjects = {
-    2: ['cliff', 'The point sticks out just east of the V.', 'Show people on the bluff'],
+    2: ['cliff', 'The point lies east of the lake pin.', 'Show people on the point'],
     3: ['animals', 'Turn wildlife on and look between the boulders.', 'Show wildlife'],
-    4: ['wreck', 'Here’s the bare slope. Want to see where the pickup sits?', 'Show wreck'],
+    4: ['snag', 'Want to see the sunken tree on this slope?', 'Show tree'],
   };
   // JB-032, JB-059, JB-205. A different angle is local to Explore. It
   // never becomes a swim, a route, a position fix or part of a link.
   const views = {
     parking: {
-      action: 'Look across the lot', back: 'Back to the bend', subject: 'Picnic Road pullout',
-      line: 'The yellow wheel stops line the lake side of the pullout.',
+      action: 'Look across the shore', back: 'Back to the pin', subject: 'South Shore pin',
+      line: 'The pale road runs along the lake. The lake pin is at the water’s edge in the starting view.',
     },
     inlet: {
-      action: 'Face the V from the water', back: 'Back above the V', subject: 'The V from the lake',
-      line: 'The banks close in around a slope of loose gravel.',
+      action: 'Face the shore from the water', back: 'Back above the waterline', subject: 'Shore from the lake',
+      line: 'See where the ripples meet the gravel?',
     },
     bluff: {
-      action: 'See the point from the water', back: 'Back above the point', subject: 'Cliff from the lake',
-      line: 'Look at the flat slab sticking out over the layers below.',
+      action: 'See the point from the water', back: 'Back above the point', subject: 'Point from the lake',
+      line: 'The pale tongue of gravel divides two curves in the shore.',
     },
-    wreck: {
-      action: 'Look ashore from the surface', back: 'Back to the wreck', subject: 'Above the pickup',
-      line: 'A dark crack separates a broad, pale ledge from a jumble of smaller slabs.',
+    snag: {
+      action: 'Look ashore from the surface', back: 'Back to the tree', subject: 'Above the tree',
+      line: 'Look south for the strip of pale gravel. At higher levels the point on your left may be underwater.',
     },
     wall: {
-      action: 'Look along the wall', back: 'Back to the East wall', subject: 'Underwater wall',
+      action: 'Look along the shelf', back: 'Back to the shelf', subject: 'Shale shelf',
       line: 'See the layers under the point? The shelves get smaller as you look down the slope.',
     },
   };
@@ -1784,10 +1795,14 @@
     const view = flags.closeup && views[stop[3]];
     viewButton();
     const bare = view && stop[3] !== 'parking' && !flags.ledges;
-    const hidden = !!(scene && !view && subject && !flags[subject[0]]);
+    const wetPin = selected === 0 && !Site.pinExposed(pool.valueAsNumber);
+    const covered = selected === 2 && !Site.pointExposed(pool.valueAsNumber);
+    const hidden = !!(scene && !view && !covered && subject && !flags[subject[0]]);
     show('reveal-layer', hidden);
     if (hidden) $('reveal-layer').textContent = subject[2];
-    const message = bare ? 'The rock shelves are hidden. Turn on Illustrated shelves in Map layers to see them.'
+    const message = wetPin ? 'The pin is underwater in this view. Try Reset level to see where the shore was.'
+      : covered ? 'At this level water covers the gravel point. Try Reset in Lake level to find the people waving.'
+      : bare ? 'The rock shelves are hidden. Turn on Illustrated shelves in Map layers to see them.'
       : view && flags.moved ? 'You’ve moved the view. Use the button above to go back to the first angle.'
       : view ? view.line : hidden ? subject[1] : '';
     $('storytext').textContent = message || stop[2];
@@ -1827,9 +1842,9 @@
     ['thermal', 'Waves', 'Water temperature by depth'],
     ['visibility', 'Eye', 'Find your buddy in changing water'],
     ['levels', 'SlidersHorizontal', 'Compare shorelines'],
-    ['spot', 'Fish', 'Fish, landmarks and the wreck'],
-    ['tales', 'BookOpen', 'The reservoir and the mystery wreck'],
-    ['trip-open', 'Search', 'Find the pickup with Bubbles'],
+    ['spot', 'Fish', 'Fish, landmarks and the sunken tree'],
+    ['tales', 'BookOpen', 'Sopris and the Purgatoire River'],
+    ['trip-open', 'Search', 'Find the tree with Bubbles'],
     ['dive-log', 'Users', 'How we became dive buddies'],
   ]) guideEntry($(id), symbol, $(id).textContent, description);
   // JB-178. List order follows arrival needs. Pins retain the terrain indices.
@@ -1876,11 +1891,11 @@
   });
   $('cinema').addEventListener('model-return', () => {
     adventure.exit();
-    report('The computer lost its reading. You’re back over the cove.');
+    report('The computer lost its reading. You’re back above South Shore.');
   });
   $('cinema').addEventListener('gas-return', () => {
     adventure.exit();
-    report('Your swim ended at low gas. You’re back over the cove.');
+    report('Your swim ended at low gas. You’re back above South Shore.');
   });
   click('back', () => {
     returnToGuide();
@@ -1966,15 +1981,15 @@
     }
   });
   for (const [k, name] of Object.entries({
-    wreck: 'Truck & trailer',
+    snag: 'Sunken tree',
     ledges: 'Illustrated shelves',
     labels: 'Landmarks',
-    route: 'Swim path',
+    route: 'Example swim path',
     buddies: 'Divers',
     contours: 'Contours',
-    soundings: 'Bed depths',
+    soundings: 'Model depths',
     trees: 'Trees',
-    cliff: 'People on the bluff',
+    cliff: 'People on the point',
     rocks: 'Boulders',
     flag: 'Dive flag',
     boats: 'Boats',
@@ -1985,7 +2000,7 @@
     const input = check('map-settings', 'layer-' + k, name, flags[k]);
     input.onchange = () => {
       flags[k] = input.checked;
-      if (k === 'wreck') {
+      if (k === 'snag') {
         bedPick = null;
         scene?.clearMeasure?.();
       }
@@ -2018,7 +2033,7 @@
         ? 'Loading the lake…'
         : percent < 75
           ? 'Building the shoreline…'
-          : 'Bringing the cove to life…';
+          : 'Bringing South Shore to life…';
     $('loading').style.width = percent + '%';
     $('loading').classList.toggle('complete', percent === 100);
   }
@@ -2033,7 +2048,7 @@
     if (!$('story').hidden) describeStop();
     loaded(100);
     show('dive', false);
-    $('scene-status').textContent = '3D is unavailable. Use the Cove guide or open Plan.';
+    $('scene-status').textContent = '3D is unavailable. Use the Shore guide or open Plan.';
     $('map').replaceChildren();
   }
   function script(path) {
@@ -2047,7 +2062,7 @@
   }
   // Do not make the tour or invitation wait for optional reading.
   async function fieldGuide() {
-    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Shore1');
+    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad1');
     journal = createFieldGuide(
       $,
       (index, title) => {
@@ -2064,11 +2079,11 @@
     );
     show('dive-log', session.active?.edition.status !== 'Canceled');
   }
-  // Start the survey independently so the pocket atlas also works when
+  // Start terrain loading independently so the pocket atlas also works when
   // a device cannot start WebGL.
-  const terrainNames = ['grid', 'terrain', 'geography'];
+  const terrainNames = ['grid', 'basin', 'terrain', 'geography'];
   const moduleFile = (name) =>
-    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Shore1');
+    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad1');
   const geography = (
     typeof createScene === 'undefined' ? Promise.all(terrainNames.map(moduleFile)) : Promise.resolve()
   ).then(

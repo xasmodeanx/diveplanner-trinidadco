@@ -4,7 +4,7 @@ const D = require('../src/profile.js');
 const S = require('../src/site.js');
 const C = require('../src/cove.js');
 const near = (x, y, tol = 1e-7) => assert.ok(Math.abs(x - y) < tol, x + ' expected ' + y);
-const build = (minutes) => C.compile(minutes, 21, 0.85, D.examplePair());
+const build = (minutes) => C.compile(minutes, 21, 0.81, D.examplePair());
 
 test('JB-078 total includes both surface transitions, the loop and exactly one stop', () => {
   for (const duration of [20, 20.05, 23.5, 30, 44.75, 45]) {
@@ -14,12 +14,12 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
     for (const min of [0, duration]) {
       const f = p.at(min);
       near(f.metres, 0);
-      near(f.x, -153);
-      near(f.z, -7);
+      near(f.x, -142);
+      near(f.z, -204);
     }
     const holds = p.stages.filter((s) => s.kind === 'hold');
     assert.equal(holds.length, 1);
-    near(holds[0].t, 0.900284939208);
+    near(holds[0].t, 0.894335058837);
     near(holds[0].min, duration - 5);
     const a = p.at(duration - 5),
       b = p.at(duration - 2);
@@ -28,16 +28,16 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
       near(f.x, a.x);
       near(f.z, a.z);
       near(f.metres, 4.572);
-      near(f.oxygenAta, 0.269, 0.0005);
+      near(f.oxygenAta, 0.2608, 0.0005);
     }
-    near(b.divers[0].usedL - a.divers[0].usedL, 69.1946, 0.0001);
-    near(a.divers[1].remainingBar - b.divers[1].remainingBar, 7.01114, 0.00001);
+    near(b.divers[0].usedL - a.divers[0].usedL, 67.06286, 0.0001);
+    near(a.divers[1].remainingBar - b.divers[1].remainingBar, 6.795144, 0.00001);
     assert.ok(p.at(duration - 5.01).metres > 4.572 && p.at(duration - 1.99).metres < 4.572);
     const begin = p.stages[4].min;
     near(p.stages[5].min - begin, 5);
-    near(p.at(begin + 2.5).z, 18);
-    near(p.at(begin + 2.5).metres / 0.3048, 25.14, 0.01);
-    near(Math.max(...p.track.map((v) => v.feet)), 44.37);
+    near(p.at(begin + 2.5).z, -1007.5);
+    near(p.at(begin + 2.5).metres / 0.3048, 44.10669, 0.01);
+    near(Math.max(...p.track.map((v) => v.feet)), 44.33);
   }
 });
 test('JB-078 integrate an independent high resolution reference over the original curve', () => {
@@ -51,8 +51,8 @@ test('JB-078 integrate an independent high resolution reference over the origina
     [15, 0.64],
     [18, 0.755],
     [22, 0.86],
-    [25, 0.900284939208],
-    [28, 0.900284939208],
+    [25, 0.894335058837],
+    [28, 0.894335058837],
     [29, 1],
     [30, 1],
   ];
@@ -64,7 +64,7 @@ test('JB-078 integrate an independent high resolution reference over the origina
     for (let j = 0; j < n; j++) {
       const f = (j + 0.5) / n;
       const [x, y, z] = S.position(t + (u - t) * f);
-      const depth = (57.83 - y) * (i === 1 ? f : i === stations.length - 1 ? 1 - f : 1);
+      const depth = (57.53 - y) * (i === 1 ? f : i === stations.length - 1 ? 1 - f : 1);
       area += (depth * (b - a)) / n;
       if (j % 40 === 0) {
         const frame = p.at(a + (b - a) * f);
@@ -73,7 +73,7 @@ test('JB-078 integrate an independent high resolution reference over the origina
         near(frame.z, z, 0.03);
       }
     }
-    const demand = (18 * (0.85 * b + area * 0.3048 * 0.0980665)) / 1.01325;
+    const demand = (18 * (0.81 * b + area * 0.3048 * 0.0980665)) / 1.01325;
     for (const diver of p.at(b).divers) near(diver.usedL, demand, 0.04);
   }
 });
@@ -95,6 +95,6 @@ test('JB-079 every diver shares a single cursor and seeks backwards without drif
 test('JB-080 constraints belong to the example only, no silent rounding or coercion', () => {
   for (const min of [19.99, 45.01, 20.001, 0, NaN, null, '30', Infinity]) assert.throws(() => build(min));
   assert.throws(() => build(30).at(31));
-  assert.throws(() => C.compile(30, 21, 0.85, []));
-  assert.equal(D.example('wall', 21, 0.85).end, 23);
+  assert.throws(() => C.compile(30, 21, 0.81, []));
+  assert.equal(D.example('wall', 21, 0.81).end, 23);
 });

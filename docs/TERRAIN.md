@@ -1,74 +1,79 @@
-# How the cove is drawn
+# Trinidad Lake · South Shore model
 
-The underlying shoreline comes from a survey. The near views add reconstructed ledges. The road and parking apron follow aerial imagery. The truck, trailer, loose tire, parked vehicles, rocks, vegetation, animals, divers and swim are illustrative. The mapped rise and the diver account make this a useful place to show the wreck. They do not establish a surveyed position. The scene provides no waypoints or current water reading.
+The model starts at the [group’s pin](SOURCES.md#group-pin-and-logbook). The aerials show a pale gravel track and a point extending into the lake between two curves of shore. When you stand by the pin facing north, the point is on the right. From the surface above the illustrated tree, look back south and it’s on the left.
 
-## RC1 measurement boundary
+## Measurement boundary
 
-The detailed grid supports straight spans and endpoint estimates. A guide can choose to copy one estimated bed depth to a draft. When the reconstructed wreck patch is active, the transfer excludes the patch and its boundary triangles. Water-level changes retire old picks. A map reading supplies neither a maximum along a path nor clearance. See [JB-116 and JB-117](engineering/REQUIREMENTS.md).
+Use the model to compare views, water levels and example dives. Aerials constrain the shape of exposed land. The underwater slope, shelf, rock garden, tree, animals, tracks and swim are illustrations. There are **no surveyed bottom depths or confirmed underwater targets** in this guide. Even the dry bank changes with erosion, vehicles and water management.
+
+The ruler selects the rendered bed in the detail area. It can measure a straight chord, endpoint depths and a model bearing between two selected positions. A chord can pass through rock or land. It says nothing about the intervening maximum depth, visibility, entanglements or a safe course. The shelves hide for measurement. If a touch hits a shelf, choose again on the revealed bed. A bed zoom retires a scenic view label. Tree, marker and decoration geometry must not pass as soundings.
 
 ## Sources and reproduction
 
-- The Bureau of Reclamation [2023 Pueblo Reservoir topobathymetric survey](https://data.usbr.gov/catalog/4596/item/133939) supplies the five-foot DEM. Its [survey report](https://data.usbr.gov/catalog/4596/item/133865) explains the transformation from NAD83/NAVD88 to project NAD27/NGVD 29. Use the project raster directly. Applying the reported 2.73 ft vertical offset to this raster a second time would move the entire shoreline.
-- The opening example uses 4,857.83 ft NGVD 29 for November 11, 2026 from [USGS station 07099350](https://waterdata.usgs.gov/monitoring-location/USGS-07099350/). It is a provisional historical reference. No network request, live condition or depth correction is implied. The 4,845–4,870 ft controls are a display range. Two decimals allow an exact reset to the example and imply no such terrain precision.
-- The creator used Garmin web maps, fishing charts and repeated dives for the original scene. No chart edition has been identified. The shoreline varies with pool elevation, so matching two aerial images by waterline alone would be unreliable. Local observations support the inverted pickup, a shoreward nose and a likely folded trailer. The model makes one choice of heading and trailer geometry. The trailer type, hitch, history, impact and any subsequent slide remain unknown.
-
-Use the extracted project GeoTIFF from archive SHA-256 `72343da95f8a63f99de1d1b3acf5a4c75726e798f76eae144fdcefad8ea3c9a2`. Run the following with Python and Pillow 12.1 or newer. The application needs neither dependency.
-
-```sh
-check=$(mktemp)
-python3 tools/extract_grid.py /path/to/project-dem.tif > "$check"
-cmp "$check" src/grid.js
-python3 tools/extract_grid.py /path/to/project-dem.tif --basin > "$check"
-cmp "$check" src/basin.js
-```
-
-The crop starts at zero-based column 9989 and row 4956. There are 221 columns and 185 rows, spanning 1,100 by 920 feet between sample centers. The local origin was chosen by aligning surrounding submerged relief with survey pass data. This registration lacks independent ground control. Changing the raster, datum, rotation, cell center convention or offset reopens V21 and V25. The product ships the two compact survey crops.
+See [sources and limits](SOURCES.md). The coordinates below describe the local drawing. X increases east, Z south and Y up. All three are in feet. Origin X = Z = 0 is **37.1362093, −104.5615334**. Add **6,120** to Y for feet NGVD 29. The local frame already has north up with zero rotational correction. Plan and the Explore atlas use that orientation. The narrow landscape replay points north to the right using `Site.replay`. Do not reuse the projection of one view in another.
 
 ### Surrounding terrain
 
-The outer crop starts at column 9529 and row 4656 of the same DEM. Every fourth sample gives 286 × 222 heights spaced 20 ft apart across 5,700 × 4,420 ft. The 2,632 points shared with the detailed grid have the same heights. About counts 40,885 detailed positions plus 63,492 outer positions minus 2,632 shared positions. The 101,745 distinct elevation points include land and lakebed. This count excludes interpolated vertices. The mesh uses the original cove vertices at the join. Water and curtains extend to the new perimeter. The opening and overview cameras check their corners against the outer bounds. Panning and zooming can still reveal the limits. Measurements and the small atlas retain the detailed cove extent.
+The [3DEP export](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-11641036.6547,4457329.6512,-11638636.6547,4459329.6512&bboxSR=3857&imageSR=3857&size=1200,1000&format=tiff&pixelType=F32&f=image) used a 1,200 × 1,000 cell EPSG:3857 floating-point GeoTIFF, 2 projected metres per pixel. The pin is at image edge coordinates (650, 610). Cell centres require the half-pixel adjustment in [extract_grid.py](../tools/extract_grid.py). This is a local approximation using cos(latitude), about 5.23 ground feet per cell. Convert metres NAVD 88 to feet, subtract the project’s 3.45 ft datum offset and retain samples above 6,190.2 ft NGVD 29. The flat reservoir value near 6,190.14 ft does not measure the bed. Missing cells are zero in the dry-land input only.
+
+- Source GeoTIFF SHA-256 `d2b6d0d6abf534d8afc95067261e9ab476e4ce7536b114a0450a0c8bf1aab757`. A server may regenerate the export. Identify a changed source before considering a new import.
+- [Dry-land cache](../tools/trinidad-land.b64) contains row-major signed little-endian 16-bit hundredths of a foot, deflated and Base64 encoded. Only the import step uses Pillow. In an isolated copy, `python3 tools/extract_grid.py --source path/to/source.tif` rewrites the cache after checking the input digest. Normal rebuilds use the cache and Python’s standard library.
+
+### Shoreline interpretation
+
+| Reference | Elevation in ft NGVD 29 | Role |
+| --- | ---: | --- |
+| 18 July 2013 NAIP | 6,164.29 | Low bank, estimated daily value. Smooth the interpreted edge across columns to avoid projecting steps down the slope. |
+| Supplied pin image | Date and stage unknown | Shape of the point and nearby shore used for a representative recreation-pool drawing. |
+| 20 September 2023 NAIP | 6,179.62 | Intermediate shoreline. |
+| 21 September 2019 USGS aerial | 6,182.87 | Higher water and separation from the track. |
+
+A daily gauge reading is approximate context for an image. The curves in `shore()` are hand-placed controls. The program interpolates a synthetic slope and channel, adds a local hollow and textured shoals, then blends into the land mask. Comparing two drawings cannot establish missing bathymetry. The [historical topo](SOURCES.md#landscape-history-and-art) supplies regional context only.
+
+### Rebuild both tiles
+
+From the repository root in a POSIX shell, write out of tree and compare bytes.
+
+```sh
+set -eu
+out=$(mktemp -d)
+python3 tools/extract_grid.py > "$out/grid.js"
+python3 tools/extract_grid.py --basin > "$out/basin.js"
+cmp src/grid.js "$out/grid.js"
+cmp src/basin.js "$out/basin.js"
+node --test tests/domain.test.cjs tests/shore.test.cjs tests/trinidad.test.cjs
+```
+
+| Tile | X, Z of first sample | Columns × rows | Interval | FNV-1a of raw data |
+| --- | --- | --- | --- | --- |
+| `src/grid.js` | −540, −1180 | 221 × 305 | 5 ft | `fc8a76d4` |
+| `src/basin.js` | −2840, −3140 | 286 × 222 | 20 ft | `ee7018df` |
+
+Raw payloads use the same integer convention as land, without deflation. Detail SHA-256 `cee5fe0fe5d3011d0f626ba0b67d8198cc9a97eeca867a4dc473111ccb25d01a`. Basin SHA-256 `21ca058f8dad72fd4f1fd97e1e09c12374b186ef79429043393248ca2836f2f4`. The runtime checks lengths and FNV for accidental damage. The tests compare independent SHA-256 values. The detailed surface uses triangles at 2.5 ft intervals. Coarse cells meet the detailed boundary at column 115, row 98 and connect to every fine edge vertex. A finer display mesh adds no observational accuracy.
 
 ## Fixed landmarks and changing shore
 
-The old preview draped a straight road on the correct terrain at an arbitrary location. That can look convincing and still put the cars on the wrong side of the cove. The detailed crop extends 360 ft farther north and west. It retains every sample of the original cove and covers the curve and bays on North Picnic Road.
-
-The reference is the [USGS NAIP Plus aerial](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer). The [main crop](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-11661716.1172,4617622.0283,-11661410.3691,4617897.2016&amp;bboxSR=3857&amp;imageSR=3857&amp;size=960,864&amp;format=jpg&amp;f=image) is 960 × 864 pixels in Web Mercator. The [road continuation](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-11661792.5542,4617805.4772,-11661547.9557,4617965.9949&amp;bboxSR=3857&amp;imageSR=3857&amp;size=768,504&amp;format=jpg&amp;f=image) uses the same pixel scale with its origin 240 pixels left and 216 above. The images can change when the service updates. The original JPEG digests were `ff63b7c08f2389cab718d0f61513f2c52b5a7e5c692b5c0dd8700efe36d2d753` and `6ee24d88f1f07a7b694f7d852df161bcc87b0769dbf0d9c0f1f008c783807055`. The app carries the traces only.
-
-The [loop aerial](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-11662416.78992,4617483.16772,-11660983.59572,4618597.87432&bboxSR=3857&imageSR=3857&size=1800,1400&format=jpg&f=image) uses an 1800 × 1400 frame. Convert its pixel coordinates to the main crop with (2.5u − 2200, 2.5v − 2200). The [west bend detail](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-11662053.714056,4617870.130154001,-11661926.319016,4617997.525194&bboxSR=3857&imageSR=3857&size=800,800&format=jpg&f=image) uses an 800 × 800 frame with (u/2 − 1060, v/2 − 315). Their JPEG SHA-256 digests are d29b9544b59705785ecc796465d29ad6f6c8e5b6d36b2697e0b2cda27422a922 and f2b6cd51cb8c75c4b104316199084ac51481d08763bab6b13931c99659330c4c. The reported restroom matches a small roof near (274, 412) on the lake side of the west bend. Placement is approximate. The building exterior is illustrative. These images cannot establish opening hours or current access.
-
-The main crop corners were transformed from Web Mercator through geographic coordinates into NAD83 Colorado South feet. The local origin corresponds to projected east 3,213,367.352 and north 1,584,808.350. [Geography](../src/geography.js) interpolates the two local axis vectors from the top left. It accounts for the small difference between geographic and grid north. Ignore sub-foot digits as evidence of field accuracy. The original wreck estimate defined this origin and cannot serve as independent validation of a wreck.
-
-- The road follows traced bends. The parking label and return view use the same center as the modeled apron. The original parking pin projects onto its eastern portion, about 38 ft from that center. The loop has textured pavement and dusty shoulders. Parking stripes, widths and vehicles are approximate. The thin tan lines show visible trail segments only. Gaps remain where a continuous path was unclear.
-- The inlet marker follows the northernmost water crossing on connected survey columns within the inlet. It can move sideways in five-foot increments. At the November example, the bays center is about 198 ft west and 269 ft north of the modeled head of the inlet. The older entry reference is about 76 ft from that simulated shoreline point. Neither is a prescribed entry. At the reference level, the cliff marker identifies the dry high ground above the eastern wall, west of the proposed wreck.
-- The aerial photograph's pool level and date are unconfirmed. An illustrative 4,864.75 ft comparison minimized disagreement with a simple water mask across selected parts of the photo in quarter-foot trials. The modeled inlet head still differs from the visible notch by roughly 40 ft at that setting. Image registration, survey resolution, changes to the site and the choice of shoreline can all affect the comparison. Keep the default November example independent of the photo.
-- The compass follows the view. Selecting it frames the pullout and cove with geographic north up. It does not read device sensors or give magnetic bearings. Manual and simulated checks cannot establish a walking route, current access or a dive heading.
+[Geography](../src/geography.js) keeps the lake pin (0, 0), point (105, −86), trailhead symbol (276, 1060) and the illustrated objects fixed. The water’s edge follows the first dry crossing of an offshore-to-land probe. The trailhead icon approximates the COTREX listing, not a surveyed building. The road, vehicles and people are illustrative. Water covers the modeled pin at 6,177.97 ft and the gravel tip at 6,178.236 ft. Those thresholds control artwork and dialogue only.
 
 ## December shoreline
 
-The 20 December 2026 land and boat views inform the [pullout](../src/shore.js), [tree and stump](../src/scenery.js), [shelves](../src/ledges.js) and [limestone material](../src/lake.js). The observations are independent of the older aerial water mask. The photographs and video are private. The site draws new geometry and materials locally.
+The [USACE comparison](SOURCES.md#water-and-altitude) uses a preliminary value at 18:30 UTC, 25 December 2026. The screenshot cannot be assigned that level. Try the dated button and both extremes. These control points allow the rendering to be tested after regeneration.
 
-| Observation | Interpretation in the model | Check and limit |
-| --- | --- | --- |
-| Worn dark pavement, yellow stripes and wheel stops, timber rails | Keep the apron and path starts registered to the aerial. Fit stops to the modeled bays. | Check both path openings. Stall count, stripe spacing and vehicle positions are illustrative. |
-| A bare fork right of the head of the V, flaked gravel and two broken banks | Place fixed shelves along local survey crossings. Nest angular fragments in the slope. | Follow the inlet across the display range. Its head moves. The tree stays put. No time series of beach profiles is available. |
-| Pale horizontal beds, a projecting cap and a rusty mark at the point | Cut separate wedges with recessed seams, chips and shaded undersides. | Compare the silhouette from the lake. Camera pose, lens and scale were uncalibrated. A shelf may project well beyond a sloping survey cell. |
-| A vertical split seen to the north from the surface over a pickup | In the model the eye is 1.4 ft above water at x −2.5, z 37.5. The camera aims 58 horizontal ft north, near x −2.96, z −20.5. The rock recedes a little farther between the brighter slabs. | Compute the aim point’s x as −2.5 + 58 × sin(−0.007933 radians). The cliff marker lies farther west. The sightline constrains relative appearance only. Neither endpoint has an independent position fix. |
-| Fractures, pale and gray beds and stained rock above water | Continue the texture across the waterline, with smaller, discontinuous ledges down the East wall. | Submerged relief, wet color and silt are inferred. These observations supply no new bathymetry or underwater visibility. |
+| Level, ft NGVD 29 | Water’s edge X, Z in local ft | Deepest point along example swim | Point exposed |
+| --- | --- | --- | --- |
+| 6,170 | −82.06, −113.04 | 36.80 ft | Yes |
+| 6,177.53 · Reset | −72.55, 23.46 | 44.33 ft | Yes |
+| 6,181.32 · 25 Dec | −34.99, 86.33 | 48.12 ft | No |
+| 6,190 | 215.34, 169.19 | 56.80 ft | No |
 
-For **Dec 20, 2026**, the [USGS historical readings](https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&monitoring_location_id=USGS-07099350&parameter_code=62614&datetime=2026-12-20T18%3A00%3A00Z%2F2026-12-20T23%3A00%3A00Z&limit=40) at station 07099350, parameter 62614, included 21 provisional quarter-hour observations from 18:00 through 23:00 UTC (11 a.m. to 4 p.m. Mountain Standard Time). Sort the levels in feet NGVD 29. The range was 4,861.06–4,861.09. The eleventh reading, 4,861.07 ft, is 3.24 ft above the November example. This representative level does not establish exposure time, local waves or current conditions. The control changes only the lake preview.
-
-Compare [the five views](GUIDE.md#compare-the-shoreline) with Illustrated shelves on and off. Only the bed carries elevation contours. A ruler pick hidden by a shelf first reveals the bed and requests a new choice. Free swim checks the outside of the rock, including overhangs. The separate layer does not refit the grid, register a new wreck, change a plan or establish a safe route. See [the field and software checks](engineering/VERIFICATION.md#shore-review).
+The full Plan and Review use the recreation pool regardless of the sender’s local preview. Water changes clear existing measurement points. The atlas waits for both tiles. A missing or damaged tile must leave the written plan available.
 
 ## Display geometry
 
-- One world unit is a foot on all axes. Local x increases east, y up from 4,800 ft NGVD 29, z south. The first sample is at approximately (−760.578, −637.385) in x,z. A row-major signed little-endian 16-bit value gives hundredths of a foot above the origin. Rounding contributes up to 0.005 ft independent of measurement error. The loader checks the edition and dimensions. The domain test pins the decoded SHA-256.
-- [Terrain](../src/terrain.js) samples the inner grid bilinearly onto a 2.5 ft display mesh. The visible surface interpolates triangles along the same diagonal used by the contact test. Densification adds no survey detail. Ten-foot lines are elevations. Water intersects the mesh at the selected level. Colors and haze are artistic.
-- Two crossing passes show local relief, but a five-foot sample cannot identify an object, its exact highest point or the bumper. The reconstruction uses the second candidate identified with the creator. With the vehicle visible, a quadratic approximation to the underlying slope replaces the center within 12 ft, blending back to the source at 21 ft. Its center gradient implies about 37 degrees. This avoids adding the vehicle twice if it caused the rise. Disable **Truck & trailer** to restore the survey heights and remove the vehicle, shadow and pin.
-- [Wreck](../src/wreck.js) transforms all model vertices, seats the lowest contact with 0.04 ft display clearance and leaves the geometry fixed as the water moves. The highest vertex is about 4,815.31 ft in this model, roughly 42.52 ft below the example waterline. The example waterline belongs to a different date from the encounter. A recalled reading near 45 ft and wrist depths near a vehicle do not locate its highest vertex. A pressure-derived observation and a geometric subtraction have different uncertainties. The location and attitude were not adjusted to force agreement. Earlier models allowed partial embedding and produced different depths.
-- A later field fix tied to the object, an observation at a known point on it, and a simultaneous water reference could refine the model. Until then keep these numbers out of planning, directions, emergency decisions and promises to guests.
+[Site](../src/site.js) starts the example pair at (−142, 53.53, −204) at Reset, 4 ft below the surface. A curved leg leads past the rock garden (−90, −590), then a tilted 19.5 ft radius circuit around the tree (38, −988) from normalized time 0.36 to 0.64. The pair retraces the leg. Upper water and low water move the shallow section. The return passes 15 ft near 0.894335 at Reset. The story compresses a three-minute pause by a factor of 30. The planning worksheet has its own inputs and timing.
+
+The [tree](../src/snag.js) is rooted in the illustrated bed. Its highest branch lies about 39.06 ft below the example recreation pool. The [shelf](../src/ledges.js) and walleye are near (71, −756) and (69, −768). The bed at that shelf control is Y = 25.007 ft. At the 6,190 ft example it displays about 45.0 ft or 13.7 m deep. These are regression controls, never dive targets.
 
 ## Environmental illustration
 
-The pale rock layers, damp margin, junipers, grasses, boulders and fish suggest the landscape. Their pattern, abundance and dimensions are artistic choices. Broken rock bands are surface shading. The continuous contours still mark ten feet of elevation. The dry plants use fixed world coordinates in feet and leave space for the road, bays and visible paths. Only the boats and boulders retain the original miniature scale in the scenery module.
-
-Clear water opens the guide. Lake water adds green haze and suspended particles in submerged close views. Cutaway removes the surface sheet and moving sunlight pattern. Particles follow the selected surface, including when the camera rises above it. The lighting, suspended material and rust are illustrative. They provide no visibility estimate, wreck dating or additional evidence about the wreck’s position. Night uses the simulated beam. Turning off ambient motion returns the scene to a repeatable still pose without changing the swim cursor.
+[Seasonal samples](../src/conditions.js) use seven values from 5 through 65 ft. Interpolate between samples and hold the ends. The mixed winter example is 39°F. Auto uses the invitation month or local month. Water and light previews, vehicle placement, visibility and the distant skyline do not predict real conditions. See the [shore review](engineering/VERIFICATION.md#shore-review) and [open field work](engineering/ROADMAP.md#open-work).

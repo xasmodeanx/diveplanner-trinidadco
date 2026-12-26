@@ -2,12 +2,12 @@
 // Rows give illustrative °F at 5, 15, ... 65 freshwater feet. Hold the ends.
 // Haze and tint are art direction. A temperature never predicts visibility.
 globalThis.CoveWater = (() => {
-  const spring = ['Spring', [59, 58, 57, 56, 55, 52, 52], 0x21544d, 0.11];
-  const summer = ['Summer', [76, 76, 74, 69, 68, 66, 64], 0x25523c, 0.123];
-  const early = ['Early fall', [66, 66, 66, 66, 66, 66, 66], 0x345340, 0.14];
-  const mixed = ['Late fall', [61, 61, 61, 61, 61, 61, 61], 0x394e39, 0.22];
-  // JB-175. Winter artwork uses a flat profile two degrees below late fall.
-  const winter = ['Winter', mixed[1].map((f) => f - 2), 0x23576c, 0.058];
+  const spring = ['Spring', [54, 53, 52, 51, 50, 49, 48], 0x21544d, 0.11];
+  const summer = ['Summer', [70, 69, 67, 58, 55, 53, 52], 0x25523c, 0.123];
+  const early = ['Early fall', [62, 61, 60, 59, 58, 57, 56], 0x345340, 0.14];
+  const mixed = ['Late fall', [49, 49, 49, 49, 49, 49, 49], 0x394e39, 0.22];
+  // JB-175. All seasonal profiles are illustrative, including the winter mix.
+  const winter = ['Winter', [39, 39, 39, 39, 39, 39, 39], 0x23576c, 0.058];
   const months = [
     winter,
     winter,
@@ -40,7 +40,7 @@ globalThis.CoveWater = (() => {
     return Math.round(metric ? ((f - 32) * 5) / 9 : f);
   }
   // Authored depth bands in feet, shallow to deep. Only the summer example
-  // has a supported estimate. Keep the temperatures on the common curve.
+  // shows a thermocline. Keep the temperatures on the common curve.
   const bands = new Map([[summer, Object.freeze([Object.freeze({ top: 25, bottom: 35 })])]]);
   const none = Object.freeze([]);
   function thermoclines(index) {
@@ -88,14 +88,14 @@ globalThis.CoveWater = (() => {
     Object.assign(range, { id: 'sight-range', type: 'range', min: 2, max: 20, value: 10 });
     const text = add('p');
     text.setAttribute('role', 'status');
-    add('p', 'When the lake mixes in fall, suspended sediment can cloud the water. Local divers often find clearer water in the cold months.');
+    add('p', 'Suspended silt can cloud the water. Try different distances here, then check actual visibility with your guide.');
     const ctx = canvas.getContext('2d');
     function paint() {
       const feet = range.valueAsNumber;
       const conditions = (feet - 2) / 18;
       output.textContent = length(feet);
       range.setAttribute('aria-valuetext', length(feet));
-      const targets = [[3, 'fish'], [8, 'buddy'], [16, 'wheel']];
+      const targets = [[3, 'fish'], [8, 'buddy'], [16, 'tree']];
       const visible = targets.filter(([d]) => feet >= d).map(([, name]) => name);
       text.textContent = visible.length ? 'In view · ' + visible.join(', ') : 'The fish is just out of sight.';
       canvas.setAttribute('aria-label', targets.map(([d, name]) => name + ' at ' + length(d)).join(', ') + '. ' + text.textContent);
@@ -119,17 +119,17 @@ globalThis.CoveWater = (() => {
       ctx.globalAlpha = 0.22 + 0.66 * conditions;
       shape([[0, 129], [45, 123], [95, 132], [184, 118], [253, 108], [340, 96], [340, 185], [0, 185]], '#29494a');
       ctx.globalAlpha = fog(16);
-      ctx.fillStyle = '#101f2b';
-      ctx.fillRect(246, 103, 78, 13);
-      ctx.strokeStyle = '#101f2b';
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.arc(275, 91, 17, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#86938a';
-      ctx.beginPath();
-      ctx.arc(275, 91, 11, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.lineCap = 'round';
+      for (const [w, x, y, u, v] of [[10, 280, 111, 275, 77], [6, 275, 77, 288, 47],
+        [5, 278, 84, 255, 67], [3, 255, 67, 252, 53], [3, 285, 54, 301, 50],
+        [4, 278, 104, 263, 112], [4, 280, 101, 298, 109], [3, 282, 61, 273, 50]]) {
+        ctx.strokeStyle = '#253236';
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.stroke();
+      }
       ctx.globalAlpha = fog(8);
       if (globalThis.CoveCels?.ready)
         CoveCels.frame(ctx, CoveCels.swim(false, 2), 124, 9, 116);

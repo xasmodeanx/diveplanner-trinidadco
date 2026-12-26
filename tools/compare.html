@@ -7,7 +7,7 @@
     content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
   />
   <meta name="referrer" content="no-referrer" />
-  <title>Juniper Breaks · Compare readings</title>
+  <title>Trinidad Lake · Compare readings</title>
   <style>
     * {
       box-sizing: border-box;
@@ -700,7 +700,7 @@
     }
   </style>
   <main>
-    <header><span>JUNIPER BREAKS &nbsp; / &nbsp; PRO</span><span class="gold">Shore 1</span></header>
+    <header><span>TRINIDAD LAKE &nbsp; / &nbsp; PRO</span><span class="gold">Trinidad 1</span></header>
     <h1>Where do the readings split?</h1>
     <p id="intro"></p>
     <div class="controls">
@@ -860,7 +860,7 @@
       </header>
       <h2 id="engines-title" tabindex="-1">Do the engines agree?</h2>
       <p>
-        Juniper and DecoTengu each calculated the same nine example dives. Both use Bühlmann ZH-L16C. Compare the no-stop time and tissue pressures side by side.
+        The planner and DecoTengu each calculated the same nine example dives. Both use Bühlmann ZH-L16C. Compare the no-stop time and tissue pressures side by side.
       </p>
       <label
         >Example<select id="engine-case">
@@ -881,7 +881,7 @@
         <thead>
           <tr>
             <th scope="col">No-stop time</th>
-            <th scope="col">Juniper</th>
+            <th scope="col">Planner</th>
             <th scope="col">DecoTengu</th>
           </tr>
         </thead>
@@ -891,7 +891,7 @@
         <summary>Pressure and tissue loading</summary>
         <p id="engine-method"></p>
         <p>
-          Juniper checks the entire ascent. DecoTengu 0.14.1 checks the surface after ascent. Both use GF high
+          The planner checks the entire ascent. DecoTengu 0.14.1 checks the surface after ascent. Both use GF high
           for this test.
         </p>
         <p>
@@ -903,7 +903,7 @@
           <thead>
             <tr>
               <th scope="col">At depth</th>
-              <th scope="col">Juniper</th>
+              <th scope="col">Planner</th>
               <th scope="col">DecoTengu</th>
             </tr>
           </thead>
@@ -1055,7 +1055,7 @@
               '/' +
               high +
               '. Compare the recorded readings with an air-equilibrium replay.'
-          : 'Reference · 0.85 bar, 10 m/min ascent, GF 50/85. Change one setting at a time.',
+          : 'Synthetic reference · 0.85 bar, 10 m/min ascent, GF 50/85. Change one setting at a time.',
       );
       put('ref', name);
       if (recorded) put('gf', 'GF99 · provisional');
@@ -1175,7 +1175,7 @@
         if (get('engines').hidden) return;
         const {
           input: [station, gas, gf, depth, time],
-          juniper,
+          trinidad,
           tengu,
         } = data.engineCheck[engineCase.selectedIndex];
         put(
@@ -1195,7 +1195,7 @@
             m(10) +
             '/min.',
         );
-        const h = juniper.hold;
+        const h = trinidad.hold;
         put(
           'engine-answer',
           h !== tengu.hold
@@ -1221,7 +1221,7 @@
             head.scope = 'row';
             head.textContent = label;
             row.append(head);
-            for (const result of [juniper, tengu]) {
+            for (const result of [trinidad, tengu]) {
               const cell = row.insertCell();
               cell.dataset.name = get(id).tHead.rows[0].cells[cell.cellIndex].textContent;
               cell.textContent = value(result);
@@ -1245,7 +1245,7 @@
           ['Required', (r) => bar(r.required)],
           ['Ceiling', (r) => m(r.ceiling)],
           ['Leading tissue', (r) => 'T' + r.lead],
-          ...juniper.n2.map((_, i) => ['T' + (i + 1), (r) => bar(r.n2[i])]),
+          ...trinidad.n2.map((_, i) => ['T' + (i + 1), (r) => bar(r.n2[i])]),
         ]);
       }
       if (!recorded && data.engineCheck) {

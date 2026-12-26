@@ -7,51 +7,51 @@ globalThis.createJourney = function createJourney($, scene, reduced) {
   let page = 0, trip, audio;
   const steps = [
     [
-      'Picnic Road',
+      'South Shore',
       'Bubbles',
-      'Your guide picks the meeting spot. For this little tour, let’s start at the bend in Picnic Road.',
-      'Find the inlet',
+      'Your guide picks the meeting spot. For this little tour, let’s start at the South Shore pin.',
+      'Find the waterline',
     ],
     [
-      'The inlet',
+      'The waterline',
       'Wink',
-      'See that V in the shore? That’s the inlet. Ask your guide where you’ll get in on the day.',
+      'The lake rises and falls. We’ll choose our entry together when we get here.',
       'Down to the water',
     ],
     [
       'At the surface',
       'Bubbles',
-      'I remember looking back at that point from the water. It’s just east of the inlet.',
+      'Look back at the gravel point. When we face shore, it’s on our left.',
       'Slip underwater',
     ],
     [
       'Below the ripples',
       'Wink',
       'See those white fins? That’s Bubbles. I can pick him out anywhere.',
-      'Look among the rocks',
+      'Find the rocks',
     ],
     [
       'Among the rocks',
       'Bubbles',
       'Think that’s a shadow? Take a look at the whiskers.',
-      'Look for the pickup',
+      'Look for the tree',
     ],
     [
-      'The upside-down pickup',
+      'The sunken tree',
       'Wink',
-      'There’s the pickup! The wheels point up and the trailer folds over the frame.',
+      'See the little school of fish? We gave them a tree to hide in for this tour.',
       'Back to the surface',
     ],
     [
       'Daylight again',
       'Wink',
-      'There’s the inlet again. I love that first look at shore after a swim.',
+      'There’s our strip of gravel again. I love that first look at shore after a swim.',
       'Back to the cars',
     ],
     [
       'Two buddies, two stories',
       'Bubbles',
-      'I came for the truck. I’m still thinking about that catfish. What would you tell your buddy?',
+      'I came for the tree. I’m still thinking about that catfish. What would you tell your buddy?',
       'Finish',
     ],
   ];
@@ -108,11 +108,20 @@ globalThis.createJourney = function createJourney($, scene, reduced) {
     page = index;
     if (page === steps.length) return exit();
     const [title, speaker, line, action] = steps[page];
+    // The pin goes underwater just before the tip of the point.
+    const level = $('pool').valueAsNumber;
+    const high = page === 0 ? !Site.pinExposed(level) : !Site.pointExposed(level);
+    const covered = {
+      0: 'Our pin is underwater in this view. Let’s start by looking down at South Shore.',
+      2: 'See how far up the shore the water goes? It’s covered the point east of the pin.',
+      6: 'There’s South Shore again. Look how much of the gravel is under water.',
+      7: 'I came for the tree. I’m still thinking about that catfish. What caught your eye?',
+    };
     $('trip-count').textContent = page + 1 + ' / ' + steps.length;
     $('trip-title').textContent = title;
     $('trip-speaker').textContent = speaker + '   ';
-    $('trip-line').textContent = line;
-    $('trip-next').textContent = action;
+    $('trip-line').textContent = high && covered[page] ? covered[page] : line;
+    $('trip-next').textContent = high && page === 6 ? 'Back to shore' : action;
     $('trip-back').disabled = page === 0;
     if (audio?.filter)
       audio.filter.frequency.setTargetAtTime(
@@ -150,42 +159,19 @@ globalThis.createJourney = function createJourney($, scene, reduced) {
 // World feet, x east and z south. These are camera compositions. No trail,
 // entry point or underwater bearing is inferred from the connecting shots.
 globalThis.visitShots = function visitShots(marks, grid, y) {
-  const { parking: p, inlet: i, bluff: b } = marks;
-  const h = grid.surface(p.x, p.z);
-  const road = [
-    [p.x - 65, h + 95, p.z - 94],
-    [p.x + 13, h, p.z + 22],
-  ];
-  const truck = [
-    [27, 18, 54],
-    [-2, 9, 38],
-  ];
+  const { inlet, rocks, snag } = marks;
+  const level = Site.level.origin + y;
+  const [sx, sy, sz] = Site.position(0, level);
+  const h = grid.surface(rocks.x, rocks.z);
+  const tree = grid.surface(snag.x, snag.z);
   return [
-    road,
-    [
-      [i.x - 80, y + 140, i.z - 91],
-      [i.x + 12, y, i.z + 16],
-    ],
-    [
-      [-153, y + 2, 10],
-      [b.x, y + 4, b.z],
-    ],
-    [
-      [-153, y - 2, 2],
-      [-153, y - 5, -7],
-    ],
-    [
-      [-87, grid.surface(-90, 34) + 4, 41],
-      [-90, grid.surface(-90, 34) + 0.25, 34],
-    ],
-    truck,
-    [
-      [-154, y + 9, 13],
-      [i.x, y + 5, i.z],
-    ],
-    [
-      [p.x + 49, h + 73, p.z + 98],
-      [p.x, h, p.z],
-    ],
+    [[-76, y + 100, 238], [0, y + 4, 92]],
+    [[inlet.x - 73, y + 127, inlet.z - 173], [61, y, 21]],
+    [[sx, y + 2, sz - 27], [21, y + 5, 6]],
+    [[sx, sy + 2, sz - 12], [sx, sy, sz]],
+    [[rocks.x + 1, h + 1.1, rocks.z + 2.6], [rocks.x, h + .25, rocks.z]],
+    [[snag.x + 10, tree + 10, snag.z + 19], [snag.x, tree + 7.7, snag.z]],
+    [[sx, y + 9, sz], [inlet.x, y + 5, inlet.z]],
+    [[51, y + 79, 258], [0, y + 5, 124]],
   ];
 };

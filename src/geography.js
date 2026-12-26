@@ -1,266 +1,102 @@
-// USGS NAIP Plus, 960 x 864 north-up crop. See docs/TERRAIN.md for extent,
-// projection and limits. Pixels denote image edges. Positive x east, z south
-// in the same local Colorado South grid feet as the bathymetry.
-globalThis.JuniperGeography = (() => {
-  function fromPhoto(u, v) {
-    return {
-      x: -630.073912 + 0.82134352 * u + 0.00648897 * v,
-      z: -517.965827 - 0.00652792 * u + 0.81795664 * v,
-    };
-  }
-  const trace = (points) => points.map(([u, v]) => fromPhoto(u, v));
-  const north = Math.atan2(-0.00648897, 0.81795664);
+// Local east/south feet from the group pin. Interpreted from NAIP imagery.
+// These lines describe the illustration. They are not parking or access boundaries.
+globalThis.TrinidadGeography = (() => {
+  const north = 0;
+  const trace = (points) => points.map(([x, z]) => ({ x, z }));
+  const parking = { x: 0, z: 0 };
+  const bluff = { x: 105, z: -86 };
+  const restroom = { x: 276, z: 1060 }; // Approximate South Shore Trailhead, COTREX.
   const road = trace([
-    [-161, 293],
-    [-125, 238],
-    [-85, 185],
-    [-51, 156],
-    [0, 131],
-    [48, 126],
-    [90, 131],
-    [145, 146],
-    [189, 162],
-    [235, 176],
-    [273, 181],
-    [305, 178],
-    [333, 169],
-    [358, 152],
-    [381, 128],
-    [400, 94],
-    [419, 38],
-    [438, 0],
-    [464, -62],
-    [479, -117],
-    [483, -142],
+    [-842, 214], [-702, 172], [-604, 166], [-410, 167], [-123, 170],
+    [272, 181], [703, 195], [1202, 216], [1530, 214], [1810, 188], [2630, 41],
   ]);
-  // Wider NAIP crop. One pixel spans 2.5 of the original image pixels.
-  // Keep the original drive curve for the moving vehicle and insets.
-  const wider = (points) => trace(points.map(([x, z]) => [2.5 * x - 2200, 2.5 * z - 2200]));
-  const loop = [
-    ...road,
-    ...wider([
-      [1074, 794],
-      [1060, 771],
-      [1037, 754],
-      [1008, 746],
-      [966, 741],
-      [934, 728],
-      [911, 704],
-      [898, 666],
-      [879, 612],
-      [851, 570],
-      [809, 535],
-      [758, 506],
-      [715, 562],
-      [680, 626],
-      [642, 682],
-      [610, 717],
-      [569, 743],
-      [550, 770],
-      [542, 812],
-      [547, 853],
-      [564, 883],
-      [586, 886],
-      [619, 880],
-      [660, 876],
-      [690, 885],
-      [710, 903],
-      [721, 927],
-      [724, 961],
-      [730, 996],
-      [748, 1018],
-      [771, 1026],
-      [793, 1018],
-    ]),
-  ];
-  const approachRoad = wider([
-    [755, 507],
-    [764, 489],
-    [780, 446],
-    [792, 397],
-    [797, 351],
-    [800, 280],
-    [806, 220],
-    [812, 161],
-    [828, 105],
-    [833, 92],
+  const approachRoad = trace([
+    [-985, 1256], [-809, 1225], [-478, 1153], [-202, 1101], [18, 1080],
+    [253, 1048], [521, 977], [656, 918], [839, 844], [1110, 817],
+    [1495, 908], [1736, 899], [1918, 738], [2450, 569],
   ]);
-  // Pair road-facing and lake-facing edges at each stripe. Individual
-  // markings and vehicle positions illustrate the photographed footprint.
-  const bays = Array.from({ length: 13 }, (_, i) => {
-    const t = i / 12,
-      u = 203 + 130 * t;
-    const v = 184 + 8 * Math.sin(t * Math.PI) - t;
-    const lean = 12 * t - 6;
-    return [fromPhoto(u, v), fromPhoto(u + lean, v + 29)];
-  });
   const paths = [
-    [
-      [323, 219],
-      [349, 231],
-      [385, 258],
-      [411, 276],
-      [433, 287],
-    ],
-    [
-      [458, 312],
-      [483, 340],
-      [508, 370],
-    ],
-    [
-      [241, 226],
-      [249, 284],
-      [231, 347],
-      [226, 411],
-      [224, 470],
-      [211, 521],
-      [181, 552],
-    ],
-    [
-      [257, 392],
-      [265, 435],
-      [282, 475],
-      [308, 515],
-      [306, 547],
-    ],
-    [
-      [468, 155],
-      [498, 210],
-      [542, 280],
-      [581, 304],
-      [615, 336],
-      [650, 383],
-    ],
-  ].map(trace);
-  const trees = trace([
-    [-62, 235],
-    [-43, 225],
-    [-20, 202],
-    [-24, -99],
-    [342, -126],
-    [80, 161],
-    [143, 107],
-    [176, 101],
-    [290, 54],
-    [368, 216],
-    [416, 89],
-    [440, 133],
-    [200, 281],
-    [160, 345],
-    [191, 379],
-    [95, 423],
-    [112, 426],
-    [196, 447],
-    [112, 492],
-    [261, 551],
-    [154, 644],
-    [174, 606],
-    [129, 578],
-    [517, 389],
-    [534, 400],
-    [473, 63],
-    [515, 34],
-    [554, 104],
-  ]);
-  const midpoint = ([a, b]) => ({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
-  // West bend, small roof just off the loop in the closer aerial.
-  const restroom = fromPhoto(274 / 2 - 1060, 412 / 2 - 315);
-  const parking = midpoint(bays[6]);
-  const bluff = { x: -46, z: -28 };
-  const rocks = { x: -90, z: 34 };
-  // Flood from open water across the draw. A straight northward probe
-  // stops too early where the inlet bends behind the western spur.
-  function inlet(grid, poolY) {
-    const { x0, z0, nx } = grid;
-    const seed = Math.round((85 - z0) / 5) * nx + Math.round((-173 - x0) / 5);
-    const open = [seed],
-      visited = new Set(open);
-    let best = null;
-    for (let k = 0; k < open.length; k++) {
-      const id = open[k],
-        x = x0 + 5 * (id % nx),
-        z = z0 + 5 * Math.floor(id / nx);
-      if (x < -260 || x > -120 || z < -190 || z > 90) continue;
-      const here = grid.survey(x, z);
-      if (here >= poolY) continue;
-      const above = grid.survey(x, z - 5);
-      if (above >= poolY) {
-        const edge = z - (5 * (poolY - here)) / (above - here);
-        if (!best || edge < best.z) best = { x, z: edge };
-      }
-      for (const next of [id - 1, id + 1, id - nx, id + nx]) {
-        if (!visited.has(next)) {
-          visited.add(next);
-          open.push(next);
+    trace([[75, 176], [92, 132], [96, 97], [116, 65]]),
+    trace([[258, 180], [334, 127], [397, 85], [496, 2], [539, -44]]),
+  ];
+  const trees = trace([[314, 158], [392, 131], [422, 141], [457, 137], [497, 146], [524, 149]]);
+
+  // Find the first exposed bank from open water. A higher pool can cover
+  // the entire gravel track near the pin. Continue toward rising land east.
+  function inlet(grid, y) {
+    const probe = trace([[-116, -600], [-70, 60], [55, 154], [245, 172]]);
+    for (let j = 1; j < probe.length; j++) {
+      const a = probe[j - 1], b = probe[j];
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
+      const at = (t) => ({ x: a.x + (b.x - a.x) * t / n, z: a.z + (b.z - a.z) * t / n });
+      const dry = ({ x, z }) => grid.surface(x, z) >= y;
+      for (let k = 1; k <= n; k++) {
+        if (!dry(at(k))) continue;
+        let lo = k - 1, hi = k;
+        for (let m = 0; m < 20; m++) {
+          const mid = (lo + hi) / 2;
+          if (dry(at(mid))) hi = mid;
+          else lo = mid;
         }
+        return at(hi);
       }
     }
-    if (!best) throw Error('No inlet shoreline in survey');
-    return best;
+    throw Error('Waterline outside the South Shore model');
   }
   function landmarks(grid, site, level) {
-    const y = level - site.level.origin;
     return {
-      parking,
-      restroom,
-      bluff,
-      wall: { x: -46, z: 15 },
-      rocks,
-      wreck: site.wreck,
-      inlet: inlet(grid, y),
+      parking, restroom, bluff, wall: site.shelf, rocks: site.garden, snag: site.snag,
+      inlet: inlet(grid, level - site.level.origin),
     };
   }
-  // Follow the inlet from its moving shoreline to the bend. Find the
-  // first five feet of water on this line, even if the bed rises again.
-  // Coordinates and distances are local feet for the scenic cameras.
+  // Scenic cameras in feet. Look toward the lake on entry and the moving
+  // shoreline on return. Skip shallow or exposed patches along the sightline.
   function approach(grid, surface, head) {
-    const dx = -144 - head.x,
-      dz = -7 - head.z;
+    const dx = -114 - head.x, dz = -650 - head.z;
     const length = Math.hypot(dx, dz);
-    const along = (d) => [head.x + (d * dx) / length, head.z + (d * dz) / length];
+    const place = (d, y) => [head.x + (d * dx) / length, surface + y, head.z + (d * dz) / length];
     let start = 0;
-    while (start < length && surface - grid.surface(...along(start)) < 5) start += 0.25;
-    const place = (d, y) => {
-      const [x, z] = along(d);
-      return [x, surface + y, z];
-    };
+    while (start < length) {
+      const [x, , z] = place(start, 0);
+      if (surface - grid.surface(x, z) >= 9.3) break;
+      start++;
+    }
     const eye = place(start, 1.4);
-    const descent = start + (length - start) * 0.65;
     return {
-      entry: [eye, place(length, 1.4)],
-      descent: [place(descent, -5), place(descent + 15, -11)],
-      glide: [(1.9 * dx) / length, -0.78, (1.9 * dz) / length],
-      ascent: [place(descent, -3), place(descent - 10, 2)],
+      entry: [eye, place(start + 56, 1.4)],
+      descent: [place(start, -5), place(start + 25, -10)],
+      glide: [(1.9 * dx) / length, -0.55, (1.9 * dz) / length],
+      ascent: [place(start, -3), place(start - 10, 2)],
       back: [eye, place(0, 2)],
     };
   }
-  // JB-032, JB-144, JB-205. Alternate Explore shots, in world feet. The
-  // waterline follows the simulated pool. The ground and truck stay put.
-  // No aspect scaling of the eye or changes to the swim or map cursor.
   function closeView(place, marks, grid, water) {
-    const p = marks.parking;
     const eye = water + 1.4;
     if (place === 'parking') {
-      // The last open bay frames the low rails, wheel stop, path and lake.
-      const h = grid.surface(p.x + 43, p.z - 20);
-      return [[p.x + 43, h + 5.65, p.z - 20], [p.x + 57.5, h - 1.5, p.z + 11]];
+      const h = Math.max(grid.surface(38, 186), water);
+      return [[38, h + 9, 186], [0, h - 4, 32]];
     }
     if (place === 'inlet') {
-      // The head shifts east around the spur near Low. Follow the moving
-      // water, allowing a little space for the fork on the upper bank.
       const { x, z } = marks.inlet;
-      const across = x + .21 * (-189 - x);
-      const near = Math.min(1, Math.max(0, (water - 45) / 16));
-      const east = -175 - 16 * near, south = 6 - 37 * near;
-      return [[east, eye, south], [across, eye + .088 * Math.hypot(across - east, z - south), z]];
+      return [[x - 16, eye, z - 41], [x, eye + 2.2, z]];
     }
-    if (place === 'bluff') return [[-88, eye, 46], [-53, 65.5, 1]];
-    if (place === 'wall') return [[-32, 37, 22], [-53, 38.75, 11.8]];
-    if (place === 'wreck') {
-      const { x, z } = marks.wreck;
-      return [[x, eye, z], [x + 58 * Math.sin(north), 65.1, z - 58 * Math.cos(north)]];
+    if (place === 'bluff') {
+      const { x, z } = marks.bluff;
+      // Stay lake-side even when the spit extends further at low water.
+      let offshore = z - 63;
+      while (offshore > -650 && grid.surface(x - 52, offshore) > water - 3) offshore -= 2;
+      return [[x - 52, eye, offshore], [x, Math.max(grid.surface(x, z), water) + 1, z]];
+    }
+    if (place === 'wall') {
+      const { x, z } = marks.wall;
+      const h = grid.surface(x, z);
+      return [[x - 14, h + 6, z - 17], [x, h + 3.2, z]];
+    }
+    if (place === 'snag') {
+      const { x, z } = marks.snag;
+      return [[x, eye, z], [0, eye + 15, 0]];
     }
     return null;
   }
-  return { fromPhoto, restroom, road, loop, approachRoad, bays, trees, paths, north, landmarks, approach, closeView };
+  return { restroom, road, approachRoad, trees, paths, north, landmarks, approach, closeView };
 })();

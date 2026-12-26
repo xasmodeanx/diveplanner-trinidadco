@@ -1069,7 +1069,7 @@ body:not(.interactive) aside {
     min-height: 41px;
   }
 }
-/* Leave the lake side available for the wreck label on wide phones. */
+/* Leave the lake side available for the snag label on wide phones. */
 @media (min-width: 801px) and (max-height: 600px) {
   .zoom {
     left: 4.1rem;
@@ -1211,7 +1211,7 @@ body:not(.interactive) aside {
   height: 86px;
   flex: none;
   margin-left: -0.55rem;
-  background: url('assets/bubbles.webp?v=Shore1') no-repeat calc(200% / 3) 0 / 400% 100%;
+  background: url('assets/bubbles.webp?v=Trinidad1') no-repeat calc(200% / 3) 0 / 400% 100%;
   image-rendering: pixelated;
 }
 .guide-tools {
@@ -1421,7 +1421,13 @@ body:not(.interactive) aside {
     gap: 0.2rem;
   }
   .trip-bar small {
-    font-size: 0.68rem;
+    font-size: .66rem;
+    letter-spacing: .045em;
+  }
+  .trip-bar button {
+    min-height: 44px;
+    padding-inline: .48rem;
+    font-size: .875rem;
   }
   .trip-story {
     padding: 0.8rem;
@@ -1429,6 +1435,15 @@ body:not(.interactive) aside {
   #trip-frame {
     height: clamp(180px, 41dvh, 360px);
   }
+}
+@media (max-width: 365px) {
+  #welcome > .pad > small {
+    font-size: .65rem;
+    letter-spacing: .05em;
+  }
+  .trip-story h2 { font-size: 1.25rem; }
+  .trip-actions { gap: .4rem; }
+  .trip-actions button { padding-inline: .72rem; }
 }
 @media (max-height: 530px) and (min-width: 620px) {
   #outing-trip[open] {
@@ -2561,16 +2576,15 @@ body.unlocked #pins button [data-i] {
 }
 #pins button:before {
   left: calc(50% - 6px + var(--dx, 0px));
-  top: calc(100% + 10px + var(--dy, 0px));
+  top: calc(50% - 6px + var(--dy, 0px));
 }
 #pins button:after {
   left: calc(50% - 1px + var(--dx, 0px));
+  top: calc(50% + var(--dy, 0px));
   height: var(--lead, 11px);
+  transform-origin: top center;
+  transform: rotate(var(--angle, 0rad));
   z-index: -1;
-}
-#pins button.below:after {
-  top: auto;
-  bottom: 100%;
 }
 body.ready.unlocked[data-mode='explore'] #stage {
   background: radial-gradient(ellipse, #31758c, #092942);
@@ -2993,7 +3007,7 @@ body.ready.reading.unlocked[data-mode='explore'] #ocean {
 #photo-level {
   margin: .45rem .2rem .2rem 0;
 }
-#angle-note {
+#route-key, #angle-note {
   max-width: calc(100vw - 8.25rem);
   border-radius: .7rem;
   background: #071e30ed;
@@ -3003,6 +3017,15 @@ body.ready.reading.unlocked[data-mode='explore'] #ocean {
   line-height: 1.25;
   pointer-events: none;
 }
+#route-key::before {
+  content: '';
+  display: inline-block;
+  width: 1.6rem;
+  border-top: .19rem dashed #ffcc42;
+  vertical-align: middle;
+  margin-right: .45rem;
+}
+.reading #route-key, .measuring #route-key,
 .reading #angle-note, .measuring #angle-note {
   display: none;
 }
@@ -4247,10 +4270,10 @@ header .tools { gap: .15rem; }
   white-space: nowrap;
 }
 #site-header .brand > span { line-height: 1.05; }
-#header-qr { padding: 0; flex: none; min-width: 44px; min-height: 44px; }
+#header-qr { margin-left: .35rem; padding: 0; flex: none; min-width: 44px; min-height: 44px; }
 #header-qr canvas { width: 40px; margin: 0; border-radius: .32rem; }
 @media (max-width: 420px) {
-  .masthead { gap: .18rem; }
+  .masthead { gap: .45rem; }
   #site-header .brand > span { font-size: 1rem; }
   #site-header .brand small { font-size: .58rem; }
   #site-header:has(#received:not([hidden])) .brand > span { font-size: clamp(.72rem, 3.6vw, .95rem); }

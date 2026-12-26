@@ -3,6 +3,9 @@
 const GasExample = (() => {
   'use strict';
   const atm = 1.01325;
+  // 0.85 is retained for the independent comparison fixtures and historical SAC sources.
+  const local = typeof module !== 'undefined' ? require('./site.js').stationBar : Site.stationBar;
+  const stations = Object.freeze([local, atm, 0.85]);
   const fresh = (1000 * 9.80665) / 100000;
   function pressure(metres, stationBar, oxygenFraction) {
     const ambientBar = stationBar + metres * fresh;
@@ -29,7 +32,7 @@ const GasExample = (() => {
     if (
       Object.keys(options).length !== 3 ||
       ![45, 60].includes(feet) ||
-      ![0.85, atm].includes(stationBar) ||
+      !stations.includes(stationBar) ||
       ![21, 32].includes(oxygen)
     )
       throw RangeError('Unknown example');
@@ -61,6 +64,6 @@ const GasExample = (() => {
       cylinders: [12, 10].map((size) => cylinder(size, start, marker, usedL, stationBar, ventilation)),
     };
   }
-  return { example, pressure, cylinder, volume, atm };
+  return { example, pressure, cylinder, volume, atm, stations };
 })();
 if (typeof module !== 'undefined') module.exports = GasExample;

@@ -87,9 +87,12 @@ test('JB-094 staging rejects redirected timing helper', (t) => {
     fs.cpSync(path.join(root, part), path.join(source, part), { recursive: true });
   const target = path.join(source, 'tools', 'timing.cjs');
   fs.unlinkSync(target);
-  fs.symlinkSync(path.join(root, 'tools', 'timing.cjs'), target);
+  // A Windows junction also redirects a stage input, without Developer Mode.
+  const original = path.join(root, 'tools', 'timing.cjs');
+  if (process.platform === 'win32') fs.symlinkSync(path.dirname(original), target, 'junction');
+  else fs.symlinkSync(original, target);
   const result = require('node:child_process').spawnSync(
-    'python3',
+    process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
     ['tools/stage.py', path.join(temp, 'stage')],
     { cwd: source, encoding: 'utf8' },
   );

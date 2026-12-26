@@ -102,7 +102,7 @@ globalThis.DiveWorld = (() => {
     function locate(x, y) {
       if (!ready()) return;
       // JB-116/117. A hold can open the ruler on its very first pick.
-      // Reveal the survey and wait for a fresh choice if a shelf hid it.
+      // Reveal the model and wait for a fresh choice if a shelf hid it.
       if (!measuring) {
         const bed = pick(x, y);
         const covered = obscured?.(ray, bed ? camera.position.distanceTo(bed) : Infinity);
@@ -189,7 +189,7 @@ globalThis.DiveWorld = (() => {
       cursor.style.left = 100 * u + '%';
       cursor.style.top = 100 * v + '%';
     });
-    // Find the first bed intersection inside the survey. Refine the first
+    // Find the first bed intersection inside the model. Refine the first
     // sign change. Ignore the water plane and decorative geometry.
     function pick(x, y) {
       const box = canvas.getBoundingClientRect();
@@ -201,7 +201,7 @@ globalThis.DiveWorld = (() => {
       function above(d) {
         ray.ray.at(d, v);
         if (v.x < grid.x0 || v.x > grid.x1 || v.z < grid.z0 || v.z > grid.z1) return null;
-        return v.y - grid.surface(v.x, v.z, flags.wreck);
+        return v.y - grid.surface(v.x, v.z);
       }
       let before;
       for (let d = 0; d < camera.far; d++) {
@@ -297,9 +297,9 @@ globalThis.DiveWorld = (() => {
                 .join(' L'),
           );
         }
-        if (uncovered) return set('Rock detail hidden. Pick a point on the surveyed slope.');
+        if (uncovered) return set('Rock detail hidden. Pick a point on the modeled slope.');
         if (!start)
-          return set(missed ? 'Start closer to the cove' : 'Pick two points on the lake bed or shore');
+          return set(missed ? 'Start closer to the pin' : 'Pick two points on the illustrated bed or shore');
         const points = [start, end || start].map((p) => p.clone().project(camera));
         for (const node of [path, ...marks])
           node.style.display = points.some((p) => Math.abs(p.z) > 1) ? 'none' : '';
@@ -318,20 +318,20 @@ globalThis.DiveWorld = (() => {
         );
         if (missed)
           return set(
-            end ? 'Pick a new start closer to the cove' : 'First point kept · Pick closer to the cove',
+            end ? 'Pick a new start closer to the pin' : 'First point kept · Pick closer to the pin',
           );
         return set(
           end
-            ? 'Straight line ≈ ' +
+            ? 'Model span ≈ ' +
                 length(start.distanceTo(end)) +
                 ' · Δ height ' +
                 length(Math.abs(start.y - end.y)) +
                 ' · ' +
                 course(start, end)
-            : 'Bed depth ≈ ' + point(start) + ' · Pick a second point',
+            : 'Model depth ≈ ' + point(start) + ' · Pick a second point',
         );
       }
-      if (!globalThis.CoveCompass) return set('Explore the cove');
+      if (!globalThis.CoveCompass) return set('Explore the shore');
       const p = projection();
       const depth = surface() - p.y;
       const month = CoveWater.month(true);
@@ -339,9 +339,9 @@ globalThis.DiveWorld = (() => {
       const [distance, temp] = CoveCompass.labels(depth, metric, month);
       set(
         ($('season').value ? CoveWater.sample(depth, month).name + ' · ' : '') +
-          'View ' +
+          'Model · View ' +
           label +
-          (flags.buddies ? ' · Water ' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ''),
+          (flags.buddies ? ' · Water ≈' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ''),
       );
     }
     return { paint, reset, clear };

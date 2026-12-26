@@ -15,7 +15,7 @@ for (const [system, turn, reserve] of [
   const profile = {start:['3000','psi'], turn, reserve};
   assert.equal(O.issue(profile), '');
   const labels = O.guestValues(profile, system);
-  const details = O.describe({date:'2027-06-18', time:'10:00', goal:'East wall', profile, system});
+  const details = O.describe({date:'2027-06-18', time:'10:00', goal:'Shale shelf', profile, system});
   const value = key => decimal(details.split(key + ' · ')[1]);
   assert.ok(value('Turn') > value('Reserve'), details);
   assert.ok(decimal(labels.turn) > decimal(labels.reserve), JSON.stringify(labels));

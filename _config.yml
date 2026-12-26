@@ -1,4 +1,4 @@
-# Production Pages builds from main at the repository root. Ship the app only.
+# If Pages is enabled at the repository root, ship the app only.
 # Prevent the default Pages theme from adding an unused assets/css/style.css.
 theme: null
 include: [vendor]

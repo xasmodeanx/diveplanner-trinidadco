@@ -137,7 +137,7 @@ if (process.env.BROWSER_TESTS) {
         if (process.env.CAPTURES) await page.screenshot({ path: join(process.env.CAPTURES, mode + suffix + '.png') });
       };
 
-      const dialog = page.getByRole('dialog', { name: 'Juniper Breaks' });
+      const dialog = page.getByRole('dialog', { name: 'Trinidad Lake' });
       const acknowledge = page.getByRole('button', { name: 'Got it' });
       assert.equal(await dialog.isVisible(), true);
       assert.equal(await notice.isVisible(), !noScript && (!scene || mode === 'legacy'));
@@ -162,7 +162,7 @@ if (process.env.BROWSER_TESTS) {
             }));
           assert.ok(fits, 'landmarks and controls should fit inside the phone viewport');
         }
-        await page.getByRole('button', { name: 'Wreck', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Sunken tree', exact: true }).first().click();
         assert.match(await page.locator('#description').innerText(), /upturned wheels/);
         await page.getByRole('button', { name: 'Overview', exact: true }).click();
         assert.match(await page.locator('#description').innerText(), /V-shaped inlet/);

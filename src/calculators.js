@@ -99,8 +99,8 @@ function showCalculators(parent, el, system) {
     end = field(grid, 'sac-end', 'End'),
     mean = field(grid, 'sac-mean', 'Avg depth'),
     time = field(grid, 'sac-time', 'Minutes');
-  const station = field(gas, 'sac-station', 'Surface pressure · bar absolute', '0.85');
-  el('p', '0.85 is a Pueblo estimate. Use local station pressure if you have it.', gas, 'fine');
+  const station = field(gas, 'sac-station', 'Surface pressure · bar absolute', String(Site.stationBar));
+  el('p', Site.stationBar + ' bar is an estimate for Trinidad Lake. Use actual station pressure if available.', gas, 'fine');
   const result = answer(gas, 'sac-answer');
   el(
     'p',

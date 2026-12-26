@@ -11,7 +11,8 @@ const Outing = (() => {
     reserve: ['Reserve', 'pressure'],
   };
   const units = { US: { length: 'ft', pressure: 'psi' }, SI: { length: 'm', pressure: 'bar' } };
-  const goals = ['To discuss', 'Truck & trailer', 'East wall', 'Wildlife', 'Shore orientation'];
+  const destination = 'trinidad-co';
+  const goals = ['To discuss', 'Sunken tree', 'Shale shelf', 'Wildlife', 'Shore orientation'];
   const pressureRatio = { psi: 6894757293168n, bar: 100000000000000n };
   const scale = {
     ft: 0.3048,
@@ -175,10 +176,15 @@ const Outing = (() => {
   }
   // JB-110. Only the bounded itinerary tuple travels with a timed proposal.
   // Validate in both directions. Reconstruct all captions, never accept HTML.
+  function itinerary() {
+    const route = typeof module !== 'undefined' ? require('./itinerary.js') :
+      typeof Itinerary !== 'undefined' ? Itinerary : null;
+    if (route?.destination !== destination || typeof route.timeline !== 'function')
+      throw Error('Timed swim unavailable.');
+    return route;
+  }
   function timeline(values, system) {
-    if (!values) return [];
-    const route = typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary;
-    return route.timeline(values, system);
+    return values ? itinerary().timeline(values, system) : [];
   }
   function edition(input) {
     if (input.status !== undefined) throw Error('Use the invitation form to create a link.');
@@ -215,11 +221,9 @@ const Outing = (() => {
     )
       throw Error('Check the date, invitation details and proposed values.');
     if (input.swim !== undefined) {
-      if (goal !== 'Truck & trailer' || !['21', '32'].includes(profile.oxygen?.[0]))
+      if (goal !== 'Sunken tree' || !['21', '32'].includes(profile.oxygen?.[0]))
         throw Error('Check the swim objective and mix.');
-      const route = typeof module !== 'undefined' ? require('./itinerary.js') : Itinerary;
-      if (typeof route.timeline !== 'function') throw Error('Timed swim unavailable.');
-      const { minutes, maxM } = route.describe(input.swim);
+      const { minutes, maxM } = itinerary().describe(input.swim);
       if (
         !profile.duration ||
         !profile.depth ||
@@ -287,9 +291,9 @@ const Outing = (() => {
   }
   function encode(input) {
     const { date, host, message, meet, goal, system, profile, leader, time, swim } = edition(input);
-    const data = [date, meet, host, message, goal, system, profile];
+    const data = [destination, date, meet, host, message, goal, system, profile];
     if (leader) data.push([leader.first, leader.last, leader.id, leader.email, ...(leader.pro ? [leader.pro] : [])]);
-    // JB-B6-2. Preserve the exact untimed v1 bytes. Timed links reserve the buddy slot.
+    // JB-B6-2. The site identifier is part of the checksummed body. Timed links reserve the buddy slot.
     if (time) {
       if (!leader) data.push(null);
       data.push(time);
@@ -308,7 +312,8 @@ const Outing = (() => {
     if (typeof hash !== 'string' || hash.length > 4800) throw Error('Unknown invitation');
     const match = /^#invite=[123]\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})$/.exec(hash);
     if (!match || checksum(match[1]) !== match[2]) throw Error('Damaged invitation');
-    const [date, meet, host, message, goal, system, profile, buddy, time, swim] = unpack(match[1]);
+    const [lake, date, meet, host, message, goal, system, profile, buddy, time, swim] = unpack(match[1]);
+    if (lake !== destination) throw Error('This link is for a different site.');
     const e = { date, meet, host, message, goal, system, profile };
     if (swim !== undefined) e.swim = swim;
     if (time !== undefined && time !== null) e.time = time;
@@ -328,6 +333,7 @@ const Outing = (() => {
     return [
       issue(e.profile) || 'Proposed dive',
       ...rows(e.profile, e.system),
+      ...(e.swim ? ['Timing proposal · Confirm the route and available depth at the lake.'] : []),
       ...timeline(e.swim, e.system),
     ].join('\n');
   }
@@ -351,6 +357,7 @@ const Outing = (() => {
     buddyPayload,
     readBuddy,
     buddyName,
+    destination,
     goals,
     unit,
     display,

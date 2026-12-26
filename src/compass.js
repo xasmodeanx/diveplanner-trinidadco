@@ -41,21 +41,21 @@ globalThis.CoveCompass = (() => {
     bluff: 'M-8 5L-2 -6L1 -1L4 -4L9 5Z M-5 0L-2 -1L0 1',
     rocks: 'M-8 5L-7 1L-3 -2L1 1L2 5Z M-2 -4L3 -6L7 -3L8 5H5',
     wall: 'M-8 -5H6V-1H1V3H-3V7H-8 M-6 -1H-2 M-7 3H-6',
-    wreck:
-      'M-8 3V-2H-1V-6H4L8 -1V3H6 M2 3H-3 M-7 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+    snag:
+      'M-6 7Q0 5 0 2L0 -8 M6 7Q0 5 0 2L-6 -3V-6 M-6 -3H-9 M0 0L6 -5V-7 M3 -2H8',
   };
 
   // One passive display per lens. Cache dimensions on fit and draw only
   // when the camera or content changes. No listener or animation loop.
-  function create($, marks, grid, wreckCenter) {
+  function create($, marks, grid, snagCenter) {
     const root = $('instruments'),
       tape = $('bearings'),
       ctx = tape.getContext('2d');
     if (!ctx) return;
     const forward = new THREE.Vector3();
-    const points = ['wreck', 'inlet', 'rocks', 'wall', 'bluff'].map((id) => {
+    const points = ['snag', 'inlet', 'rocks', 'wall', 'bluff'].map((id) => {
       const { x, z } = marks[id];
-      const point = id === 'wreck' ? wreckCenter : new THREE.Vector3(x, grid.surface(x, z), z);
+      const point = id === 'snag' ? snagCenter : new THREE.Vector3(x, grid.surface(x, z), z);
       return { id, point, name: Site.stops.find((s) => s[3] === id)[0], icon: new Path2D(symbols[id]) };
     });
     let width, deck, spacing, last, compact;
@@ -83,7 +83,7 @@ globalThis.CoveCompass = (() => {
     function paint(camera, depth, discovered, month) {
       if (width < 64) return hide();
       camera.getWorldDirection(forward);
-      const { heading, label } = reading(forward, JuniperGeography.north, depth, month);
+      const { heading, label } = reading(forward, TrinidadGeography.north, depth, month);
       const metric = $('display-units')?.value === 'SI';
       const signature = [
         heading,
@@ -102,7 +102,7 @@ globalThis.CoveCompass = (() => {
       spacing = Math.min(68, center / 1.65, ((center - 10) * step) / halfFov);
       const pins = [];
       for (const p of points) {
-        if (p.id === 'wreck' && !discovered) continue;
+        if (p.id === 'snag' && !discovered) continue;
         const delta = offset(camera, forward, p.point, deck);
         if (delta === null) continue;
         const x = center + delta * spacing;

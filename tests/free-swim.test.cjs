@@ -5,14 +5,14 @@ const { freeSwim } = require('../src/instrument.js');
 // JB-166–169. Independent reference: 77.4 ft³ of gas at 1 atm and
 // a 3,000 psi rating. 18 L/min breathed at freshwater pressure.
 const psiPerMinute = (depth) =>
-  (3000 * 18 * (0.85 + (depth * 1000 * 9.80665) / 100000)) / (1.01325 * 77.4 * 28.316846592);
+  (3000 * 18 * (0.81 + (depth * 1000 * 9.80665) / 100000)) / (1.01325 * 77.4 * 28.316846592);
 
 test('JB-166 pressure follows actual linear changes and stationary time', () => {
   const swim = freeSwim();
   assert.equal(swim.projection().status, 'surface');
   swim.step(10, 0);
   const minute = swim.step(10, 60);
-  assert.ok(Math.abs(minute.psi - 2955.48563555) < 1e-6);
+  assert.ok(Math.abs(minute.psi - 2956.45827367508) < 1e-6);
   const deep = swim.step(30, 60);
   assert.ok(Math.abs(deep.psi - (3000 - psiPerMinute(10) - psiPerMinute(20))) < 1e-6);
   const before = swim.projection();

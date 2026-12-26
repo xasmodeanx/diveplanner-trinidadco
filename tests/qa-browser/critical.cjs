@@ -60,9 +60,9 @@ for (const removed of [1, 2]) test('JB-062 JB-200 remove Diver ' + removed, asyn
   await remove.click();
   const first = 'Diver ' + (3 - removed);
   assert.deepEqual(await p.locator('#divers legend').allTextContents(), [first, 'Diver 3']);
-  // Independently calculated with 77.4 ft³ at 3000 psi, 39 ft and 10/20 minutes.
-  const expected = [first + ' · Turn 2509.8 psi · Surface 2019.7 psi',
-    'Diver 3 · Turn 2673.2 psi · Surface 2346.4 psi'];
+  // Independently calculated with 77.4 ft³ at 3000 psi, 0.81 bar, 39 ft and 10/20 minutes.
+  const expected = [first + ' · Turn 2519.5 psi · Surface 2039.1 psi',
+    'Diver 3 · Turn 2679.7 psi · Surface 2359.4 psi'];
   const status = p.locator('#gas-check');
   async function check() {
     assert.deepEqual(await status.locator('div').allTextContents(), expected);
@@ -94,7 +94,7 @@ for (const removed of [1, 2]) test('JB-062 JB-200 remove Diver ' + removed, asyn
 test('JB-200 projected pressures agree with both boundaries', async t => {
   const p = await editor(await context(t));
   await p.selectOption('#units', 'SI');
-  for (const [id, value] of Object.entries({depth:'18.288', duration:'10', start:'140', turn:'120.17', reserve:'100.34'}))
+  for (const [id, value] of Object.entries({depth:'18.288', duration:'10', start:'140', turn:'120.47', reserve:'100.94'}))
     await p.fill('#' + id, value);
   const row = p.locator('#divers fieldset');
   for (const [key, value] of Object.entries({kind:'Other', label:'Example', water:'12', unit:'bar', start:'180', amount:'18'})) {
@@ -103,8 +103,8 @@ test('JB-200 projected pressures agree with both boundaries', async t => {
     else await field.fill(value);
   }
   const gas = p.locator('#gas-check');
-  assert.match(await gas.innerText(), /Turn .*120\.17 bar · Surface .*100\.34 bar/);
-  for (const [key, high, low] of [['reserve','100.35','100.34'], ['turn','120.18','120.17']]) {
+  assert.match(await gas.innerText(), /Turn .*120\.47 bar · Surface .*100\.94 bar/);
+  for (const [key, high, low] of [['reserve','100.95','100.94'], ['turn','120.48','120.47']]) {
     await p.fill('#' + key, high);
     assert.match(await gas.innerText(), /Diver 1 .*reserve gas|Diver 1 .*Turn pressure/);
     await p.fill('#' + key, low);
@@ -112,21 +112,21 @@ test('JB-200 projected pressures agree with both boundaries', async t => {
   }
 });
 
-test('JB-112 wall and truck remain ordered on SI → US → SI', async t => {
+test('JB-112 outbound and turn depths remain ordered on SI → US → SI', async t => {
   const c = await context(t);
   const p = await c.newPage();
   const swim = I.sample.with(7, 13600000);
   const profile = {depth:['13.716','m'], duration:['30','min'], oxygen:['21','%']};
-  const hash = O.encode({date:'2027-06-18',time:'10:00',meet:'Shop',host:'A',message:'',goal:'Truck & trailer',system:'SI',profile,swim});
+  const hash = O.encode({date:'2027-06-18',time:'10:00',meet:'Shop',host:'A',message:'',goal:'Sunken tree',system:'SI',profile,swim});
   await p.goto(base + hash);
   await p.click('#visit');
-  for (const [wall, truck] of [['13.6 m','13.716 m'], ['44.619423 ft','45 ft'], ['13.6 m','13.716 m']]) {
+  for (const [wall, tree] of [['13.6 m','13.716 m'], ['44.619423 ft','45 ft'], ['13.6 m','13.716 m']]) {
     const stages = p.locator('.swim-card li');
     assert.deepEqual(await stages.locator('strong').allTextContents().then(a => a.map(x => x.split(' ')[0])),
       ['0:00','2:00','10:00','15:00','23:00','25:00','28:00','30:00']);
     assert.ok((await stages.nth(1).innerText()).includes(wall), await stages.nth(1).innerText());
-    assert.ok((await stages.nth(2).innerText()).includes(truck));
-    assert.ok((await p.innerText('#itinerary dl')).includes(truck));
+    assert.ok((await stages.nth(2).innerText()).includes(tree));
+    assert.ok((await p.innerText('#itinerary dl')).includes(tree));
     await p.click('#guest-units');
   }
 });

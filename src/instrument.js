@@ -3,7 +3,7 @@
 // interval is split at the exact stop. Seeking only reads the preceding state.
 const BuddyInstrument = ((site, gas, model, profile, team) => {
   if (!site || !gas || !model || !profile || !team) return null;
-  const station = 0.85,
+  const station = site.stationBar,
     rate = 18,
     oxygen = 21,
     high = 85;

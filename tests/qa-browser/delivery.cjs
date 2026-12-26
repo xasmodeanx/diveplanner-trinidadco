@@ -60,7 +60,7 @@ const message = encode({
       await p.goto(host + 'index.html' + path, { waitUntil: 'commit' });
       await p.waitForURL(host + 'index.html', { waitUntil: 'domcontentloaded' });
       await p.waitForSelector(selector);
-      assert.equal(await p.textContent('#edition-label'), 'Shore 1');
+      assert.equal(await p.textContent('#edition-label'), 'Trinidad 1');
       assert.equal(await p.evaluate(() => document.referrer), '');
     }
     async function share() {
@@ -91,10 +91,10 @@ const message = encode({
             host: '',
             message: '',
             time: '11:00',
-            goal: 'Truck & trailer',
+            goal: 'Sunken tree',
             system: 'US',
             profile: {
-              altitude: ['4858', 'ft'],
+              altitude: ['6178', 'ft'],
               depth: ['45', 'ft'],
               duration: ['20', 'min'],
               oxygen: ['21', '%'],
@@ -115,7 +115,7 @@ const message = encode({
     await recipient.goto(await p.inputValue('#url'));
     await recipient.waitForSelector('#arrival');
     assert.match(await recipient.innerText('#arrival'), /Next meeting/);
-    assert.match(await recipient.innerText('#meet-pin'), /Lake parking/);
+    assert.match(await recipient.innerText('#meet-pin'), /South Shore pin · Google Maps/);
     assert.equal(new URL(recipient.url()).hash, '');
     await recipient.click('#visit');
     assert.equal(await recipient.getAttribute('#pro', 'aria-pressed'), 'false');
@@ -135,7 +135,7 @@ const message = encode({
     }
     await visit(message, '#arrival');
     assert.match(await p.innerText('#arrival'), /Example shop/);
-    assert.match(await p.innerText('#meet-pin'), /Lake parking/);
+    assert.match(await p.innerText('#meet-pin'), /South Shore pin · Google Maps/);
     await p.click('#visit');
     assert.ok(await p.isVisible('#dossier'));
     assert.ok(await p.isHidden('#plan'));
@@ -151,14 +151,14 @@ const message = encode({
     await visit('#adventure', '#enter:enabled');
     await p.click('#enter');
     await p.waitForSelector('#cinema[open]');
-    await p.goto(host + 'compare.html?v=Shore1');
-    assert.match(await p.innerText('header'), /Shore 1/);
+    await p.goto(host + 'compare.html?v=Trinidad1');
+    assert.match(await p.innerText('header'), /Trinidad 1/);
     await p.waitForSelector('#badge:has-text("Example dive")', { state: 'attached' });
     assert.match(await p.textContent('#source'), /same equations/);
     assert.equal(await p.innerText('#clock'), '1:30');
     assert.deepEqual(leaks, []);
     assert.deepEqual(errors, []);
-    console.log('PASS Shore 1 invitation, privacy, retired links, adventure and comparison');
+    console.log('PASS Trinidad 1 invitation, privacy, retired links, adventure and comparison');
   } finally {
     await browser.close();
   }
