@@ -183,7 +183,6 @@ globalThis.CoveCels = (() => {
     let crop = [x + 4, y, 120, 86];
     if (key === 'float' && !wink) crop = [surface(false)[0], 0, 136, 104];
     let source = image;
-    if (key === 'sun' && !wink) crop = [ascent(false)[0] + 140, 34, 104, 98];
     if (key === 'rise' && !wink) {
       source = pose('bubblesOK')[4];
       crop = [140, 34, 104, 98];
@@ -290,11 +289,12 @@ function createPixels(canvas, plain) {
   function companion(key, wink) {
     const span = room - clearance;
     const range = key === 'branch' ? 4 : key === 'trunk' ? 13 : 5.6;
-    const height = (focal * 4) / range;
-    const margin = key === 'trunk' ? 0.27 : w > h ? 0.24 : 0.16;
-    const mask = wink ? w * (w > h ? 0.76 : 0.86) : w * margin;
+    // Keep both masks and lamp bezels in frame on tall phones.
+    const height = Math.min((focal * 4) / range, span * .58, w * .86);
+    const margin = key === 'trunk' ? 0.27 : w > h ? 0.24 : 0.18;
+    const mask = wink ? w * (w > h ? 0.76 : 0.82) : w * margin;
     const x = mask + (wink ? 0.47 : -0.47) * height;
-    const y = clearance + span * (wink ? 0.34 : key === 'branch' ? 0.29 : 0.21) - height * 0.49;
+    const y = clearance + span * (wink ? 0.27 : key === 'branch' ? 0.29 : 0.21) - height * 0.49;
     return { x, y, height };
   }
   function cast(key, t, u, still, project) {

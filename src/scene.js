@@ -4,15 +4,23 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   'use strict';
   // JB-188. A cached controller may load this scene on the old route.
   // Reject it before allocating a WebGL context or starting the frame loop.
-  if (typeof Site === 'undefined' || !Site?.matchesTerrain?.(createScene))
+  if (typeof Site === 'undefined' || !Site?.matchesTerrain?.(createScene, globalThis.createLake))
     throw Error('Unexpected scene edition');
   const grid = readTrinidadTerrain(TrinidadGrid);
   const basin = readTrinidadBasin(TrinidadBasin, grid);
+  let landscape;
+  if (globalThis.TrinidadMap && Site.matchesTerrain(globalThis.LakeLandscape)) {
+    try {
+      landscape = LakeLandscape.read(globalThis.TrinidadExtent, basin);
+    } catch {
+      console.warn('Using the South Shore view only.');
+    }
+  }
   const V = THREE.Vector3,
     v = (...p) => new V(...p),
     color = (n) => new THREE.Color(n);
   const scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(44, 1, 0.16, 4800);
+    camera = new THREE.PerspectiveCamera(44, 1, 0.16, landscape ? 88000 : 4800);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   // The expanded surface uses 32-bit indices. WebGL 1 also needs
   // derivatives for the contours and instancing for vegetation and the swim.
@@ -29,7 +37,8 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = false;
   controls.minDistance = 4;
-  controls.maxDistance = 3050;
+  controls.maxDistance = landscape ? 52000 : 3050;
+  controls.screenSpacePanning = false;
   controls.maxPolarAngle = Math.PI * 0.51;
   let visitor = null,
     flight = null,
@@ -53,7 +62,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   const torch = new THREE.SpotLight(0xfbffe2, 0, 55, 0.47, 0.62, 1);
   scene.add(sun, ambient, torch, torch.target);
 
-  const lake = createLake(THREE, scene, grid, Site, basin);
+  const lake = createLake(THREE, scene, grid, Site, basin, landscape, () => { redraw = true; });
   const ledges = createLedges(THREE, grid, lake.rockMaterial);
   let measuring = false;
   scene.add(ledges.mesh);
@@ -68,8 +77,46 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   const needle = document.getElementById('needle');
   const facing = v();
   let overhead = false;
+  const around = landscape ? LakeLandscape.landmarks(TrinidadMap, Trinidad) : [];
+  let region = null, priorView = null;
+  const lakePins = [];
+  // Remember only the camera. The level, lighting and guide choices are live.
+  function lakeView(place = 'all', instant = false, northUp = false) {
+    const w = container.clientWidth, h = container.clientHeight;
+    if (!landscape || !w || !h) return;
+    const pin = around.find(p => p.id === place);
+    if (!region && !priorView && focusIndex < 0 && !flags.lakeArea) {
+      priorView = { target: controls.target.clone(), eye: camera.position.clone(),
+        aspect: camera.aspect, overhead, shift: camera.view?.enabled ? camera.view.offsetY : 0 };
+    }
+    region = place;
+    overhead = northUp;
+    focusIndex = -1;
+    flags.closeup = false;
+    controls.maxPolarAngle = Math.PI * .44;
+    camera.zoom = 1;
+    const frame = LakeLandscape.framing(w, h, pin, northUp);
+    const y = pin ? Math.max(pool-Site.level.origin, landscape.elevation(frame.x,frame.z)) : 62;
+    camera.setViewOffset(w,h,0,frame.shift,w,h);
+    layers();
+    fly(v(frame.x,y,frame.z), v(...frame.offset), instant);
+  }
+  function returnToSite() {
+    const old = priorView;
+    if (!old || camera.aspect !== old.aspect) return overview();
+    region = priorView = null;
+    focusIndex = -1;
+    overhead = old.overhead;
+    controls.maxPolarAngle = Math.PI * .51;
+    camera.zoom = 1;
+    camera.setViewOffset(container.clientWidth,container.clientHeight,0,old.shift,
+      container.clientWidth,container.clientHeight);
+    layers();
+    fly(old.target,old.eye.sub(old.target));
+  }
   const tmp = new THREE.Object3D();
   const sample = (t) => Site.position(t, pool);
+  let pathLength = Site.distances(pool);
   function solid(parent, geo, tint, x, y, z) {
     const obj = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: tint }));
     obj.position.set(x, y, z);
@@ -98,15 +145,17 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     const compact = container.clientWidth < 540 || container.clientHeight < 420;
     const radius = compact ? 3.1 : 1.8;
     const count = (dashes.count = compact ? 48 : 96);
+    const interval = pathLength.at(.64) / count;
+    const at = i => pathLength.fraction(i * interval);
     for (let i = 0; i < count; i++) {
-      const a = v(...sample((0.64 * i) / count)),
-        b = v(...sample((0.64 * (i + 0.67)) / count));
+      const a = v(...sample(at(i))),
+        b = v(...sample(at(i + .67)));
       tmp.scale.set(radius, a.distanceTo(b), radius);
       tmp.quaternion.setFromUnitVectors(v(0, 1, 0), b.clone().sub(a).normalize());
       tmp.position.lerpVectors(a, b, 0.5);
       tmp.updateMatrix();
       dashes.setMatrixAt(i, tmp.matrix);
-      dashes.setColorAt(i, color(i / count < 0.5625 ? 0xffcb45 : 0xf0fff8));
+      dashes.setColorAt(i, color(at(i) < .36 ? 0xffcb45 : 0xf0fff8));
     }
     dashes.instanceMatrix.needsUpdate = true;
     dashes.instanceColor.needsUpdate = true;
@@ -176,8 +225,6 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
       crew.bubbles.visible = true;
     }
     path.visible = flags.route && focusIndex < 0;
-    const key = document.getElementById('route-key');
-    if (key) key.hidden = !path.visible || !flags.labels;
     ring.visible = flags.route;
     lead.visible = true;
     lake.uniforms.contours.value = flags.contours ? (night ? 0.35 : 1) : 0;
@@ -216,6 +263,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
       };
   }
   function overview(instant = false, vertical = false) {
+    region = priorView = null;
     overhead = vertical;
     camera.zoom = 1;
     flags.closeup = false;
@@ -225,9 +273,9 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     const h = container.clientHeight,
       w = container.clientWidth;
     if (!w || !h) return;
-    const center = v(-12, 43, -409);
-    const angle = vertical ? geo.north : .19;
-    const tilt = vertical ? 0.0001 : 0.61;
+    const center = v(-26, 43, -336);
+    const angle = vertical ? geo.north : .43;
+    const tilt = vertical ? 0.0001 : .56;
     const offset = v(-Math.sin(angle) * Math.sin(tilt), Math.cos(tilt), Math.cos(angle) * Math.sin(tilt));
     // Project both ends of the outing and the far end of the swim.
     // Keep the camera centered between the top controls and the map tools.
@@ -235,7 +283,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     const bottom = document.body.classList.contains('unlocked') ? 165 : 10;
     const usable = Math.max(90, h - top - bottom);
     const halfWidth = Math.max(78, w / 2 - (w < 540 ? 65 : 82));
-    const points = [stopPoint(0), stopPoint(2), stopPoint(4), stopPoint(5), v(0, 65, 201), v(...sample(0.14))];
+    const points = [stopPoint(0), stopPoint(2), stopPoint(4), stopPoint(5), v(0, 65, 388), v(...sample(0.14))];
     const right = v(Math.cos(angle), 0, Math.sin(angle));
     const up = v().crossVectors(offset, right);
     const focal = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
@@ -280,7 +328,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
       return true;
     }
     let shift = (bottom - top - highest - lowest) / 2;
-    while (distance > 240 && !fits(shift)) {
+    while (!landscape && distance > 240 && !fits(shift)) {
       distance *= 0.97;
       shift *= 0.97;
     }
@@ -303,6 +351,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     }
   }
   function focus(i, instant = false) {
+    region = priorView = null;
     overhead = false;
     focusIndex = i;
     layers();
@@ -349,7 +398,11 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   }
   // JB-165. The map and swimming lens share one route cursor. No playback camera.
   function advancePair(seconds) {
-    if (flags.motion && flags.buddies) seek((t + Math.min(0.12, seconds) / 90) % 1);
+    if (!flags.motion || !flags.buddies) return;
+    // Animated companions for Explore, independent of elapsed dive time.
+    // Keep them slower than Free swim, including on the long approach.
+    const distance = pathLength.at(t) + 5 * Math.max(0, Math.min(.12, seconds));
+    seek(pathLength.fraction(distance % pathLength.total));
   }
   function swimPair(lens, seconds) {
     if (crew) {
@@ -373,11 +426,15 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     trace();
-    if (focusIndex < 0) overview(true, overhead);
+    if (region) lakeView(region, true, overhead);
+    else if (focusIndex < 0) overview(true, overhead);
     else focus(focusIndex, true);
   }
+  // setSize clears the drawing buffer. Size and paint together, even
+  // when the first ResizeObserver notification follows the first frame.
+  const renderSize = new THREE.Vector2();
   const observer = new ResizeObserver(() => {
-    if (!visitor) resize();
+    if (!visitor) redraw = true;
   });
   observer.observe(container);
   function labelPoints() {
@@ -388,7 +445,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     // text and on short screens where desktop pins share a phone-sized map.
     const bounds = container.getBoundingClientRect();
     const occupied = Array.from(
-      container.parentElement.querySelectorAll('.controls > button, #route-key, #angle-note, #pool-badge, #options'),
+      container.parentElement.querySelectorAll('.controls > button, #angle-note, #pool-badge, #options'),
     )
       .concat(document.getElementById('ocean'))
       .map((node) => node.getBoundingClientRect())
@@ -411,7 +468,19 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     // JB-205. When guests look ashore over the tree, identify the
     // point on the left even after the reader closes. The lake can cover it.
     const ashore = flags.closeup && focusIndex === 4;
-    const labels = pins.map((pin, i) => {
+    const wide = !!flags.lakeArea;
+    const destinations = wide ? lakePins : pins;
+    for (const p of wide ? pins : lakePins) p.style.visibility = 'hidden';
+    const labels = destinations.map((pin, i) => {
+      if (wide) {
+        const mark = around[i];
+        const elevation = Math.max(pool - Site.level.origin, landscape.elevation(mark.x, mark.z));
+        const point = v(mark.x, elevation + 3, mark.z).project(camera);
+        const x = Math.round((point.x + 1) * w / 2), y = Math.round((1 - point.y) * h / 2);
+        const visible = x >= 0 && x <= w && y >= 0 && y < h && Math.abs(point.z) <= 1;
+        pin.classList.toggle('active', region === mark.id);
+        return { pin, x, y, visible, width: pin.offsetWidth, height: pin.offsetHeight };
+      }
       const p = stopPoint(i);
       if (ashore && i === 2) p.y += .4;
       else p.y += i === 4 ? 5 : i === 2 ? 8 : i === 3 && focusIndex === i ? .32 : 3;
@@ -432,10 +501,12 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
         top: bounds.top + y - 5, bottom: bounds.top + y + 5 });
     }
     const limit = (v, half, size) => Math.max(half + 5, Math.min(size - half - 5, v));
-    for (const i of [4, 0, 1, 2, 5, 3, 6]) {
+    const order = wide ? [0, 1, 2, 3, 4, 5, 6] : [4, 0, 1, 2, 5, 3, 6];
+    for (const i of order) {
+      if (!labels[i]) continue;
       const { pin, x, y, visible, width, height } = labels[i];
       let placed = false;
-      const side = [1, -1, 1, -1, 0, 1, -1][i];
+      const side = wide ? [1,-1,1,-1,-1,-1,1][i] : [1,-1,1,-1,0,1,-1][i];
       const rise = height / 2 + 16;
       const spread = width / 2 + 19;
       const primary = focusIndex >= 0 || !side ? [[0, -rise], [0, rise]] :
@@ -566,6 +637,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   daylight.renderOrder = 900;
   scene.add(daylight);
   function skyLight(view, above, dark) {
+    if (visitor) lake.range(false, above);
     daylight.visible = above && !dark;
     moon.visible = above && dark;
     if (moon.visible) moon.position.copy(view.position).addScaledVector(moonDirection, 1300);
@@ -591,7 +663,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   });
   // JB-119. Only test an actual tap. The bed masks objects on the far shore.
   renderer.domElement.addEventListener('inspect-site', ({ detail: { ray, distance } }) => {
-    if (visitor || flags.reading) return;
+    if (visitor || flags.reading || flags.lakeArea) return;
     const targets = [
       ...boats.children.map((b) => [b, b.name === 'Dive flag' ? 'flag' : 'boats']),
       [scenery.rocks, 'rocks'],
@@ -634,7 +706,10 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     if (!alive) return;
     requestAnimationFrame(frame);
     if (visitor) return visitor(now);
-    if (!container.clientWidth || document.hidden) return;
+    if (!container.clientWidth || !container.clientHeight || document.hidden) return;
+    renderer.getSize(renderSize);
+    if (!painted || renderSize.x !== container.clientWidth || renderSize.y !== container.clientHeight)
+      resize();
     if (
       !redraw &&
       !flight &&
@@ -675,6 +750,33 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     lake.conditions(null);
     // Orbit can take the eye through the water plane in either direction.
     if (flags.closeup) lake.uniforms.fade.value = Number(camera.position.y < pool - Site.level.origin);
+    const distance = camera.position.distanceTo(controls.target);
+    const location = controls.target;
+    const localGap = Math.min(location.x - basin.x0, basin.x1 - location.x,
+      location.z - basin.z0, basin.z1 - location.z);
+    const reach = distance * Math.hypot(camera.aspect, 1) / camera.zoom;
+    const surrounding = reach > localGap || controls.getPolarAngle() > .68;
+    lake.range(distance > 4900 || localGap < -reach, surrounding);
+    // Direct zoom and the two preset views share the same controls.
+    // Switch the small set of labels only when the frame has settled.
+    if (!flight) {
+      // A manual pan or an interrupted flight can leave a marker well
+      // behind the camera target. Keep the preset only while centered.
+      const chosen = region && region !== 'all' && around.find(place => place.id === region);
+      if (chosen && Math.hypot(chosen.x - location.x, chosen.z - location.z) > 24) region = 'all';
+      const distant = !!landscape && (distance > 4700 || localGap < 0 ||
+        (region && (Math.abs(location.x) > 1050 || location.z < -1470)));
+      const id = distant ? (region || 'all') : '';
+      if (flags.lakeArea !== id) {
+        flags.lakeArea = id;
+        flags.lakeName = around.find(place => place.id === id)?.name;
+        // A pinch can leave the local model with the ruler open or a
+        // long press pending. Keep completed legs, cancel the gesture.
+        if (id) world?.reset();
+        if (!id && region) region = priorView = null;
+        container.dispatchEvent(new Event('lake-range'));
+      }
+    }
     lake.update(time, camera.position.y);
     drive(time, pool - Site.level.origin);
     scenery.update(time, pool - Site.level.origin);
@@ -716,7 +818,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
 
   function visit(host) {
     const shots = visitShots(marks, grid, pool - Site.level.origin);
-    const lens = new THREE.PerspectiveCamera(52, 1, 0.16, 4700);
+    const lens = new THREE.PerspectiveCamera(52, 1, 0.16, landscape ? 25000 : 4700);
     const target = v();
     let page = -1,
       glide = null,
@@ -778,6 +880,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
       renderer.render(scene, lens);
       crew.project(lens, canvas, grid.surface, snag, false);
     }
+    lake.range(false, false);
     visitor = render;
     return {
       show(index, still, wink, face) {
@@ -825,6 +928,10 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   else plate.addEventListener('load', attach, { once: true });
   return {
     visit,
+    around,
+    lakePins,
+    lakeView,
+    returnToSite,
     cinematic:
       typeof createCoveLens === 'function' &&
       Site.matchesTerrain(createCoveLens) &&
@@ -832,6 +939,7 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
         ? ($, free, motion, plain, level, anchor) => {
             flight = null;
             controls.enabled = false;
+            lake.range(false, false);
             ledges.mesh.visible = true;
             path.visible = ring.visible = pair.visible = false;
             if (crew) crew.root.visible = false;
@@ -898,12 +1006,14 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     focus,
     overview,
     northUp() {
-      overview(false, true);
+      if (flags.lakeArea) lakeView('all', false, true);
+      else overview(false, true);
     },
     layers,
     level(value) {
       if (!Number.isFinite(value) || value < Site.level.min || value > Site.level.max) return;
       pool = value;
+      pathLength = Site.distances(pool);
       lake.pool(pool);
       marks = geo.landmarks(grid, Site, pool);
       if (focusIndex === 1 || flags.closeup) focus(focusIndex, true);
@@ -926,4 +1036,4 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     },
   };
 };
-globalThis.createScene.terrainEdition = 3;
+globalThis.createScene.terrainEdition = 4;

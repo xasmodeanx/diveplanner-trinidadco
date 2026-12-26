@@ -53,7 +53,7 @@ globalThis.createCoveLens = function ({
     surface = pool - Site.level.origin;
   const host = $('vista'),
     canvas = renderer.domElement;
-  const lens = new THREE.PerspectiveCamera(54, 1, 0.028, 4700);
+  const lens = new THREE.PerspectiveCamera(54, 1, 0.028, 25000);
 
   const { clamp, smoothstep } = THREE.MathUtils;
   const art = createPixels($('foreground'), plain);
@@ -85,11 +85,12 @@ globalThis.createCoveLens = function ({
   const rock = [gx, f + 0.26, gz],
     crab = [gx - 2, c + 0.055, gz + 1];
   const approach = TrinidadGeography.approach(grid, surface, i);
-  const stopAt = Site.stopAt(pool);
   const contrast = Math.sqrt(-Math.log(0.25));
-  const stopEye = Site.position(stopAt, pool);
-  const direction = Site.facing(stopAt, pool);
-  const stopView = [stopEye, [stopEye[0] + direction[0], stopEye[1] + 1, stopEye[2] + direction[2]]];
+  // The story returns along the east shelf. Its stop is off that shelf,
+  // clear of the bed at low water. The separate plan replay retraces
+  // the west approach and uses Site.stopAt instead.
+  const stopEye = [230, surface - Site.safety.feet, -750];
+  const stopView = [stopEye, [stopEye[0] - 1.3, stopEye[1] + 1.2, stopEye[2] + 3]];
   const cliff = Site.pointExposed(pool)
     ? [[80, surface + 8, -106], [104, grid.surface(104, -74) + 2.9, -74]]
     : [[38, surface + 94, -248], [105, surface, -46]];
@@ -97,7 +98,7 @@ globalThis.createCoveLens = function ({
   const fork = point(-3.36, 7.03, 1.33);
   const walleye = scenery.walleyeHome;
   const byFish = (x, y, z) => walleye.clone().add(v(x, y, z)).toArray();
-  const loose = [byFish(1.78, 1.05, -5.25), byFish(0, 0, 0)];
+  const loose = [byFish(2.1, 1.2, -6.6), byFish(0, .04, 0)];
   // Keep the buddy check clear of the bottom at low pool. Farther
   // down the slope the camera follows the bed, including during the glide.
   const checkY = Math.max(surface - 9, grid.surface(-123, -566) + 4);
@@ -688,4 +689,4 @@ globalThis.createCoveLens = function ({
   }
   return { go, render, end };
 };
-globalThis.createCoveLens.terrainEdition = 3;
+globalThis.createCoveLens.terrainEdition = 4;

@@ -1,6 +1,6 @@
 # Trinidad Lake · Engineering guide
 
-- **Scope** Trinidad 3 · Static browser guide, local tools and source delivery.
+- **Scope** Trinidad 4 · Static browser guide, local tools and source delivery.
 - **Status** current
 - **Basis** [Owner decisions](ROADMAP.md) and [verification](VERIFICATION.md).
 - **Format** 1
@@ -18,7 +18,7 @@
 
 ### Before relying on a result
 
-Read the [assurance summary](VERIFICATION.md#assurance-by-obligation), [open findings](VERIFICATION.md#findings-and-gaps) and [site sources](../SOURCES.md). Review the [evidence for the estimated bed](VERIFICATION.md#south-shore-depth-review). Compare the [model controls](../TERRAIN.md#december-shoreline) with the [visitor guide](../GUIDE.md). Preserve [JB-C5 and JB-C6](CONSTRAINTS.md#constraints). Separate [operational review](VERIFICATION.md#owner-acceptance) from [Trinidad delivery](VERIFICATION.md#trinidad-delivery). Earlier evidence belongs to the [parent project](../HISTORY.md).
+Read the [assurance summary](VERIFICATION.md#assurance-by-obligation), [open findings](VERIFICATION.md#findings-and-gaps) and [site sources](../SOURCES.md). Check [Trinidad alongside Pueblo and Blue Hole](VERIFICATION.md#planner-parity). Review the [evidence for the estimated bed](VERIFICATION.md#south-shore-depth-review). Compare the [model controls](../TERRAIN.md#december-shoreline) with the [visitor guide](../GUIDE.md). Preserve [JB-C5 and JB-C6](CONSTRAINTS.md#constraints). Separate [operational review](VERIFICATION.md#owner-acceptance) from [Trinidad delivery](VERIFICATION.md#trinidad-delivery). Earlier evidence belongs to the [parent project](../HISTORY.md).
 
 ## Commands
 
@@ -28,6 +28,7 @@ Read the [assurance summary](VERIFICATION.md#assurance-by-obligation), [open fin
 | Repository root | POSIX shell and fresh directory outside the project | Use [the local recipe](../../AGENTS.md#try-a-change-locally), including comparison generation, byte comparison, stage and check. | Two identical manifest hashes, then a loopback site with three choices. | If the tracked comparison differs, stop and follow [release and rollback](../RELEASE.md). Never overwrite a human edit. |
 | Repository root | Playwright and Chrome, synthetic data | Run [browser checks](VERIFICATION.md#browser-replay), [phone sequence](../../tests/qa-browser/explore/QA_PLAN.md), [Trinidad review](../../tests/qa-browser/trinidad/QA_PLAN.md) and [lake checks](../../tests/qa-browser/lake/QA_PLAN.md). | Read actual guest output and observe recovery. Inspect every failure. | A fallback confirms only its path. Isolate and repeat an interrupted case, retaining both results. |
 | Repository root | Python 3, Pillow with WebP for the bank check, Node.js 24 | [Rebuild the tiles and repeat the shoreline check](../TERRAIN.md#rebuild-both-tiles). | Matching files, stable shared nodes, profile and area checks pass. | Check input edition, axis order and water reference before changing expected values. |
+| Repository root | Python 3.12, Pillow 13, NumPy 2.3.5 and two reference DEMs for regeneration only | [Rebuild the surroundings](../TERRAIN.md#rebuild-the-lake-surroundings). | Matching outer mesh. Both drawing ranges meet the local edge and the tested area and storage bounds. | Keep the checked-in mesh. Recheck source hashes, image dates, elevation datum and basin before changing it. |
 | Repository root | Any text editor | Find a JB ID under [requirements](REQUIREMENTS.md), then its [matrix row](VERIFICATION.md#verification-matrix), case, result and findings. | One stable ID points to its purpose, component, procedure and limits. | For an old ID read [History](REQUIREMENTS.md#history) and check each successor individually. |
 
 ### Reading the records
@@ -40,7 +41,8 @@ Start with a scenario. Compare the actor’s observable result with the obligati
 | --- | --- | --- | --- |
 | Choose the supported journey | [Scenarios](CONOPS.md) and [limits](CONSTRAINTS.md) | [Entry](../../index.html) and [controller](../../src/app.js) | [Participant tasks](VERIFICATION.md#validation-cases) |
 | Design a message or control | [Audience](AUDIENCE.md) and [voice](VOICE.md) | [Guest copy](../../src/guide.js) and [private prompts](../../src/presenter.js) | [Check the recipient](VERIFICATION.md#validation-cases) |
-| Check the whole lake | [Coverage and limits](../TERRAIN.md#whole-lake) | [Viewer](../../src/reservoir.js) and [data preparation](../../tools/prepare_aerials.py) | [Lake review](VERIFICATION.md#whole-lake-review) |
+| Check the whole lake | [Coverage and limits](../TERRAIN.md#whole-lake) | [Scene](../../src/scene.js), [landscape](../../src/landscape.js) and [extent](../../tools/lake_extent.py) | [Planner parity](VERIFICATION.md#planner-parity) |
+| Compare past shorelines | [Dated photos](../TERRAIN.md#rebuild-the-photographs-and-land) | [Viewer](../../src/reservoir.js) and [data preparation](../../tools/prepare_aerials.py) | [Lake review](VERIFICATION.md#whole-lake-review) |
 | Change a promise or review a number | [Requirements](REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) | [Clearance](../../src/clearance.js), [terrain evidence](../TERRAIN.md) and linked components | [Verification](VERIFICATION.md) |
 | Plan maintenance or release | [Roadmap](ROADMAP.md) and [sustainment](../SUSTAINMENT.md) | [Packager](../../tools/stage.py) and [release procedure](../RELEASE.md) | [Evidence](VERIFICATION.md#results-and-evidence) and [release notes](../../CHANGELOG.md) |
 

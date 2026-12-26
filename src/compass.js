@@ -113,7 +113,7 @@ globalThis.CoveCompass = (() => {
       const summary = [
         'View ' + label,
         'about ' + depthLabel + ' deep',
-        'water ' + temperature,
+        'simulated water ' + temperature,
         ...pins.map((p) => p.name),
       ].join(', ');
       if (root.getAttribute('aria-label') !== summary) {

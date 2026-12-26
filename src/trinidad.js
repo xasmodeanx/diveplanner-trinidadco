@@ -5,8 +5,8 @@ const Trinidad = (() => {
     system: 'US',
     profile: {
       altitude: [String(Site.altitudeFt), 'ft'],
-      depth: ['45', 'ft'],
-      duration: ['20', 'min'],
+      depth: ['30', 'ft'],
+      duration: ['30', 'min'],
       oxygen: ['21', '%'],
       start: ['3000', 'psi'],
       turn: ['1500', 'psi'],
@@ -16,7 +16,8 @@ const Trinidad = (() => {
   };
   return {
     standard,
-    id: 'trinidad-co',
+    terrainEdition: 4,
+    id: Site.terrainEdition === 4 ? 'trinidad-co' : null,
     name: 'Trinidad Lake',
     // Match the MySSI listing and its scanned payload, including SSI's name order.
     siteNameSSI: 'Lake Trinidad State Park South Shore',
@@ -45,7 +46,7 @@ const Trinidad = (() => {
     rules: 'https://cpw.state.co.us/activities/water-activities',
     route: {
       'Sunken tree':
-        'We’ll check the entry from South Shore, explore the slope and retrace our path. The tree marks the turn in the illustration. We’ll choose a real turning point on site.',
+        'We’ll follow the slope out from South Shore and retrace our path. Bubbles turns at a tree in the story. We’ll pick our own landmark at the lake.',
       'Shale shelf':
         'The shelf is part of the illustration. At the lake we’ll check the entry, agree on a turning point and retrace our route.',
       Wildlife:
@@ -54,7 +55,7 @@ const Trinidad = (() => {
       'To discuss': 'We’ll choose our route together at the lake.',
     },
     landmarks:
-      'Face north from South Shore. When the point is exposed, it’s to the right of the lake pin. The waterline moves. The map shows example depths and imaginary underwater landmarks.',
+      'Face north at the pin. When the water is low, the gravel point is on your right. The tree and rock garden are part of the story. Depths are estimates.',
     afterDark:
       'We’ll check park hours, compare lights and practice light signals before deciding whether to enter.',
     conditions:

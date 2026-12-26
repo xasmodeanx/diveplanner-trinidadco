@@ -98,5 +98,5 @@ globalThis.TrinidadGeography = (() => {
     }
     return null;
   }
-  return { terrainEdition: 3, restroom, road, approachRoad, trees, paths, north, landmarks, approach, closeView };
+  return { terrainEdition: 4, restroom, road, approachRoad, trees, paths, north, landmarks, approach, closeView };
 })();

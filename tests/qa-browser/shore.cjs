@@ -68,7 +68,7 @@ async function open(t, { width = 320, height = 568, link = '', delay = false } =
         .then(() => 'missing')
         .catch(() => 'timeout'),
     ]),
-    base + 'src/ledges.js?v=Trinidad3',
+    base + 'src/ledges.js?v=Trinidad4',
   );
   if (!delay) {
     await page.waitForSelector('body.ready #map canvas');
@@ -255,7 +255,7 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       await compare(p);
     }
     if (id === 'snag') {
-      assert.match(await p.innerText('#gauge'), /^Model · View S /);
+      assert.match(await p.innerText('#gauge'), /^View S · Simulated water .+°F/);
       await horizon(p, png);
       await mapLayer(p, 'ledges');
       assert.equal(await p.innerText('#angle-note'), 'Above the tree · Point underwater');
@@ -442,7 +442,7 @@ for (const recover of [true, false])
       const check = async () => {
         assert.match(await p.innerText('#dossier'), /Revised shop/);
         assert.doesNotMatch(await p.innerText('#dossier'), /First meeting|Local draft only/);
-        assert.match(await p.innerText('#meet-pin'), /South Shore pin · Google Maps/);
+        assert.match(await p.innerText('#meet-pin'), /Dive site · South Shore pin/);
         assert.equal(await p.inputValue('#meet'), 'Local draft only');
         assert.equal(await p.getAttribute('#pro', 'aria-pressed'), 'false');
         assert.equal(await p.inputValue('#url'), '');
@@ -517,11 +517,12 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
   assert.notEqual(older, current);
   const currentSite = readFileSync(join(STAGE, 'src/site.js'), 'utf8');
   // Keep the matching destination. The controller must check the route itself.
-  const oldSite = currentSite + '\nSite.terrainEdition = 2;';
+  const oldSite = currentSite + '\nSite.terrainEdition = 3;';
   const atlas = readFileSync(join(STAGE, 'src/atlas.js'), 'utf8');
-  const oldAtlas = atlas.replace('terrainEdition: 3, sequence', 'terrainEdition: 2, sequence');
+  const oldAtlas = atlas.replace('terrainEdition: 4, sequence', 'terrainEdition: 3, sequence');
   assert.notEqual(atlas, oldAtlas);
-  for (const variant of ['update', 'old reader', 'old route', 'old atlas', 'query', 'closed', 'offline']) {
+  for (const variant of ['update', 'old reader', 'old route', 'old atlas', 'old cove', 'old replay',
+    'old itinerary', 'old trinidad', 'query', 'closed', 'offline']) {
     const stale = variant.startsWith('old ');
     const p = await browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
     // The test host can have no network interfaces. Control the browser
@@ -555,6 +556,13 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
         if (requests.length > 3) return route.abort();
         if (!restored && !stale && requests.length === 1)
           return route.fulfill({ contentType: 'text/html', body: prior });
+      }
+      if (!restored && /^old (cove|itinerary|replay|trinidad)$/.test(variant) &&
+          file === 'src/' + variant.slice(4) + '.js') {
+        const code = readFileSync(join(STAGE, file), 'utf8');
+        const staleModule = code.replace('terrainEdition: 4', 'terrainEdition: 3');
+        assert.notEqual(code, staleModule);
+        return route.fulfill({ contentType: 'text/javascript', body: staleModule });
       }
       if (file === 'src/atlas.js' && variant === 'old atlas' && !restored)
         return route.fulfill({ contentType: 'text/javascript', body: oldAtlas });
@@ -590,7 +598,7 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       assert.ok(await p.isHidden('#received'));
       assert.ok(await p.isHidden('#visit'));
       assert.ok(await p.isHidden('#plan'));
-      assert.deepEqual(requests, stale ? [base, base + '?v=Trinidad3'] : [base + query]);
+      assert.deepEqual(requests, stale ? [base, base + '?v=Trinidad4'] : [base + query]);
       if (stale) {
         const name = variant === 'old reader' ? 'mixed-version' : 'mixed-' + variant.slice(4);
         await p.screenshot({ path: join(CAPTURES, name + '.png') });
@@ -602,10 +610,11 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       await p.waitForSelector('#arrival');
       assert.match(await p.innerText('#arrival'), /Practice shop/);
       assert.match(await p.innerText('#arrival'), /11:00 AM MT/);
-      assert.equal(await p.textContent('#edition-label'), 'Trinidad 3');
+      assert.equal(await p.getAttribute('#edition-label', 'title'), 'Trinidad 4');
+      assert.equal(await p.textContent('#edition-label'), 'Invitation');
       assert.equal(new URL(p.url()).hash, '');
-      const urls = [base, base + '?v=Trinidad3'];
-      if (restored) urls.push(base + '?v=Trinidad3');
+      const urls = [base, base + '?v=Trinidad4'];
+      if (restored) urls.push(base + '?v=Trinidad4');
       assert.deepEqual(requests, urls);
       await p.click('#visit');
       assert.match(await p.innerText('#dossier'), /Practice shop/);
@@ -627,7 +636,7 @@ test('JB-025 JB-060 JB-188 an older terrain reader cannot repaint a new swim', a
   const decoder = readFileSync(join(STAGE, 'src/terrain.js'), 'utf8');
   // A previous decoder can read its own tiles without asking which swim
   // is active. Force the caller to detect the conflict on every repaint.
-  const stale = '((Site) => {\n' + decoder + '\n})();\nreadTrinidadTerrain.terrainEdition = 2;';
+  const stale = '((Site) => {\n' + decoder + '\n})();\nreadTrinidadTerrain.terrainEdition = 3;';
   let fault;
   await p.route('**/*', async (route) => {
     const url = route.request().url();

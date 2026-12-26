@@ -53,8 +53,7 @@ const CoveSettings = (() => {
     el('strong', '⚠️ Educational & Simulation Disclaimer:', warning);
     warning.append(' This dive plan is for educational purposes and illustrates a typical profile that the Dive Leader will determine on site. Measurements are notional for simulation—divers must rely on their own dive computers, gauges, and compasses for actual dive planning and real-time data.');
     el('h3', 'South Shore · Trinidad Lake', host);
-    paragraph('Open Whole lake in Explore to compare USDA aerials from 2013, 2019 and 2023. The dates and elevations describe the photographed days. The land relief comes from USGS. ',
-      ['Map sources and limits', 'https://github.com/xasmodeanx/diveplanner-trinidadco/blob/main/docs/TERRAIN.md']);
+    paragraph('Zoom out to see the whole lake. In the Shore guide, choose Lake level to compare past shorelines. The photographs and water levels are historical.');
     paragraph('The group pin is fixed. The shoreline moves. We used the supplied pin, ',
       ['USGS aerial imagery', 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer'],
       ' and ', ['USGS land elevations', 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer'],
@@ -62,7 +61,7 @@ const CoveSettings = (() => {
     paragraph('Reset level shows the 2017 ', ['Army Corps recreation pool', 'https://water.usace.army.mil/cda/documents/wc/2408/Trinidad_WCM_2017.pdf#page=15'],
       ' at ', length(Site.level.reference), '. Dec 25 shows a provisional ', ['lake reading', 'https://water.sec.usace.army.mil/overview/spa/locations/trinidad'],
       ' of ', length(Site.level.comparison), ' from 2026. Both use NGVD 29. Explore changes only your view. Plan uses the recreation pool.');
-    paragraph('The 3D contours are ', metric() ? '3.05 m' : '10 ft', ' apart vertically. Hide Illustrated shelves to see the slope underneath. Measure shows estimated depths at the points you select.');
+    paragraph('The main contour lines are ', metric() ? '3.05 m' : '10 ft', ' apart vertically. Near the dive site, faint lines mark the halfway depths. Hide Illustrated shelves to see the slope underneath. Measure shows estimated depths at the points you select.');
     paragraph('Seasonal temperatures and visibility are examples. Check conditions, park hours, diving access and closures with ',
       ['Trinidad Lake State Park', Trinidad.park], ' before you travel.');
     el('h3', 'Dive physics', host);
@@ -74,6 +73,7 @@ const CoveSettings = (() => {
     paragraph('The original engine and ', ['DecoTengu', 'https://wrobell.dcmod.org/decotengu/'], ' agreed on the whole minutes of NDL at all 7,589 points under the same assumptions. Against the logged Shearwater readings, the model matched 362 points exactly and averaged 2.9 minutes higher.');
     paragraph('We also checked nine separate test cases with known inputs, including a zero-minute limit. These checks don’t establish conditions at Trinidad Lake.');
     el('h3', 'Software and license', host);
+    paragraph('Planner version · ' + document.getElementById('edition-label').title);
     paragraph('The ', ['Trinidad Lake source code', 'https://github.com/xasmodeanx/diveplanner-trinidadco'], ' is available under the ', ['GNU General Public License v3', 'https://github.com/xasmodeanx/diveplanner-trinidadco/blob/main/LICENSE'], '.');
     paragraph('Three.js and OrbitControls draw the lake and move the camera. Lucide supplies icons. QR Code Generator creates the MySSI codes and jsQR reads photos on your device.');
   }

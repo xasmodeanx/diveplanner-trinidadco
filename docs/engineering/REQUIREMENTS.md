@@ -1,6 +1,6 @@
 # Trinidad Lake · Requirements
 
-- **Scope** Trinidad 3 · 202 current obligations and 29 retained retirements. The requirement column governs.
+- **Scope** Trinidad 4 · 203 current obligations and 29 retained retirements. The requirement column governs.
 - **Status** current
 - **Basis** [prior requirements](../HISTORY.md#docs-requirements) at 4962817, [scenarios](CONOPS.md#scenarios) and [constraints](CONSTRAINTS.md).
 - **Format** 1
@@ -51,7 +51,7 @@
 | JB-047 | A diver shall be able to compare their own pressure entries in either display unit without sharing derived results or implying gas adequacy. | Compare personal pressure entries in either unit. Keep the result private and separate from gas adequacy. | A pressure difference alone cannot settle a dive decision. |
 | JB-051 | A guide shall be able to enlarge the prompts without losing the current card or exposing private work. | Enlarge a private cue on shore and keep the same place. | A speaker in sunlight may need larger type mid-sentence. |
 | JB-147<br>From JB-052 | A maintainer shall be able to detect stale files against a reproducible application inventory. | Recreate the exact inventory and identify stale files. Service interruptions are covered by JB-139. | An unavailable site says nothing about the outing. |
-| JB-053 | Testers shall be able to identify the beta on arrival and after reload. | Check the version on the welcome screen. | Mixed versions obscure findings. |
+| JB-053 | Testers shall be able to identify the beta on arrival and after reload. | Check the build in About and the title of the welcome label. | Mixed versions obscure findings. |
 | JB-054 | One tap on a supported link shall open the details it carries after an ordinary release. | Reopen the original message after an update to see its own copy. | People keep messages across releases. |
 | JB-055 | An unreadable invitation shall open a clearly identified example. | When a message cannot open, clearly identify the example. | A plausible default can look like someone’s invitation. |
 | JB-056 | Only the originating preview shall offer manual selection after a failed copy. | Only the original preview may offer manual selection after a failed copy. | A late failure could reveal a private link to the next viewer. |
@@ -210,7 +210,8 @@
 | JB-203 | Pre-Dive shall end with one reminder of the planned limits and in-water guiding checks. | Check the group and gas during the dive. | The guide needs a short final prompt. |
 | JB-204 | A visitor shall be able to inspect the authorship, modeling methods, comparison evidence, disclaimer and software license in About. | Understand the origin of the guide and its numbers. | Calculator agreement and logged measurements answer different questions. |
 | JB-205 | At the example level a guest shall be able to look south from the surface above the illustrated tree toward the South Shore pin and identify the point on the left. | Look ashore and compare the exposed point with higher water. | The apparent side of the point changes with viewpoint. A modeled view cannot establish an underwater position. |
-| JB-206 | A guest in Explore shall be able to inspect Trinidad Lake from the river inlet to the dam, including the north shore. | Find the two shores, river arm and dam in relation to each other. | The South Shore simulation leaves most of the reservoir out of view. |
+| JB-206 | A guest in Explore shall be able to inspect Trinidad Lake from the river inlet to the dam, including the north shore. | Find the two shores, river arm and dam in relation to each other. | A local view alone leaves most of the reservoir out of sight. |
+| JB-207 | A returning Pueblo or Blue Hole visitor shall be able to use the familiar planner controls at Trinidad Lake. | Recognize the site code, choose Adventure, Explore or Plan, follow the buddies, move from shore to dam in Explore and distinguish an example from an outing. | Extra screens or a changed code action interrupt the visit. |
 | JB-001<br>Retired | The professional shall be able to send an outing link without a proposed dive profile. | Plan 4 · Complete dive required under JB-197. | Previous version at 913d9be. |
 | JB-016<br>Retired | The guide shall be able to capture questions at each stage of the outing. | Plan 4 · Guide no longer takes notes. | Previous version at 913d9be. |
 | JB-029<br>Retired | Guests shall be able to distinguish a group briefing from a private rehearsal. | Plan 4 · Private cards replace screen handoffs under JB-201. | Previous version at 913d9be. |
@@ -243,6 +244,8 @@
 
 ### Reading the register
 
+Trinidad 4 adds JB-207 for the [shared visitor experience](VERIFICATION.md#planner-parity). JB-053 keeps build identification available in About while the visible welcome label identifies the example or invitation. JB-206 now spans the same Explore map and the separate historical comparison. The South Shore area remains the boundary for Free swim and the ruler.
+
 Trinidad 3 clarifies JB-025. Fishing contours inform the estimated slope. The shoreline study, profile shape and aggregate checks support JB-021 and JB-025. The rock layer retains its separate meaning in JB-155. See [D8](ARCHITECTURE.md#decisions) and [the lakebed checks](VERIFICATION.md#south-shore-depth-review).
 
 Trinidad 2 adds whole-lake orientation to S3. JB-159 and JB-171 still refer to the South Shore overview. JB-165 follows the two buddies through the illustrated swim. A historical photograph cannot place a diver. See [D10](ARCHITECTURE.md#decisions) and [the whole-lake check](VERIFICATION.md#whole-lake-review).
@@ -255,6 +258,7 @@ Find the same ID in the [verification matrix](VERIFICATION.md#verification-matri
 
 | Revision | Affected ID | Previous wording | Change and reason | Source |
 | --- | --- | --- | --- | --- |
+| Trinidad 4 | JB-207 | New | Returning visitors expect the welcome, QR, map, buddies and plan to work as they do at Pueblo and Blue Hole. | [Decision](ROADMAP.md#decision-history) and [reference screens](VERIFICATION.md#planner-parity) |
 | Trinidad 3 | JB-025 | A guest shall be able to distinguish the dry-land elevation source from the interpreted shoreline and fictional underwater relief at different water levels. | Clarify the estimated bed beneath the fictional objects. Fishing contours and photographed banks now inform its shape. | [Decision](ROADMAP.md#decision-history) and [slope controls](../TERRAIN.md#from-fishing-contours-to-a-local-bed) |
 | Trinidad 2 | JB-165 | Guests shall be able to encounter Bubbles and Wink on their route across Explore views. | Limit that wording to simulated views. Keep the swim separate from actual aerial photographs. | [S3](CONOPS.md#scenarios) and [D10](ARCHITECTURE.md#decisions) |
 | Trinidad 2 | JB-191 | Guests shall be able to identify and look up the dive types on the proposal, including Night for a night dive. | Qualify the lighting preview. The organizer enters a meeting time and no actual time of descent. | [Guest proposal](../GUIDE.md) and [site limits](CONSTRAINTS.md#constraints) |

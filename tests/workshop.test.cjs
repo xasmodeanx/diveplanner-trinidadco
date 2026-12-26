@@ -41,16 +41,18 @@ test('JB-107 donor inherits only post-event demand and a delay, preserving unmet
   for (const bad of [{ donor: 0 }, { factor: NaN }, { markerBar: -1 }, { delay: 31 }, { when: 10 }])
     assert.throws(() => B.review(s, divers, { ...event, ...bad }));
 });
+// Fixed old invitation and the independently integrated 45 ft gas case.
+const priorSwim = [20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000];
 const I = require('../src/itinerary.js'),
   site = require('../src/site.js');
 test('JB-108 a custom swim uses one clock, with a stationary stop and reversible position', () => {
   const swim = I.compile(I.sample, 21, 0.85, divers, site, D);
   assert.equal(swim.end, 30);
-  near(swim.at(10).metres, 13.716);
-  assert.equal(swim.at(25).x, swim.at(27).x);
-  assert.notEqual(swim.at(15).x, swim.at(25).x);
+  near(swim.at(10).metres, 9.144);
+  assert.equal(swim.at(18).x, swim.at(20).x);
+  assert.notEqual(swim.at(15).x, swim.at(18).x);
   near(swim.at(30).metres, 0);
-  const changed = I.compile([30, ...I.sample.slice(1)], 21, 0.85, divers, site, D);
+  const changed = I.compile([90, ...I.sample.slice(1)], 21, 0.85, divers, site, D);
   near(swim.at(10).x, changed.at(11).x);
   assert.ok(swim.at(10).divers[0].usedL < changed.at(11).divers[0].usedL);
   for (const value of [[], [0, ...I.sample.slice(1)], I.sample.with(9, 16e6), I.sample.with(7, NaN)])
@@ -107,7 +109,7 @@ test('JB-109 a failing direct ascent between checkpoints is visible even when th
 const O = require('../src/outing.js'),
   session = require('../src/session.js');
 test('JB-110 only the validated schedule enters v3 and outstanding copies retain their original owner', async () => {
-  const swim = [...I.sample];
+  const swim = [...priorSwim];
   const e = {
     goal: 'Sunken tree',
     system: 'US',
@@ -227,7 +229,7 @@ test('JB-107 reserve check distinguishes a trace remaining, exact depletion and 
   const spent = (18 * (0.85 * 30 + 0.0980665 * 292.608)) / 12;
   for (const startBar of [81.31, spent, 81.28]) {
     const team = [{ tank: { waterL: 12 }, rate: { litresMin: 18 }, startBar }];
-    const swim = I.compile(I.sample, 21, 0.85, team, site, D);
+    const swim = I.compile(priorSwim, 21, 0.85, team, site, D);
     const r = B.review(swim, team, { markerBar: 0, when: 0, person: 0, donor: null, factor: 1, delay: 0 })
       .rows[0];
     near(r.remainingBar, Math.max(0, startBar - spent));

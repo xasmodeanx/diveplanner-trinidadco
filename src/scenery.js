@@ -586,4 +586,4 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
   }
   return { treesLayerGroup, fork, boats, animals, walleyeHome, placeFlag, update, cliff, rocks: siteGroup };
 };
-globalThis.createScenery.terrainEdition = 3;
+globalThis.createScenery.terrainEdition = 4;

@@ -294,7 +294,7 @@ globalThis.TrinidadMap = (() => {
         if (!verifiedLand) {
           reliefTimer = setTimeout(() => { if (live() && id === tiltRequest) flat(message); }, 16000);
           const attempt = landAttempt++;
-          await script('src/relief.js?v=Trinidad3' + (attempt ? '&retry=' + attempt : ''));
+          await script('src/relief.js?v=Trinidad4' + (attempt ? '&retry=' + attempt : ''));
           if (!live() || id !== tiltRequest) return;
           verifiedLand = readLand(globalThis.TrinidadRelief);
         }
@@ -481,7 +481,7 @@ globalThis.TrinidadMap = (() => {
         paint();
       }
       timer = setTimeout(() => settle(false), 20000);
-      photo.src = 'assets/trinidad-' + year + '.webp?v=Trinidad3';
+      photo.src = 'assets/trinidad-' + year + '.webp?v=Trinidad4';
       photo.decode().then(() => settle(true), () => settle(false));
     }
     signal.addEventListener('abort', () => {

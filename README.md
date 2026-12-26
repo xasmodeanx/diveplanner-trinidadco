@@ -2,21 +2,21 @@
 
 [Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) · [Explore the whole lake](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake)
 
-Compare three aerial photos from the river inlet to Trinidad Dam. Then join Bubbles and Wink in the illustrated South Shore swim. Look for a catfish in the rocks, circle the story tree and find the gravel point from the water.
+Meet Bubbles and Wink on the gravel track at Trinidad Lake. Join their Adventure, explore from South Shore to the dam, or read the plan for your visit.
 
 [Run the site](#run-a-local-copy) · [Guest and guide instructions](docs/GUIDE.md) · [Site sources](docs/SOURCES.md) · [Release notes](CHANGELOG.md)
 
-Look for **Trinidad 3** on the welcome screen. A plain visit shows an example. Open the message from your guide for a particular outing.
+The welcome screen says **Example dive** on a plain visit. A message from your guide opens as **Invitation** with its own meeting details. Check the site QR beside the lake name before logging a dive.
 
 | Where to go | What to try |
 | --- | --- |
 | Adventure with Bubbles | Join as the third diver. Exit to the South Shore overview and resume at the same moment. Append `#adventure` to a served address to go straight there. |
-| Explore on my own → Whole lake | Find **North shore** and **Dam**, switch years without moving and try **3D land**. [See what the data supports](docs/TERRAIN.md#whole-lake). |
+| Explore on my own → Whole lake | Follow the contours from the river inlet to **North shore** and **Dam**. Choose **South Shore** to return. For dated photos, open **Lake guide → Lake level → Compare past shorelines**. [See what the data supports](docs/TERRAIN.md#whole-lake). |
 | Explore on my own | Open **Shore guide → Sunken tree → Look ashore from the surface**. Compare [five viewpoints](docs/GUIDE.md#compare-the-shoreline), measure the model or try Free swim. |
 | Read the plan | Check gear, park access, the meeting and proposed dive. Open the MySSI QR for **Lake Trinidad State Park South Shore** and find Emergency Information. |
 | Settings → Enable Pro Mode | Prepare a dive in this tab, check the guest version and copy its link. Rehearse with Briefing and use Tools for calculations. |
 
-[Directions to the South Shore pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334) identify the group’s intended spot. Water levels move. Confirm permitted parking, access, diving, conditions and the actual entry and exit with the park and your dive leader. The [South Shore model](docs/TERRAIN.md#from-fishing-contours-to-a-local-bed) estimates the slope using fishing contours, three photographed shorelines and the former river channel. The rock shelves and tree belong to the story. Never navigate or determine a real dive profile from it.
+[The South Shore pin](https://www.google.com/maps/search/?api=1&query=37.1362093%2C-104.5615334) marks the group’s intended area. Water can cover it. Confirm permitted parking, access, diving, conditions and the actual entry and exit with the park and your dive leader. The [South Shore model](docs/TERRAIN.md#from-fishing-contours-to-a-local-bed) estimates the slope using fishing contours, three photographed shorelines and the former river channel. The rock shelves and tree belong to the story. Never navigate or determine a real dive profile from it.
 
 ## Before you share
 
@@ -69,4 +69,4 @@ Invitation links include the address you opened. A link from another destination
 | What evidence is required? | [Verification](docs/engineering/VERIFICATION.md) · [Browser plans](tests/qa-browser/README.md) · [Field trial sequence](docs/engineering/VERIFICATION.md#participant-procedure) |
 | How do we ship or recover? | [Release and rollback](docs/RELEASE.md) · [Contribution guide](AGENTS.md) |
 
-The hosted page loads optional graphics with native JavaScript imports. A developer can open local project files using the classic scripts. Guests need a connection to open an invitation. The site provides no downloadable offline guide. See [terrain attribution and model limits](docs/TERRAIN.md). Three.js r128 and matching OrbitControls are bundled locally. See [Three.js license](vendor/three-LICENSE.txt). Selected Lucide 1.8.0 paths are bundled with their [license](vendor/lucide-LICENSE.txt). The QR encoder is [qrcode-generator 1.4.4](vendor/qrcode-LICENSE.txt) with line endings and trailing whitespace normalized. The local QR reader uses [jsQR 1.4.0](vendor/jsQR-LICENSE.txt). The welcome artwork is an original illustration. Whole lake includes three [USDA photographs and USGS terrain](docs/SOURCES.md#landscape-history-and-art). See [project license](LICENSE).
+The hosted page loads optional graphics with native JavaScript imports. A developer can open local project files using the classic scripts. Guests need a connection to open an invitation. The site provides no downloadable offline guide. See [terrain attribution and model limits](docs/TERRAIN.md). Three.js r128 and matching OrbitControls are bundled locally. See [Three.js license](vendor/three-LICENSE.txt). Selected Lucide 1.8.0 paths are bundled with their [license](vendor/lucide-LICENSE.txt). The QR encoder is [qrcode-generator 1.4.4](vendor/qrcode-LICENSE.txt) with line endings and trailing whitespace normalized. The local QR reader uses [jsQR 1.4.0](vendor/jsQR-LICENSE.txt). The welcome artwork is an original illustration. Explore uses three [USDA photographs and USGS terrain grids](docs/SOURCES.md#landscape-history-and-art). See [project license](LICENSE).

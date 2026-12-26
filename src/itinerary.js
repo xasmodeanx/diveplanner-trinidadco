@@ -13,7 +13,9 @@ const Itinerary = (() => {
     'Final ascent',
     'Surface',
   ];
-  const sample = Object.freeze([20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000]);
+  // Thirty minutes, 20 ft on approach, 30 ft at the tree and 15 ft
+  // during the hold. Explicit values from an invitation always win.
+  const sample = Object.freeze([80, 20, 50, 20, 10, 30, 90, 6096000, 9144000, 4572000]);
   // JB-113. Optional trusted configuration for a seven-leg out-and-back.
   // Four progress fractions locate the ends of the moving legs before the
   // stop. The site supplies the stop itself. Invitations always use Trinidad.
@@ -57,13 +59,20 @@ const Itinerary = (() => {
     const marks = [0, ...route.marks, stop, stop, 1];
     if (!Number.isFinite(pool) || !Number.isFinite(stop) || !(stop > marks[4] && stop < 1))
       throw RangeError('South Shore route unavailable.');
+    const distance = route === cove && site.distances?.(pool);
     const track = [];
     stages.forEach((p, i) => {
       const last = stages[i + 1],
         count = last && marks[i] !== marks[i + 1] ? 32 : 1;
       for (let j = 0; j < count; j++) {
-        const f = j / count,
-          t = j ? marks[i] + f * (marks[i + 1] - marks[i]) : marks[i];
+        const f = j / count;
+        let t = marks[i];
+        if (j) {
+          const end = marks[i + 1];
+          t = distance
+            ? distance.fraction(distance.at(t) + f * (distance.at(end) - distance.at(t)))
+            : t + f * (end - t);
+        }
         const [x, , z] = site.position(t, pool);
         if (!Number.isFinite(x) || !Number.isFinite(z)) throw RangeError('Invalid route position.');
         track.push({ x, z, min: j ? p.min + (last.min - p.min) * f : p.min });
@@ -117,6 +126,9 @@ const Itinerary = (() => {
       [elapsed, stage, depth].filter(Boolean).join(' · '),
     );
   }
-  return { destination: 'trinidad-co', sample, describe, compile, timeline, schedule };
+  // An older controller checks the destination before opening a link.
+  // Keep standalone link readers independent of the graphics runtime.
+  const destination = typeof Site === 'undefined' || Site.terrainEdition === 4 ? 'trinidad-co' : null;
+  return { terrainEdition: 4, destination, sample, describe, compile, timeline, schedule };
 })();
 if (typeof module !== 'undefined') module.exports = Itinerary;

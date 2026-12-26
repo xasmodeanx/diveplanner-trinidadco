@@ -293,5 +293,5 @@ globalThis.CoveAtlas = (() => {
     const stop = ['inlet', 'snag', 'wall', 'rocks', 'inlet'][Outing.goals.indexOf(goal)];
     return Math.max(0, sequence(goal).indexOf(stop));
   }
-  return { terrainEdition: 3, sequence, destination, projection, replayRelief, draw, tour, ready };
+  return { terrainEdition: 4, sequence, destination, projection, replayRelief, draw, tour, ready };
 })();

@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { check } = require('../src/clearance.js');
-const route = require('../src/itinerary.js').sample;
+// Original 45 ft proposal with independently integrated exposure.
+const route = [20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000];
 const base = { altitude:['6178','ft'], depth:['45','ft'], duration:['30','min'], oxygen:['21','%'],
   start:['140','bar'], turn:['85','bar'], reserve:['50','bar'] };
 const diver = (waterL=12, litresMin=18) => ({

@@ -42,7 +42,10 @@ const DiveGuide = (() => {
   function mount(site, $, el, level, setUnits, showCodes) {
     const root = $('itinerary');
     const pin = directions(site.latitude + ',' + site.longitude);
-    $('meet-pin').href = pin;
+    // The meeting can be elsewhere. Show the point on the welcome
+    // screen and keep driving directions beside the parking advice.
+    $('meet-pin').href = 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(site.latitude + ',' + site.longitude);
     let repaint, updateValues;
     function refreshUnits() {
       updateValues?.();
@@ -79,7 +82,7 @@ const DiveGuide = (() => {
       const night = dark(site, e);
       const cover = el('div', '', root, 'plan-cover');
       Object.assign(el('img', '', cover), {
-        src: 'assets/lake.svg?v=Trinidad3' + (night ? '#moon' : ''),
+        src: 'assets/lake.svg?v=Trinidad4' + (night ? '#moon' : ''),
         alt: '',
       });
       cover.dataset.step = '0';
@@ -97,7 +100,7 @@ const DiveGuide = (() => {
           ? 'Our walk along the shore'
           : e.goal === 'To discuss'
             ? 'Our visit to the lake'
-            : received ? 'Our dive at the lake' : 'Our day at the lake',
+            : received ? 'Our dive at Trinidad Lake' : 'Our day at Trinidad Lake',
         cover,
       );
       function chapter(label, title, copy) {
@@ -122,7 +125,7 @@ const DiveGuide = (() => {
         rental.append(' and pick them up before heading to the lake.');
         const list = el('ul', '', kit, 'packing');
         for (const [label, items] of [
-          ['Scuba kit', 'Mask, snorkel, fins, boots, regulators, BCD, weights, a full tank and a surface marker buoy (SMB). Confirm who’s bringing the diver-down flag.'],
+          ['Scuba kit', 'Mask, snorkel, fins, boots, regulators, BCD, weights, a full tank, dive computer and surface marker buoy (SMB).'],
           ['Light and cutting tool', 'Bring a dive torch and a line cutter for fishing line.'],
           ['Exposure protection', 'Ask about the water temperature at depth. Choose a wetsuit or drysuit, hood and gloves for the conditions and your training.'],
         ]) {
@@ -130,16 +133,15 @@ const DiveGuide = (() => {
           el('strong', label, item);
           item.append(items);
         }
-        link(kit, 'Directions to ' + site.shop, directions(site.shop + ', ' + site.address));
+        link(kit, 'Directions to the shop', directions(site.shop + ', ' + site.address));
       }
       const park = chapter('At the park', 'Passes & parking');
       const access = el('p', 'If your vehicle has a ', park);
       link(access, 'Keep Colorado Wild Pass', site.wildPass, true);
       access.append(' linked to its plate, show your registration with the CPW logo or your digital pass. If you need a day pass, check the park’s current prices and purchase options.');
       link(park, site.passLabel, site.park);
-      el('p', 'Use the South Shore entrance on the southeast side of the park. The visitor center and boat ramp are across the lake. Confirm parking, scuba access and closures with the park at ' + site.parkOffice + '.', park);
+      el('p', 'Use the South Shore entrance. The visitor center is across the lake. Check access, parking and closures with the park at ' + site.parkOffice + '.', park);
       link(park, 'Restrooms · South Shore Trailhead', site.trailhead);
-      el('p', 'Check seasonal availability before leaving.', park, 'fine');
       const meet = chapter(
         'Meet the group',
         received ? e.meet || 'Check with your guide for the meeting point.' : site.meeting,
@@ -147,7 +149,8 @@ const DiveGuide = (() => {
       meet.dataset.step = '0';
       if (received && !e.time) el('p', 'Check with your guide for the meeting time.', meet);
       if (!received) {
-        el('p', 'Example crew · ' + site.crew, meet);
+        el('p', site.crew, meet);
+        el('p', 'Confirm the date, time and a dry meeting spot with your guide.', meet);
       }
       if (e.host || e.message) {
         const welcome = el('blockquote', '', meet);
@@ -158,7 +161,7 @@ const DiveGuide = (() => {
         el('p', 'Confirm the meeting address with your guide before leaving.', meet, 'fine');
         el('h3', 'Dive site', meet);
       }
-      el('p', site.latitude + ', ' + site.longitude + ' · Water can cover the pin. Use designated parking and agree on today’s entry with your guide.', meet, 'fine');
+      el('p', 'Water can cover the pin. Park where signs allow and check the entry with your guide.', meet, 'fine');
       link(meet, site.meeting + ' · Google Maps', pin);
       const route = chapter(
         'At the water',
@@ -172,12 +175,12 @@ const DiveGuide = (() => {
         const values = chapter(
           'At the briefing',
           'Proposed dive',
-          'Review the limits and altitude settings with your guide. Check actual depths at the lake.',
+          'Check your computer’s altitude settings. Agree on limits with your guide at the lake.',
         );
         values.dataset.step = '2';
         if (e.profile.duration && e.profile.turn && !Outing.issue(e.profile) && !e.swim)
-          el('p', 'The gas example assumes a turn halfway through, at ' + (+e.profile.duration[0] / 2) +
-            ' min. Agree on a turn time and pressure with your guide. Allow time for the return, ascent and any stops.', values);
+          el('p', 'The gas estimate assumes a turn at ' + (+e.profile.duration[0] / 2) +
+            ' min. Agree on the actual turn time and pressure with your guide. Allow time for the return, ascent and any stops.', values);
         const tags = el('div', '', values, 'dive-types');
         tags.setAttribute('role', 'group');
         tags.setAttribute('aria-label', 'Dive types');
@@ -267,7 +270,7 @@ const DiveGuide = (() => {
       const team = chapter(
         'Buddy check',
         'Before we get wet',
-        'We’ll pair up, check our gear and practice signals. Speak up if anything feels off. Anyone can call the dive.',
+        'We’ll pair up, check our gear, confirm who has the dive flag and practice signals. Anyone can call the dive.',
       );
       el('p', site.safety(units === 'SI'), team).id = 'flag-distance';
       link(team, site.rulesLabel, site.rules);
@@ -275,7 +278,7 @@ const DiveGuide = (() => {
       const after = chapter(
         'After the dive',
         'Back on shore',
-        'Back at the cars, we’ll count everyone in and get warm. Check the site with your guide before you log in MySSI' +
+        'We’ll count everyone in and warm up. Check the site before you log in MySSI' +
           (received && e.leader ? ' and add ' + Outing.buddyName(e) + ' as a buddy.' : '.'),
       );
       after.dataset.step = '3';

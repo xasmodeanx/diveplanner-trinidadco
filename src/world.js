@@ -92,11 +92,11 @@ globalThis.DiveWorld = (() => {
       line.style.display = 'none';
       paint();
     }
-    button.onclick = () => reset(!measuring);
+    button.onclick = () => reset(!flags.lakeArea && !measuring);
     const ready = () =>
       canvas.isConnected &&
       !document.querySelector('dialog[open]') &&
-      !button.hidden &&
+      !button.hidden && !flags.lakeArea &&
       document.body.dataset.mode === 'explore' &&
       document.body.classList.contains('unlocked');
     function locate(x, y) {
@@ -204,7 +204,7 @@ globalThis.DiveWorld = (() => {
         return v.y - grid.surface(v.x, v.z);
       }
       let before;
-      for (let d = 0; d < camera.far; d++) {
+      for (let d = 0; d < Math.min(6400, camera.far); d++) {
         const h = above(d);
         if (before > 0 && h !== null && h <= 0) {
           let low = d - 1,
@@ -336,12 +336,15 @@ globalThis.DiveWorld = (() => {
       const depth = surface() - p.y;
       const month = CoveWater.month(true);
       const { label } = CoveCompass.reading(camera.getWorldDirection(forward), north, depth, month);
+      if (flags.lakeArea)
+        return set('View ' + label + ' · ' + (flags.lakeName || 'Trinidad Lake') + '\nEstimated contours');
       const [distance, temp] = CoveCompass.labels(depth, metric, month);
       set(
         ($('season').value ? CoveWater.sample(depth, month).name + ' · ' : '') +
-          'Model · View ' +
+          'View ' +
           label +
-          (flags.buddies ? ' · Simulated water ' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ''),
+          (flags.buddies ? ' · Simulated water ' + temp + '\nBubbles & Wink are ≈ ' + distance + ' deep' : ' · Model') +
+          (flags.labels && !flags.closeup ? '\nTree, garden & shelf are fictional' : ''),
       );
     }
     return { paint, reset, clear };

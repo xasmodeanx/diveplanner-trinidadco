@@ -1,4 +1,4 @@
-// Trinidad 3 · staged, in-memory delivery only. Do not use a live host or personal data.
+// Trinidad 4 · staged, in-memory delivery only. Do not use a live host or personal data.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { join } = require('node:path');
@@ -13,7 +13,7 @@ const sample = require('../../src/itinerary.js').sample;
 const invitation = O.encode({
   date: '2027-06-19', time: '08:00', host: '', message: '', meet: 'Practice shop',
   system: 'US', goal: 'Sunken tree', swim: sample,
-  profile: {depth: ['45','ft'], duration: ['30','min'], oxygen: ['21','%']},
+  profile: {depth: ['30','ft'], duration: ['30','min'], oxygen: ['21','%']},
 });
 
 let browser;
@@ -87,7 +87,7 @@ const scan = (p, selector) => p.locator(selector).evaluate(canvas => {
 const pin = async (p, selector) => {
   const url = new URL(await p.getAttribute(selector, 'href'));
   assert.equal(url.origin, 'https://www.google.com');
-  assert.equal(url.searchParams.get('destination'), '37.1362093,-104.5615334');
+  assert.equal(url.searchParams.get(selector === '#meet-pin' ? 'query' : 'destination'), '37.1362093,-104.5615334');
 };
 
 test('JB-064 JB-136 JB-190 a fresh recipient sees the same map, pin, units and proposal as Review', async t => {
@@ -95,7 +95,8 @@ test('JB-064 JB-136 JB-190 a fresh recipient sees the same map, pin, units and p
   await editor.waitForSelector('body.ready #map canvas');
   assert.equal(await scan(editor, '#site-qr canvas'), 'site;1021618');
   await editor.click('#enter');
-  await editor.waitForSelector('#route-key');
+  await editor.waitForSelector('#book');
+  assert.equal(await editor.locator('#route-key').count(), 0);
   await editor.click('#layers');
   await editor.locator('#pool').press('End');
   await editor.click('#close-options');
@@ -208,13 +209,39 @@ for (const fault of ['absent','corrupt']) test('JB-017 JB-060 ' + fault + ' basi
   assert.equal(await p.getAttribute('.emergency-calls a:first-child','href'), 'tel:911');
 });
 
+// Only a timed invitation requires this otherwise optional reader.
+for (const restored of [false, true]) test('JB-054 JB-055 timed invitation loses the schedule script, restored ' + restored, async t => {
+  let attempts = 0;
+  const p = await visit(t, invitation, async (file, r) => {
+    if (file !== 'src/itinerary.js') return;
+    if (++attempts === 2 && restored) return;
+    await r.abort();
+    return true;
+  });
+  if (restored) {
+    await p.waitForSelector('#arrival');
+    await p.click('#visit');
+    assert.match(await p.innerText('#itinerary'), /Practice shop/);
+    assert.match(await p.innerText('.swim-card'), /30:00 · Surface/);
+  } else {
+    await p.waitForSelector('#link-error');
+    assert.match(await p.innerText('#link-error'), /viewing the example dive/);
+    assert.ok(await p.isHidden('#arrival'));
+    await p.click('#visit');
+    assert.doesNotMatch(await p.innerText('#itinerary'), /Practice shop/);
+    assert.match(await p.innerText('#itinerary'), /Confirm the date, time and a dry meeting spot/);
+  }
+  assert.equal(attempts, 2);
+});
+
 for (const restored of [false, true]) test('JB-054 JB-110 mixed timing reader, restored ' + restored, async t => {
   let attempts = 0;
   const p = await visit(t, invitation, async (file, r) => {
     if (file !== 'src/itinerary.js') return;
     if (++attempts === 2 && restored) return;
-    const old = text(file).replace("destination: 'trinidad-co', ", '').replace('Begin the bottom leg', 'Foreign goal');
-    assert.notEqual(old, text(file));
+    const foreign = text(file).replace("'trinidad-co' : null", "'other-site' : null");
+    assert.notEqual(foreign, text(file), 'the simulated reader must change the destination');
+    const old = foreign.replace('Begin the bottom leg', 'Foreign goal');
     await r.fulfill({contentType:'application/javascript', body:old});
     return true;
   });
