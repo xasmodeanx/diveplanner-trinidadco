@@ -39,7 +39,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "$out/build/site"
 
 Open [the staged site](http://127.0.0.1:8000/). Keep the server bound to loopback. Serve the staged folder so the browser can load the scene without exposing your checkout. See the [preview and delivery procedure](docs/RELEASE.md). Use **3D land** to check graphics. The compass and rotation buttons accompany a **2× relief** caption when the 3D view has loaded. If the aerial stays flat, read the message below the date. The [browser test commands](docs/engineering/VERIFICATION.md#browser-replay) additionally require Playwright and Chrome.
 
-For Windows, use PowerShell 7 with Node.js 24 and Python 3 on PATH. From the checkout run
+On Windows, use PowerShell 7 with Node.js 24 and Python 3 on PATH. The preview uses [HTTP/1.1](https://docs.python.org/3.12/library/http.server.html) so Chrome can reuse connections while loading the scene. With Python earlier than 3.11, omit `--protocol HTTP/1.1`. From the checkout run
 
 ```powershell
 node --test tests/*.test.cjs
@@ -49,7 +49,7 @@ python tools/stage.py $out
 if ($LASTEXITCODE) { throw 'Stage failed' }
 python tools/stage.py $out --check
 if ($LASTEXITCODE) { throw 'Check failed' }
-python -m http.server 8000 --bind 127.0.0.1 --directory (Join-Path $out 'site')
+python -m http.server 8000 --bind 127.0.0.1 --protocol HTTP/1.1 --directory (Join-Path $out 'site')
 ```
 
 Invitation links include the address you opened. A link from another destination cannot open as a Trinidad invitation.
