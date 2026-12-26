@@ -68,7 +68,7 @@ async function open(t, { width = 320, height = 568, link = '', delay = false } =
         .then(() => 'missing')
         .catch(() => 'timeout'),
     ]),
-    base + 'src/ledges.js?v=Trinidad1',
+    base + 'src/ledges.js?v=Trinidad2',
   );
   if (!delay) {
     await page.waitForSelector('body.ready #map canvas');
@@ -225,7 +225,7 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
     await angle(p, id);
     assert.equal(await p.innerText('#angle-note'), subject + ' · Model');
     assert.equal(await p.getAttribute('#book', 'aria-expanded'), 'false');
-    assert.match(await p.innerText('#gauge'), /Water .+°F\s+Bubbles & Wink are ≈ .+ deep/);
+    assert.match(await p.innerText('#gauge'), /Simulated water .+°F\s+Bubbles & Wink are ≈ .+ deep/);
     const png = await photo(p, id);
     assert.ok(
       await p.evaluate(() => {
@@ -237,6 +237,13 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       'Readouts clear the compass and historical level at ' + id,
     );
     if (id === 'parking') await gravel(p);
+    if (id === 'wall') {
+      await mapLayer(p, 'ledges');
+      assert.match(await p.innerText('#angle-note'), /Shale shelf · Shelves hidden/);
+      assert.match(await p.textContent('#bubble-line'), /shelves are hidden/);
+      await mapLayer(p, 'ledges');
+      assert.equal(await p.innerText('#angle-note'), 'Shale shelf · Model');
+    }
     if (id === 'inlet') {
       await p.click('#layers');
       await p.locator('#pool').press('Home');
@@ -249,7 +256,8 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       assert.match(await p.innerText('#gauge'), /^Model · View S /);
       await horizon(p, png);
       await mapLayer(p, 'ledges');
-      assert.match(await p.innerText('#angle-note'), /Shelves hidden/);
+      assert.equal(await p.innerText('#angle-note'), 'Above the tree · Model');
+      assert.match(await p.textContent('#bubble-line'), /Look south/);
       await photo(p, 'bare-bank');
       await mapLayer(p, 'ledges');
       await horizon(p, await photo(p, 'shelves-restored'));
@@ -530,7 +538,7 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       assert.ok(await p.isHidden('#received'));
       assert.ok(await p.isHidden('#visit'));
       assert.ok(await p.isHidden('#plan'));
-      assert.deepEqual(requests, variant === 'old reader' ? [base, base + '?v=Trinidad1'] : [base + query]);
+      assert.deepEqual(requests, variant === 'old reader' ? [base, base + '?v=Trinidad2'] : [base + query]);
       if (variant === 'old reader') {
         await p.screenshot({ path: join(CAPTURES, 'mixed-version.png') });
         restored = true;
@@ -541,10 +549,10 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       await p.waitForSelector('#arrival');
       assert.match(await p.innerText('#arrival'), /Practice shop/);
       assert.match(await p.innerText('#arrival'), /11:00 AM MT/);
-      assert.equal(await p.textContent('#edition-label'), 'Trinidad 1');
+      assert.equal(await p.textContent('#edition-label'), 'Trinidad 2');
       assert.equal(new URL(p.url()).hash, '');
-      const urls = [base, base + '?v=Trinidad1'];
-      if (restored) urls.push(base + '?v=Trinidad1');
+      const urls = [base, base + '?v=Trinidad2'];
+      if (restored) urls.push(base + '?v=Trinidad2');
       assert.deepEqual(requests, urls);
       await p.click('#visit');
       assert.match(await p.innerText('#dossier'), /Practice shop/);

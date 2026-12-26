@@ -1,4 +1,4 @@
-# Trinidad 1 · From land and water
+# Trinidad 2 · From land and water
 
 Use the [local browser recipe](../../../docs/engineering/VERIFICATION.md#browser-replay), [terrain suite](../../shore.test.cjs) and [five staged browser checks](../shore.cjs). Use synthetic plans only. Keep captures outside the checkout. Record the build, browser, device, dimensions, motion, units, selected water and first result.
 

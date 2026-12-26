@@ -1,4 +1,4 @@
-# Trinidad 1 · Site identity and guest copy
+# Trinidad 2 · Site identity and guest copy
 
 Use [the browser recipe](../../../docs/engineering/VERIFICATION.md#browser-replay). Test with invented data, two isolated contexts and no live messages. Inspect telephone and map targets without calling or sending. Identify the tested revision and package. Keep [field checks](../../../docs/engineering/VERIFICATION.md#participant-procedure) distinct from browser assertions.
 

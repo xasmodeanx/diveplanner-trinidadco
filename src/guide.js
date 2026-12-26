@@ -79,7 +79,7 @@ const DiveGuide = (() => {
       const night = dark(site, e);
       const cover = el('div', '', root, 'plan-cover');
       Object.assign(el('img', '', cover), {
-        src: 'assets/lake.svg?v=Trinidad1' + (night ? '#moon' : ''),
+        src: 'assets/lake.svg?v=Trinidad2' + (night ? '#moon' : ''),
         alt: '',
       });
       cover.dataset.step = '0';
@@ -97,11 +97,7 @@ const DiveGuide = (() => {
           ? 'Our walk along the shore'
           : e.goal === 'To discuss'
             ? 'Our visit to the lake'
-            : night
-              ? 'Our night at the lake'
-              : received && !e.time
-                ? 'Our dive at the lake'
-                : 'Our day at the lake',
+            : received ? 'Our dive at the lake' : 'Our day at the lake',
         cover,
       );
       function chapter(label, title, copy) {
@@ -126,7 +122,7 @@ const DiveGuide = (() => {
         rental.append(' and pick them up before heading to the lake.');
         const list = el('ul', '', kit, 'packing');
         for (const [label, items] of [
-          ['Scuba kit', 'Mask, snorkel, fins, boots, regulators, BCD, weights, a full tank and a surface marker buoy (SMB).'],
+          ['Scuba kit', 'Mask, snorkel, fins, boots, regulators, BCD, weights, a full tank and a surface marker buoy (SMB). Confirm who’s bringing the diver-down flag.'],
           ['Light and cutting tool', 'Bring a dive torch and a line cutter for fishing line.'],
           ['Exposure protection', 'Ask about the water temperature at depth. Choose a wetsuit or drysuit, hood and gloves for the conditions and your training.'],
         ]) {
@@ -151,7 +147,7 @@ const DiveGuide = (() => {
       meet.dataset.step = '0';
       if (received && !e.time) el('p', 'Check with your guide for the meeting time.', meet);
       if (!received) {
-        el('p', site.crew, meet);
+        el('p', 'Example crew · ' + site.crew, meet);
       }
       if (e.host || e.message) {
         const welcome = el('blockquote', '', meet);
@@ -166,7 +162,7 @@ const DiveGuide = (() => {
       link(meet, site.meeting + ' · Google Maps', pin);
       const route = chapter(
         'At the water',
-        e.goal === 'To discuss' ? 'Choosing a route' : e.goal,
+        e.goal === 'To discuss' ? 'Choosing a route' : (Outing.goalLabel?.(e.goal) ?? e.goal),
         site.route[e.goal],
       );
       route.dataset.step = '1';
@@ -180,11 +176,14 @@ const DiveGuide = (() => {
         );
         values.dataset.step = '2';
         if (e.profile.duration && e.profile.turn && !Outing.issue(e.profile) && !e.swim)
-          el('p', 'Turn at ' + (+e.profile.duration[0] / 2) + ' min or turn pressure, whichever comes first.', values);
+          el('p', 'The gas example assumes a turn halfway through, at ' + (+e.profile.duration[0] / 2) +
+            ' min. Agree on a turn time and pressure with your guide. Allow time for the return, ascent and any stops.', values);
         const tags = el('div', '', values, 'dive-types');
         tags.setAttribute('role', 'group');
         tags.setAttribute('aria-label', 'Dive types');
-        el('strong', 'Type', tags);
+        el('strong', 'Prepare for', tags);
+        if (night)
+          el('p', 'Night preview follows the meeting time. Confirm how much light you’ll have at entry and exit.', values, 'fine');
         const types = [['altitude', 'Altitude'], ['visibility', 'Limited Vis'],
           ['freshwater', 'Freshwater'], ['shore', 'Shore']];
         if (night) types.push(['night', 'Night']);
@@ -272,6 +271,7 @@ const DiveGuide = (() => {
       );
       el('p', site.safety(units === 'SI'), team).id = 'flag-distance';
       link(team, site.rulesLabel, site.rules);
+      link(team, 'Corps diving restrictions', 'https://www.law.cornell.edu/cfr/text/36/327.5');
       const after = chapter(
         'After the dive',
         'Back on shore',

@@ -16,18 +16,19 @@
   // opening a session or touching the visitor's settings.
   if (
     typeof Trinidad === 'undefined' ||
-    typeof Site === 'undefined' ||
+    typeof Site === 'undefined' || typeof Outing === 'undefined' ||
     Site.id !== 'trinidad-co' || Trinidad.id !== Site.id || Outing.destination !== Site.id ||
     (typeof Itinerary !== 'undefined' && Itinerary.destination !== Site.id) ||
-    $('edition-label')?.textContent !== 'Trinidad 1' ||
+    $('edition-label')?.textContent !== 'Trinidad 2' ||
+    !$('lake-view') || !$('lake-button') || !$('lake-entry') ||
     !$('photo-level') ||
     !$('near-view') ||
     !$('angle-note') ||
-    typeof Outing.pressureLabels !== 'function'
+    typeof Outing.pressureLabels !== 'function' || typeof Outing.goalLabel !== 'function'
   ) {
     if ($('welcome').open && !location.search && /^https?:$/.test(location.protocol) && navigator.onLine) {
       const next = new URL(location.href);
-      next.search = '?v=Trinidad1';
+      next.search = '?v=Trinidad2';
       location.replace(next.href);
       return;
     }
@@ -42,7 +43,7 @@
     $('loading').hidden = true;
     $('load-label').textContent = 'Open the guide';
     $('enter').disabled = false;
-    if (location.search === '?v=Trinidad1') {
+    if (location.search === '?v=Trinidad2') {
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'outline wide';
@@ -180,7 +181,7 @@
       renderStep();
     }
     if (briefing) $('brief-source').textContent = briefing === standard ? 'Example dive' :
-      DiveGuide.when(briefing) + ' · ' + briefing.goal;
+      DiveGuide.when(briefing) + ' · ' + Outing.goalLabel(briefing.goal);
     updateStoryteller();
     top();
   }
@@ -215,11 +216,13 @@
       el('h3', title, host);
       el('p', text, host);
     }
+    if (index === 3 || index === 5)
+      el('p', 'We drew this underwater scene for the story. The rocks and depths are examples.', host, 'fine');
     // JB-205. Keep the model description in the text guide. It stays
     // available before entering the view, after orbiting and without 3D.
     if (Site.stops[index][3] === 'snag') {
       el('h3', 'Looking ashore', host);
-      const note = el('p', 'The tree is part of the story. Look south toward the pale strip of gravel. The point is on your left. Higher water can cover it.', host);
+      const note = el('p', 'The tree is part of the story. Look south from the starting view above the tree toward the pale strip of gravel. When exposed, the point is on your left. Higher water can cover it.', host);
       note.id = 'shore-view-note';
       $('near-view').setAttribute('aria-describedby', note.id);
     } else $('near-view').removeAttribute('aria-describedby');
@@ -812,7 +815,7 @@
     const box = $('gas-check');
     box.classList.toggle('notice', !!result.message);
     $('divers-caption').textContent = attached ? 'Gas check follows the timed swim.' :
-      'Gas check uses the full time at maximum depth, turning halfway.';
+      'Gas check uses the full time at maximum depth, turning halfway. Check return, ascent and stop times separately.';
     if (result.message) {
       box.textContent = result.message;
       return;
@@ -1066,7 +1069,7 @@
       ['Park office · ' + Trinidad.parkOffice, '+1' + Trinidad.parkOffice.replaceAll('-', '')],
     ]) el('a', label, contacts, number === '911' ? 'primary' : 'outline').href = 'tel:' + number;
     el('p', 'Trinidad Lake State Park · South Shore, Las Animas County, Colorado', host);
-    el('p', 'South Shore lake pin · ' + Trinidad.latitude + ', ' + Trinidad.longitude, host, 'paper');
+    el('p', 'South Shore lake pin for reference · ' + Trinidad.latitude + ', ' + Trinidad.longitude, host, 'paper');
   });
   function showLeader(dest, e) {
     if (!e?.leader) return;
@@ -1318,9 +1321,9 @@
       ].join('\n');
     } else if (temp(5) !== temp(65)) {
       line = 'Gradual cooling from ' + temp(5) + ' to ' + temp(65) + '.';
-    } else line = 'About ' + temp(5) + ' from the shallows to the bottom.';
+    } else line = 'About ' + temp(5) + ' throughout the model.';
     for (const id of ['layer-band', 'swim-band']) {
-      $(id).textContent = line;
+      $(id).textContent = 'Example · ' + line;
       markTerms($(id));
     }
   }
@@ -1398,6 +1401,7 @@
 
   }
   function incoming(event) {
+    leaveLake();
     buddyScan?.cancel();
     show('proof', false);
     $('definition').close();
@@ -1416,7 +1420,7 @@
     try {
       history.replaceState(null, '', location.pathname + (legacy ? '' : location.search));
     } catch {}
-    const view = !legacy && canTour && CoveLink.parse(raw);
+    const view = !legacy && (raw === '#lake' ? { lake: true } : canTour && CoveLink.parse(raw));
     if (view) {
       if (session.active?.edition.status === 'Canceled' || $('cards').open || $('modal').open) return;
       direct = view;
@@ -1486,7 +1490,7 @@
           'div',
           next.goal === 'Shore orientation'
             ? next.goal
-            : 'Dive goal · ' + next.goal,
+            : 'Dive goal · ' + Outing.goalLabel(next.goal),
           panel,
         );
       if (Outing.issue(next.profile)) el('p', 'Ask for a corrected proposal.', panel);
@@ -1549,7 +1553,7 @@
     });
     const note = el('div', '', detail);
     const caption = el('p', '', note, 'tideline');
-    el('p', 'The white line follows the water. Compare it with the fixed lake pin.', note, 'fine');
+    el('p', 'White follows the model’s waterline. Reset shows the 2017 recreation pool. The lake pin stays put.', note, 'fine');
     for (const [text, level] of [
       ['Low', Site.level.min],
       ['Reset', Site.level.reference],
@@ -1567,7 +1571,7 @@
       slider.setAttribute('aria-valuetext', CoveSettings.length(level) + ' NGVD 29');
       const diff = level - Site.level.reference;
       caption.textContent = diff
-        ? 'Gold marks the original shore. Water is ' +
+        ? 'Gold marks the model’s starting shoreline. Water is ' +
           CoveSettings.length(Math.abs(diff)) +
           ' ' +
           (diff > 0 ? 'higher.' : 'lower.')
@@ -1695,7 +1699,11 @@
     const view = direct;
     direct = null;
     if (!view || session.active?.edition.status === 'Canceled') return;
-    startAdventure();
+    if (view.lake) {
+      if (document.body.dataset.mode !== 'explore') mode('explore');
+      openOverview();
+      showLake();
+    } else startAdventure();
   }
   function focusStop(index, instant = false) {
     scene?.resetMeasure?.();
@@ -1746,7 +1754,7 @@
   const views = {
     parking: {
       action: 'Look across the shore', back: 'Back to the pin', subject: 'South Shore pin',
-      line: 'The pale road runs along the lake. The lake pin is at the water’s edge in the starting view.',
+      line: 'The pale track runs along South Shore. At Reset level the pin is near the water’s edge.',
     },
     inlet: {
       action: 'Face the shore from the water', back: 'Back above the waterline', subject: 'Shore from the lake',
@@ -1758,11 +1766,11 @@
     },
     snag: {
       action: 'Look ashore from the surface', back: 'Back to the tree', subject: 'Above the tree',
-      line: 'Look south for the strip of pale gravel. At higher levels the point on your left may be underwater.',
+      line: 'Look south from above the tree. When the gravel point is above water, it’s on your left.',
     },
     wall: {
       action: 'Look along the shelf', back: 'Back to the shelf', subject: 'Shale shelf',
-      line: 'See the layers under the point? The shelves get smaller as you look down the slope.',
+      line: 'These shelves are part of the story. Follow the pale bands down the slope.',
     },
   };
   function viewButton() {
@@ -1771,7 +1779,7 @@
     show('near-view', !!scene && !!view);
     show('angle-note', !!scene && !!view && !!flags.closeup);
     if (view && flags.closeup) {
-      const note = stop[3] !== 'parking' && !flags.ledges ? 'Shelves hidden' : 'Model';
+      const note = stop[3] === 'wall' && !flags.ledges ? 'Shelves hidden' : 'Model';
       $('angle-note').textContent = (flags.moved ? stop[0] : view.subject) + ' · ' + note;
     }
     if (view) $('near-view').textContent = flags.closeup ? view.back : view.action;
@@ -1794,14 +1802,14 @@
     const subject = subjects[selected];
     const view = flags.closeup && views[stop[3]];
     viewButton();
-    const bare = view && stop[3] !== 'parking' && !flags.ledges;
+    const bare = view && stop[3] === 'wall' && !flags.ledges;
     const wetPin = selected === 0 && !Site.pinExposed(pool.valueAsNumber);
     const covered = selected === 2 && !Site.pointExposed(pool.valueAsNumber);
     const hidden = !!(scene && !view && !covered && subject && !flags[subject[0]]);
     show('reveal-layer', hidden);
     if (hidden) $('reveal-layer').textContent = subject[2];
-    const message = wetPin ? 'The pin is underwater in this view. Try Reset level to see where the shore was.'
-      : covered ? 'At this level water covers the gravel point. Try Reset in Lake level to find the people waving.'
+    const message = wetPin ? 'The pin is underwater in this view. Use Reset level to see the model’s starting shoreline.'
+      : covered ? 'At this level water covers the gravel point. Use Reset level in Water to see the point again.'
       : bare ? 'The rock shelves are hidden. Turn on Illustrated shelves in Map layers to see them.'
       : view && flags.moved ? 'You’ve moved the view. Use the button above to go back to the first angle.'
       : view ? view.line : hidden ? subject[1] : '';
@@ -1839,7 +1847,7 @@
     icon(el('span', '', button), 'ChevronRight');
   }
   for (const [id, symbol, description] of [
-    ['thermal', 'Waves', 'Water temperature by depth'],
+    ['thermal', 'Waves', 'Example temperatures by depth'],
     ['visibility', 'Eye', 'Find your buddy in changing water'],
     ['levels', 'SlidersHorizontal', 'Compare shorelines'],
     ['spot', 'Fish', 'Fish, landmarks and the sunken tree'],
@@ -1847,6 +1855,70 @@
     ['trip-open', 'Search', 'Find the tree with Bubbles'],
     ['dive-log', 'Users', 'How we became dive buddies'],
   ]) guideEntry($(id), symbol, $(id).textContent, description);
+  guideEntry($('lake-entry'), 'Map', 'Whole lake', 'Aerial views · North shore, dam and west end');
+  // JB-206. The full lake is optional. Neither this script nor a photo can
+  // delay a guest link or the local model. Closing never resets the dive.
+  const lakeBox = $('lake-view');
+  let lakeSession, lakeOpener;
+  function leaveLake() {
+    const target = lakeOpener;
+    lakeOpener = null;
+    lakeSession?.abort();
+    lakeSession = null;
+    if (lakeBox.open) lakeBox.close();
+    // Local 3D can arrive or disappear while the photographs are open.
+    if (!target || document.body.dataset.mode !== 'explore' || document.querySelector('dialog[open]')) return;
+    if (target === $('lake-entry')) drawer(true);
+    const focus = [target, $('lake-entry'), $('guide-heading'), $('book'), $('open-world')]
+      .find(node => node.getClientRects().length);
+    focus?.focus({ preventScroll: true });
+  }
+  async function showLake(event) {
+    options(false);
+    lakeSession?.abort();
+    lakeSession = new AbortController();
+    const { signal } = lakeSession;
+    const alert = $('lake-message');
+    if (!lakeBox.open) {
+      lakeOpener = event?.currentTarget || $(scene ? 'lake-button' : 'lake-entry');
+      lakeBox.showModal();
+    }
+    $('lake-notice').hidden = false;
+    alert.textContent = 'Opening the lake map…';
+    $('lake-retry').hidden = true;
+    $('lake-retry').onclick = showLake;
+    let timeout;
+    try {
+      if (!globalThis.TrinidadMap) {
+        await Promise.race([
+          script('src/reservoir.js?v=Trinidad2'),
+          new Promise((_, reject) => { timeout = setTimeout(reject, 16000); }),
+        ]);
+      }
+      if (lakeBox.open && !signal.aborted) {
+        TrinidadMap.mount({ $, script, signal, metric: CoveSettings.metric(),
+          latitude: Trinidad.latitude, longitude: Trinidad.longitude });
+      }
+    } catch {
+      if (signal.aborted || !lakeBox.open) return;
+      alert.textContent = 'The map didn’t load. Try again or use Back to return to South Shore.';
+      $('lake-retry').hidden = false;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  click('lake-button', showLake);
+  click('lake-entry', showLake);
+  click('lake-close', leaveLake);
+  lakeBox.addEventListener('close', () => { if (!lakeBox.open) leaveLake(); });
+  click('lake-shore', () => {
+    leaveLake();
+    openOverview();
+    if (!scene) {
+      drawer(true);
+      $('lake-entry').focus({ preventScroll: true });
+    }
+  });
   // JB-178. List order follows arrival needs. Pins retain the terrain indices.
   const placeRows = [];
   Site.stops.forEach(([name, title, , , symbol], i) => {
@@ -2028,7 +2100,7 @@
     $('load-label').textContent = readyToEnter
       ? session.active?.edition.status === 'Canceled'
         ? 'Close notice'
-        : direct ? 'Start adventure →' : 'Explore on my own'
+        : direct?.lake ? 'Open whole lake →' : direct ? 'Start adventure →' : 'Explore on my own'
       : percent < 45
         ? 'Loading the lake…'
         : percent < 75
@@ -2062,7 +2134,7 @@
   }
   // Do not make the tour or invitation wait for optional reading.
   async function fieldGuide() {
-    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad1');
+    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad2');
     journal = createFieldGuide(
       $,
       (index, title) => {
@@ -2083,7 +2155,7 @@
   // a device cannot start WebGL.
   const terrainNames = ['grid', 'basin', 'terrain', 'geography'];
   const moduleFile = (name) =>
-    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad1');
+    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad2');
   const geography = (
     typeof createScene === 'undefined' ? Promise.all(terrainNames.map(moduleFile)) : Promise.resolve()
   ).then(
@@ -2104,7 +2176,7 @@
     const timer = setTimeout(() => {
       if (readyToEnter) return;
       loaded(100);
-      if (!scene && !session.active) $('load-label').textContent = 'Open guide while 3D loads →';
+      if (!scene && !session.active && !direct) $('load-label').textContent = 'Open guide while 3D loads →';
     }, 6000);
     try {
       loaded(15);

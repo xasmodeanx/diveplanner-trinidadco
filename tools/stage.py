@@ -13,10 +13,11 @@ FILES = (
     *(f"src/{name}.js" for name in (
         "adventure", "app", "buddy", "preferences", "basin", "conditions", "trinidad", "guide", "instrument", "world", "atlas", "compass", "lens", "pixels", "sound", "crew", "field", "geography", "grid", "habitat", "journey", "lake",
         "estimates", "calculators", "nitrogen", "limits", "review", "itinerary", "legs", "budget", "scenario", "outing", "team", "profile", "cove", "replay", "gas", "comparison", "planner", "clearance", "presenter", "scene", "scenery", "session", "shore", "site", "terrain",
-        "ledges", "snag",
+        "ledges", "snag", "reservoir", "relief",
     )),
     "assets/divers.webp", "assets/buddies.webp", "assets/bubbles.webp", "assets/field.svg",
     "assets/flag.svg", "assets/lake.svg",
+    "assets/trinidad-2013.webp", "assets/trinidad-2019.webp", "assets/trinidad-2023.webp",
     "vendor/jsQR.js", "vendor/jsQR-LICENSE.txt", "vendor/qrcode.js", "vendor/qrcode-LICENSE.txt", "vendor/OrbitControls.js", "vendor/icons.js", "vendor/three.min.js",
     "vendor/three-LICENSE.txt", "vendor/lucide-LICENSE.txt",
 )

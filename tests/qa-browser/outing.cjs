@@ -4406,8 +4406,13 @@ test('Plan 4 JB-171 Exit clears the landmark and camera while Resume keeps the s
   p.setDefaultTimeout(50000);
   await dismiss(p);
   await cleanMap(p);
-  const overview = await sampleFrame(p);
+  // Compare the same fully drawn overview on every return. The dialog
+  // can close before the diver artwork replaces the temporary markers.
+  await p.waitForSelector('body.ready #map canvas');
+  await p.waitForFunction(() => !!globalThis.CoveCels?.ready && document.fonts.status === 'loaded');
   await p.snap('fresh171');
+  const overview = await sampleFrame(p);
+  assert.equal(await changedPixels(p, overview, await sampleFrame(p)), 0);
   await p.tap('#book');
   await p.tap('#stops [data-place=snag]');
   assert.ok((await changedPixels(p, overview, await sampleFrame(p))) > 5000);
@@ -4697,6 +4702,11 @@ test('Plan 4 JB-183 JB-184 greeting, artwork and guest header', async (t) => {
   await p.snap('ready5');
   assert.ok(Math.abs(after.height - before.height) < 1);
   assert.ok(Math.abs(after.width / after.height - 880 / 344) < .02);
+  assert.ok(await p.locator('#visit').evaluate(e => {
+    const welcome = document.querySelector('#welcome');
+    return e.getBoundingClientRect().bottom <= welcome.getBoundingClientRect().bottom
+      && welcome.scrollWidth <= welcome.clientWidth;
+  }), 'The whole panorama and all three choices fit together');
   await p.tap('#enter');
   await p.tap('#help');
   assert.ok((await p.innerText('#content')).includes('Created by Jason Barnett · SSI Pro ' + await p.evaluate(() => Trinidad.authorProId)));
@@ -4820,7 +4830,8 @@ test('Plan 4 JB-187 one editable plan, briefing, preview and guest return', asyn
   await p.tap('#pre-dive');
   await nextCard(p);
   await nextCard(p);
-  assert.match(await p.innerText('#cards'), /practice light signals/);
+  assert.match(await p.innerText('#cards'), /meeting time suggests low light.*practice light signals/s);
+  assert.doesNotMatch(await p.innerText('#cards'), /This is a night shore dive/);
   await p.tap('#end-cards');
   await switchTo(p, 'plan');
   await p.tap('#step-back');
@@ -4949,6 +4960,13 @@ test('Plan 4 JB-190 JB-137 JB-184 welcome site, Plan flag and distinct buddy IDs
     };
     await p.waitForSelector('#visit');
     await p.snap(url ? 'welcome-invite' : 'welcome320');
+    assert.match(await p.innerText('#welcome-access'), /Water can cover the pin/);
+    assert.match(await p.getAttribute('#site-qr', 'aria-label'), /MySSI/);
+    assert.equal(await p.locator('#site-qr').evaluate(el => getComputedStyle(el, '::after').content), '"MySSI"');
+    assert.equal(await p.getAttribute('#meet-pin', 'aria-describedby'), 'welcome-access');
+    const warning = await p.locator('#welcome-access').boundingBox();
+    const mapLink = await p.locator('#meet-pin').boundingBox();
+    assert.ok(warning.y + warning.height <= mapLink.y, 'Read the warning before reaching Maps');
     if (!url) assert.ok(await p.locator('#visit').evaluate(e =>
       e.getBoundingClientRect().bottom <= document.querySelector('#welcome').getBoundingClientRect().bottom));
     await capture('#site-qr canvas', 'mini');
@@ -5291,7 +5309,8 @@ test('Plan 4 JB-196–203 step isolation, limits, review and private cues', asyn
   assert.match(await p.innerText('#cards'), /Bus stop/);
   for(let i=0;i<8;i++) await nextCard(p);
   await p.snap('underwater');
-  assert.match(await p.innerText('#cards'),/60 ft.*10 min or 1500 psi.*30\/45/s);
+  assert.match(await p.innerText('#cards'), /60 ft.*Assumed turn 10 min.*Turn pressure 1500 psi.*30\/45/s);
+  assert.doesNotMatch(await p.innerText('#cards'), /Turn by 10 min/);
   await nextCard(p);
   await p.click('#post-dive');
   assert.match(await p.innerText('#cards'),/Everyone back/);

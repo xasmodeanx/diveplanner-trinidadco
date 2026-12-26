@@ -1,6 +1,6 @@
 # Trinidad Lake · Engineering guide
 
-- **Scope** Trinidad 1 · Static browser guide, local tools and source delivery.
+- **Scope** Trinidad 2 · Static browser guide, local tools and source delivery.
 - **Status** current
 - **Basis** [Owner decisions](ROADMAP.md) and [verification](VERIFICATION.md).
 - **Format** 1
@@ -26,7 +26,7 @@ Read the [assurance summary](VERIFICATION.md#assurance-by-obligation), [open fin
 | --- | --- | --- | --- | --- |
 | Repository root | Clean tracked source, Node.js 24 and Python 3 | Run `node --test tests/*.test.cjs`. See [observations](VERIFICATION.md#results-and-evidence). | Read counts and individual assertions. Use the current source revision. | Preserve a failure with its inputs before retrying. Do not infer browser coverage. |
 | Repository root | POSIX shell and fresh directory outside the project | Use [the local recipe](../../AGENTS.md#try-a-change-locally), including comparison generation, byte comparison, stage and check. | Two identical manifest hashes, then a loopback site with three choices. | If the tracked comparison differs, stop and follow [release and rollback](../RELEASE.md). Never overwrite a human edit. |
-| Repository root | Playwright and Chrome, synthetic data | Run [browser checks](VERIFICATION.md#browser-replay), [phone sequence](../../tests/qa-browser/explore/QA_PLAN.md) and [Trinidad review](../../tests/qa-browser/trinidad/QA_PLAN.md). | Read actual guest output and observe recovery. Inspect every failure. | A fallback confirms only its path. Isolate and repeat an interrupted case, retaining both results. |
+| Repository root | Playwright and Chrome, synthetic data | Run [browser checks](VERIFICATION.md#browser-replay), [phone sequence](../../tests/qa-browser/explore/QA_PLAN.md), [Trinidad review](../../tests/qa-browser/trinidad/QA_PLAN.md) and [lake checks](../../tests/qa-browser/lake/QA_PLAN.md). | Read actual guest output and observe recovery. Inspect every failure. | A fallback confirms only its path. Isolate and repeat an interrupted case, retaining both results. |
 | Repository root | Any text editor | Find a JB ID under [requirements](REQUIREMENTS.md), then its [matrix row](VERIFICATION.md#verification-matrix), case, result and findings. | One stable ID points to its purpose, component, procedure and limits. | For an old ID read [History](REQUIREMENTS.md#history) and check each successor individually. |
 
 ### Reading the records
@@ -39,6 +39,7 @@ Start with a scenario. Compare the actor’s observable result with the obligati
 | --- | --- | --- | --- |
 | Choose the supported journey | [Scenarios](CONOPS.md) and [limits](CONSTRAINTS.md) | [Entry](../../index.html) and [controller](../../src/app.js) | [Participant tasks](VERIFICATION.md#validation-cases) |
 | Design a message or control | [Audience](AUDIENCE.md) and [voice](VOICE.md) | [Guest copy](../../src/guide.js) and [private prompts](../../src/presenter.js) | [Check the recipient](VERIFICATION.md#validation-cases) |
+| Check the whole lake | [Coverage and limits](../TERRAIN.md#whole-lake) | [Viewer](../../src/reservoir.js) and [data preparation](../../tools/prepare_aerials.py) | [Lake review](VERIFICATION.md#whole-lake-review) |
 | Change a promise or review a number | [Requirements](REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) | [Clearance](../../src/clearance.js), [terrain evidence](../TERRAIN.md) and linked components | [Verification](VERIFICATION.md) |
 | Plan maintenance or release | [Roadmap](ROADMAP.md) and [sustainment](../SUSTAINMENT.md) | [Packager](../../tools/stage.py) and [release procedure](../RELEASE.md) | [Evidence](VERIFICATION.md#results-and-evidence) and [release notes](../../CHANGELOG.md) |
 

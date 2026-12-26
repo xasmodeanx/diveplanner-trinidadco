@@ -1,6 +1,6 @@
 # Trinidad Lake · Delivery and rollback
 
-The source repository is [xasmodeanx/diveplanner-trinidadco](https://github.com/xasmodeanx/diveplanner-trinidadco). Its default branch is `main`. GitHub reported Pages disabled at intake on 25 December 2026. Check the current repository settings before a delivery. A source merge, hosting change and permission to rely on a dive plan are separate decisions.
+The source repository is [xasmodeanx/diveplanner-trinidadco](https://github.com/xasmodeanx/diveplanner-trinidadco). Its default branch is `main`. [GitHub Pages](https://xasmodeanx.github.io/diveplanner-trinidadco/) serves the repository root from `main`. Merging to that branch starts a public rebuild. Recheck the publishing branch and path before any delivery. A source merge, hosting change and permission to rely on a dive plan are separate decisions.
 
 ## Build a candidate
 
@@ -23,11 +23,11 @@ When intentionally regenerating after an edit, inspect the difference, copy the 
 
 ## Identify the build under test
 
-**Trinidad 1** appears on the welcome screen. Check the HTML, styles, scripts, dynamic imports, audio and artwork for the matching `Trinidad1` asset key. The readable label is a convenience. Compare the actual staged files against the manifest generated for the proposed Git tree. Keep the revision and manifest together. Test fresh visits as well as a warm tab. Older or mixed files must not open an invitation under a different site or route. A bounded retry may recover a connected load. Otherwise show the update notice and keep the written guide available.
+**Trinidad 2** appears on the welcome screen. Check the HTML, styles, scripts, dynamic imports, audio and artwork for the matching `Trinidad2` asset key. The readable label is a convenience. Compare the actual staged files against the manifest generated for the proposed Git tree. Keep the revision and manifest together. Test fresh visits as well as a warm tab. Older or mixed files must not open an invitation under a different site or route. A bounded retry may recover a connected load. Otherwise show the update notice and keep the written guide available.
 
 ## Test and publish the preview
 
-Use [local setup](../README.md#run-a-local-copy) and [browser replay](engineering/VERIFICATION.md#browser-replay). Serve only the generated site directory. Test the ordinary address, `#adventure`, a current synthetic invitation, damaged links and missing graphics. Check the actual pasted address in a separate session. A loopback link works only on that machine.
+Use [local setup](../README.md#run-a-local-copy) and [browser replay](engineering/VERIFICATION.md#browser-replay). Serve only the generated site directory. Test the ordinary address, `#adventure`, `#lake`, a current synthetic invitation, damaged links and missing graphics. Check the actual pasted address in a separate session. A loopback link works only on that machine.
 
 If hosted preview is authorized, verify the exact owner, repository, address and prior deployment before publishing the reviewed static subtree. Check content type, asset paths below the repository prefix, the full manifest, absence of tests and development documents and the real browser flow. Keep private data, preview inputs and captures out of the deployment.
 
@@ -39,8 +39,8 @@ Do not use another lake’s class or test site as a Trinidad address. Invitation
 
 Review the full diff and the individual [checks](engineering/VERIFICATION.md). Run the Node suite, both terrain comparisons, the synthetic comparison, stage checks and browser cases against the same candidate. Inspect public source and package for private material and regressions. Record unresolved real-device and field work. Recheck the target and reviewed head before the authorized merge. Confirm the resulting tree, remote branch and any configured build. Preserve the previous revision and delivery evidence.
 
-If root-based Pages is selected later, [_config.yml](../_config.yml) excludes development files and the default theme. Verify deployed bytes independently. Neither a successful merge nor the preview option enables hosting.
+[_config.yml](../_config.yml) excludes development files and the default theme from root-based Pages. Check the build revision, public HTTPS response and deployed file hashes against the site portion of the manifest. Check that the engineering docs, tools, private inputs and tests are absent from the site. Open the public map, switch years, inspect North shore and Dam, then return to Explore. Recheck the guest plan and comparison page. The local preview option makes no hosting changes.
 
 ## Recover
 
-For wrong destinations, exposed details, unreliable outputs or mismatched assets, stop distribution. Record the affected revision and steps with synthetic data. Notify the responsible owner privately. Preserve unrelated changes. Prepare a reviewed corrective PR or revert to a known-good Trinidad tree, repeat the relevant checks and verify the resulting branch and any actual deployment. The original parent tree points at another lake and is unsuitable as a live rollback. If there is no verified Trinidad build, use [the holding page](../tools/hold.html) only with hosting approval. A rollback cannot revoke an invitation or remove information people already copied. Contact affected recipients directly through the organizer.
+For wrong destinations, exposed details, unreliable outputs or mismatched assets, stop distribution. Record the affected revision and steps with synthetic data. Notify the responsible owner privately. Preserve unrelated changes. Prepare a reviewed corrective PR or revert to a known-good Trinidad tree, repeat the relevant checks and verify the resulting branch and any actual deployment. The prior Trinidad deployment was [63cbad8](https://github.com/xasmodeanx/diveplanner-trinidadco/commit/63cbad8effdaf50332b4e6d6c7fe474c919376f0), manifest SHA-256 `0b244fb758c574e45e438d886432b878bfcadd30e16e4617222d57f019e09fc2`. It lacks the whole-lake view and has the [old deep-water illustration issue](TERRAIN.md#lakewide-check). Prefer a focused correction for those paths. The original parent tree points at another lake and is unsuitable as a live rollback. If there is no verified Trinidad build, use [the holding page](../tools/hold.html) only with hosting approval. A rollback cannot revoke an invitation or remove information people already copied. Contact affected recipients directly through the organizer.

@@ -1,22 +1,33 @@
 # Visiting Trinidad Lake · South Shore
 
-Look for **Trinidad 1** on the welcome screen. Use the Trinidad address your organizer supplied, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
+[Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) and look for **Trinidad 2**. Use the invitation for your outing, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
 
 ## Show your class the shore
 
-Ask the organizer for the hosted Trinidad Lake address and open it on another device first. A local address such as 127.0.0.1 works only on the computer serving it. Send the ordinary site address to the class, without an invitation or map pin. You can go straight to the adventure, map or plan without creating a plan, setting a date or entering anyone’s details. Plan shows an example of a dive here.
+Try the [public site](https://xasmodeanx.github.io/diveplanner-trinidadco/) on another device first. A local address such as 127.0.0.1 works only on the computer serving it. Send the ordinary site address to the class, without an invitation or map pin. You can go straight to the adventure, map or plan without creating a plan, setting a date or entering anyone’s details. Plan shows an example of a dive here.
 
 ## Open your message
 
-Start with your guide’s latest message. Check the host, date and meeting if supplied. If the time or meeting place is missing or conflicts with the message, check with your guide. The lake pin always points to the lake, even when the group meets at the shop. If the plan is labeled **Example dive** or you cannot tell which outing you received, check with your guide. The map inside a received plan can still show an example water level.
+Start with your guide’s latest message. Check the host, date and meeting if supplied. If the time or meeting place is missing or conflicts with the message, check with your guide. The lake pin always points to the lake, even when the group meets at the shop. The night preview uses the meeting time. Confirm the light at entry and exit with your guide. If the plan is labeled **Example dive** or you cannot tell which outing you received, check with your guide. The map inside a received plan can still show an example water level.
 
 Keep the original message. Your browser may remove invitation details from the address bar. A damaged link opens the example with a notice. Reopen the original message and confirm the meeting with the organizer.
 
 If you see **Update needed**, no invitation has opened. You can still read the written guide. When connected, use **Reload this page** if offered or reopen the original message. Check the meeting again.
 
+## Explore the whole lake
+
+Open **Explore on my own → Whole lake** or use the [whole-lake link](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake). If 3D won’t load, use **Whole lake** in the Shore guide.
+
+1. Find **North shore**. Look for the loops at Carpios Ridge. Follow the bank east to the boat ramp and **Dam**. Use these as landmarks. Keep clear of launches, public docks, designated moorings, dam outlets and restricted areas.
+2. Choose **West end**. Switch between 2013, 2019 and 2023 without moving the view. Look at how far the river channel reaches into the flats. The date and elevation belong to the photo day. The area bars estimate the extent of the entire reservoir.
+3. Tap to recenter, drag to pan or pinch to zoom. The buttons and arrow keys work too. Hide **Labels** for a clear view. **3D land** doubles the land relief. Rotate, tap the compass to face north or use **Fit lake** to restore the flat overhead photo. Home does the same with the map focused.
+4. Choose **South Shore** in the list to zoom to the pin. **Back** resumes the view you left. **South Shore model** opens the local dive view or the written guide if 3D is unavailable. If a photo fails, check the displayed year, use the descriptions or try again.
+
+**No surveyed depths.** Water elevation is the height of the surface above a reference level. It cannot tell you the depth under the pin. The [photos and area estimates](TERRAIN.md#whole-lake) are historical. Selecting a photograph leaves the separate swim, measurements and guest plan alone.
+
 ## Compare the shoreline
 
-Choose **Explore on my own → View options → Water → Reset level** to start at the recreation pool. Close the options. Open **Shore guide**, pick a place and try the button below its heading.
+Choose **Explore on my own → View options → Water → Reset level** to start at the example recreation pool from the 2017 manual. Close the options. Open **Shore guide**, pick a place and try the button below its heading.
 
 | Place | Try this view | Look for |
 | --- | --- | --- |
@@ -34,11 +45,11 @@ The dashed swim, tree, ledges, depths and wildlife encounters are examples. The 
 
 ## Join the dive
 
-Choose **Adventure with Bubbles** or add `#adventure` to the site address to meet Wink. Advance at your own pace. Back revisits the previous scene. Exit opens the whole map. Choose Adventure again to pick up where you left off. On the return, stay with Wink and Bubbles for the safety stop. Advance three minutes with one tap. On a first visit sound starts off. The browser can remember that choice, and you can adjust music and effects in Settings. Reduced motion uses still views.
+Choose **Adventure with Bubbles** or add `#adventure` to the site address to meet Wink. Advance at your own pace. Back revisits the previous scene. Exit opens the South Shore overview. Choose Adventure again to pick up where you left off. On the return, stay with Wink and Bubbles for the safety stop. Advance three minutes with one tap. On a first visit sound starts off. The browser can remember that choice, and you can adjust music and effects in Settings. Reduced motion uses still views.
 
 - **Season** under View options → Water or View options in Free swim previews a different time of year. Try summer and late fall in Lake water. Look for the temperature change as you descend. Auto uses the outing date or the month when you opened the guide.
 - **Read the plan** opens the example or the details your guide supplied. Scroll through the cards in order. Tap a dive type to learn what it means. Switch between Imperial and Metric under **Proposed dive**. This changes your view and leaves the shared plan intact.
-- **Explore on my own** opens the whole map. Choose **Shore guide** for a closer look. Pick a place, meet Wink and Bubbles, try the Tree hunt or look through the wildlife and stories. Close the guide with the X to see the full map. Find **Restroom** at South Shore Trailhead, inland from the pin. Tap a car, flag or tree or find it under a nearby landmark. Choose **Thermocline** to compare seasons at seven depths. Move the **Visibility** slider to see when the tree comes into view. Try **High** and **Low** in **Lake level** to follow the shoreline. The house icon restores the overview. Open **View options → Water** to choose Clear water, Lake water or Cutaway. Hold a spot on the lake bed to inspect its depth.
+- **Explore on my own** opens the South Shore model. Select **Whole lake** for the aerial photos. Choose **Shore guide** for a closer look. Pick a place, meet Wink and Bubbles, try the Tree hunt or look through the wildlife and stories. Close the guide with the X to see the full map. Find **Restroom** at South Shore Trailhead, inland from the pin. Tap a car, flag or tree or find it under a nearby landmark. Choose **Thermocline** to compare seasons at seven depths. Move the **Visibility** slider to see when the tree comes into view. Try **High** and **Low** in **Lake level** to follow the shoreline. The house icon restores the overview. Open **View options → Water** to choose Clear water, Lake water or Cutaway. Hold a spot on the lake bed to inspect its depth.
 - **About Trinidad Lake** beside Settings credits Jason Barnett and explains the simulation and its limits. Under **Settings** switch between Imperial and Metric or Light and Dark. A tool with its own input units keeps the scale you choose there.
 
 In Measure, each pair makes a leg. Use Legs to compare a course and its reverse or adjust your kick calibration. A long press or right-click inspects one point. A leg is a straight line between endpoints. Its endpoint depth tells you nothing about the deepest place in between.
@@ -61,6 +72,8 @@ Under **In case of emergency** at the end of Plan, open **Emergency Information*
 
 **Check the example map.** Your water preview stays in Explore. Review and the invitation use the same example shoreline. Changing units does not change the meeting or proposed limits. Check water, restrictions and the real route separately. The model cannot verify an available depth, a gas plan or a no-decompression limit.
 
+**Check the timing.** An untimed gas example assumes a turn at half the duration and the full dive at maximum depth. Confirm enough time for the return, ascent and any stops. A timed swim uses its own stages. The tree and shelf are story landmarks. Choose real turning points on site.
+
 **Check the altitude.** The example uses 6,178 ft and an estimated 0.81 bar absolute. A weather app may show pressure reduced to sea level. Verify the actual station pressure, equipment settings and altitude procedures with a qualified dive professional. See [assumptions and sources](SOURCES.md#water-and-altitude).
 
 **Settings → Enable Pro Mode** opens Create Plan. Keep the tab private. A new message can hide your edits, but anyone who turns Pro back on in this tab can see them. Closing the tab or reloading clears the editable plan. Use fictional details for tests.
@@ -69,7 +82,7 @@ Under **In case of emergency** at the end of Plan, open **Emergency Information*
 
 1. **Meet the group.** Set the date, Mountain time and meeting place. Add a name and welcome if needed. Changing the date, time or meeting place unchecks the welcome and buddy options. Review the retained entries and confirm permission again before including them.
 2. **Route.** Choose a dive objective. You can bring in a received proposal and check the values again.
-3. **Proposed dive.** Set maximum depth, total minutes from descent to surfacing, breathing gas and start, turn and reserve pressures. Add each diver’s cylinder, fill and surface rate. Enter the fill in its original units. For a pressure rate, select its reference pressure and use the cylinder it came from. Clear a rate before changing its units. The ordinary gas check assumes all minutes at maximum depth and a halfway turn. The briefing uses the planned turn time or turn pressure, whichever comes first. For a timed swim, check the equipment first and apply the route. An accepted measured depth or edit to duration, depth, gas or route removes attached timing.
+3. **Proposed dive.** Set maximum depth, total minutes from descent to surfacing, breathing gas and start, turn and reserve pressures. Add each diver’s cylinder, fill and surface rate. Enter the fill in its original units. For a pressure rate, select its reference pressure and use the cylinder it came from. Clear a rate before changing its units. The ordinary gas check assumes all minutes at maximum depth and a halfway turn. Only an attached timed swim gives a scheduled turn. Agree on the actual turn time and pressure with your guide. For a timed swim, check the equipment first and apply the route. An accepted measured depth or edit to duration, depth, gas or route removes attached timing.
 4. **MySSI QR codes.** Site information is automatic. With permission, include a buddy’s name, diver ID, email and optional Pro ID. Enter details by hand or choose a photo on this device. Check that the decoded information belongs to the right person.
 
 A red star marks each empty required field. **Guest view** shows the current section. **Back** lets you revise earlier work. **Tools** opens separate calculators and replay. **Review** displays the complete guest itinerary. After proofreading, select **Share link** to open **Share guest plan**. Use **Copy link**. If the address is selected for you, copy it manually. If another copy is in progress, wait and try again. Copy from one tab at a time. Paste into an unsent message. Open the pasted address in a fresh tab to check the meeting and organizer before sending. Anyone with the link can read and forward the shared fields. For changes, send a fresh link and communicate directly. Old messages do not update.

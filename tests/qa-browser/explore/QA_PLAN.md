@@ -1,4 +1,4 @@
-# Trinidad 1 · One visit
+# Trinidad 2 · One visit
 
 Use the [local setup](../../../docs/engineering/VERIFICATION.md#browser-replay) with a disposable checkout, synthetic links and a new captures folder. Use Chrome with WebGL. Run one browser suite at a time on software graphics. No live sharing, calls or real profiles.
 
@@ -8,7 +8,7 @@ node --test tests/qa-browser/critical.cjs
 node --test --test-name-pattern='^Plan 4 |^JB-060 |^V17 interrupted core|^V17 V20 scripts off|^V46 |^V51 |^V32 |^V36 |^V37 |^V39 |^JB-G1 |^JB-G9 |^JB-G10 |^JB-G11 |^JB-G13 |^JB-L1 |^JB-L2 |^JB-L7 |^JB-059 |^JB-067 |^JB-068 |^JB-116 |^JB-117 ' tests/qa-browser/outing.cjs
 ```
 
-- JB-158–161. Start with the ordinary address. Try all three destinations, one action each. Expect the whole map when exploring. Confirm three separate idle actions. Open the guide, find a place, return to the item and use a dotted term by keyboard. Verify Measure still works and open About beside Settings.
+- JB-158–161. Start with the ordinary address. Try all three destinations, one action each. Expect the South Shore overview when exploring. Open [Whole lake](../lake/QA_PLAN.md) for the full reservoir. Confirm three separate idle actions. Open the guide, find a place, return to the item and use a dotted term by keyboard. Verify Measure still works and open About beside Settings.
 - JB-162–165 and JB-170. On a phone, steer down, hold steady, release and cancel. Repeat with the keyboard and interrupt a key release with Shift. Compare the map and swimmer with ambient motion on and off. Watch the pair through a turn. Swim after them, check position and return to the entry. Leave for each destination. Check continuity and the absence of private data. Repeat with missing artwork, atlas, instrument and WebGL.
 - JB-166–169. Compare the unrounded gas at 10 m after one stationary minute with 2956.45827368 psi. Check exact thresholds and both sides. The browser time exercise advances only animation timestamps. Check the actual alert, automatic return and fresh tank. Repeat in SI without the optional compass. Check a surfaced swimmer, hidden tab, short landscape and an open chart separately. Inspect the user's interpretation before offering cues.
 - Replay the old Follow and sharing controls at 589ad3c. Current Adventure uses the single #adventure shortcut.

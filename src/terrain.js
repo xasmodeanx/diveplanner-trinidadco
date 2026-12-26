@@ -17,10 +17,10 @@ globalThis.readTrinidadTerrain = function readTrinidadTerrain(data) {
   // Reject same-length damage too. FNV-1a detects accidental changes to this edition.
   let hash = 2166136261;
   for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0;
-  if (hash !== 0xfc8a76d4) throw Error('Unexpected model edition');
+  if (hash !== 0x8207c975) throw Error('Unexpected model edition');
   const view = new DataView(bytes.buffer);
   const grid = Float64Array.from({ length: nx * nz }, (_, i) => view.getInt16(2 * i, true) / 100);
-  if (grid.reduce((a, b) => Math.min(a, b)) !== -13.69 || grid.reduce((a, b) => Math.max(a, b)) !== 81.51)
+  if (grid.reduce((a, b) => Math.min(a, b)) !== -0.34 || grid.reduce((a, b) => Math.max(a, b)) !== 81.51)
     throw Error('Unexpected model elevations');
   const x1 = x0 + 5 * (nx - 1),
     z1 = z0 + 5 * (nz - 1);
@@ -72,7 +72,7 @@ globalThis.readTrinidadBasin = function readTrinidadBasin(encoded, grid) {
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
   let hash = 2166136261;
   for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0;
-  if (bytes.length !== nx * nz * 2 || hash !== 0xee7018df) throw Error('Unexpected basin edition');
+  if (bytes.length !== nx * nz * 2 || hash !== 0x3957cee2) throw Error('Unexpected basin edition');
   const data = new DataView(bytes.buffer);
   const height = (i, j) => data.getInt16(2 * (i + j * nx), true) / 100;
   const west = 115,

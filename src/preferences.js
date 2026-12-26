@@ -53,11 +53,13 @@ const CoveSettings = (() => {
     el('strong', '⚠️ Educational & Simulation Disclaimer:', warning);
     warning.append(' This dive plan is for educational purposes and illustrates a typical profile that the Dive Leader will determine on site. Measurements are notional for simulation—divers must rely on their own dive computers, gauges, and compasses for actual dive planning and real-time data.');
     el('h3', 'South Shore · Trinidad Lake', host);
+    paragraph('Open Whole lake in Explore to compare USDA aerials from 2013, 2019 and 2023. The dates and elevations describe the photographed days. The land relief comes from USGS. ',
+      ['Map sources and limits', 'https://github.com/xasmodeanx/diveplanner-trinidadco/blob/main/docs/TERRAIN.md']);
     paragraph('The group pin is fixed. The shoreline moves. We used the supplied pin, ',
       ['USGS aerial imagery', 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer'],
       ' and ', ['USGS land elevations', 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer'],
-      ' to illustrate this stretch of South Shore. The underwater slope, rock shelves, sunken tree and swim are drawn for the story. No dive survey fixes their positions or depths.');
-    paragraph('Reset level shows the ', ['Army Corps recreation pool', 'https://water.usace.army.mil/cda/documents/wc/2408/Trinidad_WCM_2017.pdf#page=15'],
+      ' to illustrate this stretch of South Shore. The underwater slope, rock shelves, sunken tree and swim are drawn for the story. No dive survey was used to place them or determine the depths.');
+    paragraph('Reset level shows the 2017 ', ['Army Corps recreation pool', 'https://water.usace.army.mil/cda/documents/wc/2408/Trinidad_WCM_2017.pdf#page=15'],
       ' at ', length(Site.level.reference), '. Dec 25 shows a provisional ', ['lake reading', 'https://water.sec.usace.army.mil/overview/spa/locations/trinidad'],
       ' of ', length(Site.level.comparison), ' from 2026. Both use NGVD 29. Explore changes only your view. Plan uses the recreation pool.');
     paragraph('The 3D contours are ', metric() ? '3.05 m' : '10 ft', ' apart vertically. Hide Illustrated shelves to see the slope underneath. Measure uses that slope. Treat every depth as an example.');
