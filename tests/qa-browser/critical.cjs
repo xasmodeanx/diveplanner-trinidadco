@@ -115,7 +115,7 @@ test('JB-200 projected pressures agree with both boundaries', async t => {
 test('JB-112 outbound and turn depths remain ordered on SI → US → SI', async t => {
   const c = await context(t);
   const p = await c.newPage();
-  const swim = I.sample.with(7, 13600000);
+  const swim = [20, 80, 50, 80, 20, 30, 20, 13600000, 13716000, 4572000];
   const profile = {depth:['13.716','m'], duration:['30','min'], oxygen:['21','%']};
   const hash = O.encode({date:'2027-06-18',time:'10:00',meet:'Shop',host:'A',message:'',goal:'Sunken tree',system:'SI',profile,swim});
   await p.goto(base + hash);

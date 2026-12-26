@@ -1,5 +1,12 @@
 # Trinidad Lake release notes
 
+## Trinidad 4 · South Shore to the dam
+
+- Explore the whole lake on the same map. Tap a landmark or open Lake guide. Return to South Shore for the ruler and Free swim. Compare older photos under Lake level.
+- Follow the western shelf into the deeper basin. The model combines the fishing chart’s broad shape, historical channel, dated shorelines and reservoir totals. Depths are estimates.
+- Join Wink and Bubbles for a new camp-chair encounter and a school of fish. Tap the site QR beside the lake name to enlarge it. Look for the separate buddy code in Plan.
+- Try a 30 ft, 30 min example. The replays follow distance along the swim, including the return after the stop. Messages from guides keep their own values.
+
 ## Trinidad 3 · South Shore depths
 
 - Explore shows a longer shelf west of the pin, a steeper drop to the east and a broader river channel. [Fishing contours, dated photos and the old river map](docs/TERRAIN.md#from-fishing-contours-to-a-local-bed) informed the estimate. Actual depths remain unverified.

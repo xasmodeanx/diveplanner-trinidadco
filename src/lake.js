@@ -1,7 +1,8 @@
 // Share the lamp position and aim across terrain, snag and suspended silt.
-globalThis.createLake = function createLake(T, scene, grid, site, basin) {
+globalThis.createLake = function createLake(T, scene, grid, site, basin, landscape, refresh) {
   const { bed: floorAt } = grid;
-  const { nx, nz, x0, z0, x1, z1, spacing } = basin;
+  const { nx, nz, spacing } = basin;
+  const { x0, z0, x1, z1 } = landscape || basin;
   const level = site.level.reference,
     clamp = (x, min, max) => Math.max(min, Math.min(x, max));
   const lamp = `
@@ -62,6 +63,8 @@ vec3 illuminate(vec3 color,vec3 point){
   grain.generateMipmaps = true;
   grain.needsUpdate = true;
   const uniforms = {
+    land: { value: null },
+    paintedLand: { value: 0 },
     grain: { value: grain },
     elapsed: { value: 0 },
     water: { value: level - site.level.origin },
@@ -120,6 +123,8 @@ float iso(float h,float stepSize){
     commonSource +
     `
 uniform float side; uniform float showTree; uniform vec2 snagCenter;
+uniform sampler2D land;
+uniform float paintedLand;
 #ifdef ROCK_FACE
 uniform sampler2D rockShade;
 #endif
@@ -210,13 +215,48 @@ void main(){
     earth=mix(earth,vec3(.82,.76,.67)*(.49+.84*chert)*occl,fan*max(detail,.64)*.85);
   }
 #endif
-  vec3 deep=mix(vec3(.022,.163,.246),vec3(.015,.107,.192),natural);
-  vec3 shelf=mix(vec3(.036,.565,.616),vec3(.069,.39,.372),natural);
-  vec3 pool=mix(vec3(.42,.903,.794),vec3(.38,.715,.53),natural);
+  // Match distant dry hills to the palette of the park. Use broad patches
+  // of scrub and slope shading beyond the aerial instead of beach gravel.
+  if(depth<0. && side<.5 && dist>600.){
+    vec2 hill=pos.xz*.000007;
+    float canopy=.42*noise2(hill)+.36*noise2(hill*3.7)+.22*noise2(hill*12.1);
+    float cover=smoothstep(.27,.73,canopy-.16*(sun-.65));
+    vec3 hillColor=mix(vec3(.62,.545,.39),vec3(.225,.29,.172),cover);
+    hillColor*=(.67+.39*sun)*min(1.09,occl);
+    earth=mix(earth,hillColor,.87*smoothstep(600.,4100.,dist)*smoothstep(63.,93.,pos.y));
+  }
+  // NAIP contributes dry-land color and the outlines of roads. Keep the
+  // moving shoreline, gravel and rock in the foreground.
+  vec2 photo=(vec2(2531.672674,1233.174405)+pos.xz/5.230988)/vec2(3840.,2048.);
+  float border=min(min(photo.x,1.-photo.x),min(photo.y,1.-photo.y));
+  if(paintedLand>.5 && border>0. && side<.5 && depth<0.){
+    vec3 landRGB=texture2D(land,vec2(photo.x,1.-photo.y)).rgb;
+    // The 2019 photo shows water on some of the newly exposed bench.
+    // Use only its dry pixels there, with the light gravel of the point.
+    float exposed=smoothstep(59.,70.,pos.y)*smoothstep(-.065,.015,landRGB.r-landRGB.g);
+    float mixLand=smoothstep(0.,.085,border)*max(exposed,smoothstep(66.,81.,pos.y))*smoothstep(45.,310.,dist);
+    vec3 brush=pow(landRGB,vec3(1.04))*vec3(.97,1.,.97);
+    vec3 terrain=brush*(.69+.32*sun)*min(occl,1.08);
+    float shallows=(1.-smoothstep(56.,73.,pos.y))*smoothstep(120.,490.,dist);
+    float streaks=clamp(.19+.65*a+.37*scrub+.15*(d-.5),.16,1.);
+    vec3 gravel=mix(vec3(.36,.30,.24),vec3(.79,.735,.66),streaks);
+    // Dry grass and gravel on exposed ground behind the track. Keep
+    // the light fan at the pin and the lake edge distinct at low water.
+    float prairie=smoothstep(155.,245.,pos.z)*smoothstep(59.,66.,pos.y)
+      *(1.-smoothstep(640.,1150.,length(pos.xz)));
+    gravel=mix(gravel,vec3(.38,.40,.228),prairie*smoothstep(.25,.74,f)*.67);
+    gravel*=.84+.31*b+.17*(c-.5);
+    earth=mix(earth,gravel*min(occl,1.06),.77*shallows);
+    earth=mix(earth,terrain,.84*mixLand);
+    earth-=.66*max(vec3(0.),earth-.78);
+  }
+  vec3 deep=mix(vec3(.018,.145,.254),vec3(.015,.107,.192),natural);
+  vec3 shelf=mix(vec3(.02,.47,.556),vec3(.069,.39,.372),natural);
+  vec3 pool=mix(vec3(.22,.765,.742),vec3(.38,.715,.53),natural);
   vec3 sea=mix(shelf,pool,exp(-max(0.,depth)*.119));
-  sea=mix(sea,deep,smoothstep(4.,90.-natural*48.,depth));
+  sea=mix(sea,deep,smoothstep(3.,42.-natural*7.,depth));
   float grainLight=.83+.31*f+.12*(c-.5);
-  sea*=grainLight*(.28+.86*occl);
+  sea*=grainLight*(.26+.765*occl);
   sea+=vec3(.02,.032,.017)*ledge;
   sea*=1.-.16*weather*relief;
   // Broad beds with staggered joints instead of repeating horizontal stripes.
@@ -259,7 +299,14 @@ void main(){
     color+=vec3(.29,.34,.21)*caustic(pos,depth)*(1.-cutaway)
        *mix(.25,1.,fade)*(.35+.65*sun);
     vec3 tracing=depth>0.?vec3(.6,.96,1.):vec3(.205,.11,.024);
-    color=mix(color,tracing,contours*iso(pos.y+${site.level.origin.toFixed(1)},10.)*.68);
+    // Ten-foot contours and lighter intermediate lines near the dive site.
+    float local=1.-smoothstep(1750.,3550.,dist);
+    float contoursAt=depth>0.?depth:pos.y+${site.level.origin.toFixed(1)};
+    // The downstream valley is held above the display water plane.
+    // Fade land contours at the dam before that artificial floor begins.
+    float upstream=depth>0.?1.:1.-smoothstep(5120.,5300.,pos.x-pos.z);
+    color=mix(color,tracing,upstream*contours*iso(contoursAt,10.)*mix(.44,.86,local));
+    if(depth>0.)color=mix(color,tracing,contours*iso(depth+5.,10.)*.49*local);
 
     vec2 offset=pos.xz-snagCenter;
     float shadow=1.-smoothstep(.35,4.6,length((offset-vec2(1.,-.4))*vec2(.74,1.)));
@@ -297,6 +344,8 @@ void main(){
     float veil=swimHaze>0. ? 1.-exp(-dist*dist*swimHaze*swimHaze) : smoothstep(1.3,2.55,dist*haze);
     lit=mix(lit*mix(vec3(1.),.7+waterTint,clamp(dist*.09,0.,.54)),waterTint,veil);
   }
+  float air=smoothstep(3200.,16000.,dist)*(1.-smoothstep(200.,3800.,cameraPosition.y));
+  lit=mix(lit,mix(vec3(.71,.86,.91),vec3(.036,.087,.145),night),.83*air);
   gl_FragColor=vec4(lit,1.);
 }`;
   const waterShader =
@@ -437,8 +486,8 @@ void main(){
     for (let j = nz - 1; j > 0; j--) points.push([0, j]);
     for (let i = 0; i < points.length; i++) {
       const [col, row] = points[i],
-        x = x0 + col * spacing,
-        z = z0 + row * spacing,
+        x = basin.x0 + col * spacing,
+        z = basin.z0 + row * spacing,
         height = basin.height(col, row),
         u = i * 2,
         v = (u + 2) % (points.length * 2);
@@ -514,14 +563,47 @@ void main(){
   }
 
   const geo = surfaceGeometry();
-  addMesh(geo, terrainMat(0)).name = 'Reservoir bed';
+  const bed = addMesh(geo, terrainMat(0));
+  bed.name = 'Reservoir bed';
+  const expanded = landscape?.geometry(T);
+  const hills = expanded && addMesh(expanded.mesh, bed.material);
+  if (hills) hills.name = 'Trinidad Lake and foothills';
+
+  // JB-206. Use the heavy detail tile only for nearby views.
+  function range(distant, surrounding) {
+    if (!hills) return;
+    bed.visible = !distant;
+    hills.visible = surrounding || distant;
+    expanded.mesh.setDrawRange(distant ? expanded.start : 0, distant ? expanded.all : expanded.ring);
+  }
+  // Bound the texture size on phones. Losing the optional aerial removes
+  // only the vegetation and road tint. The contours are independent.
+  if (hills) {
+    const aerial = new Image();
+    aerial.onload = () => {
+      if (aerial.naturalWidth !== 3840 || aerial.naturalHeight !== 2048) return;
+      const paint = document.createElement('canvas');
+      paint.width = 1920;
+      paint.height = 1024;
+      const ctx = paint.getContext('2d');
+      if (!ctx) return;
+      // A local file can be readable by the browser but not as a GPU
+      // texture. Keep the procedural land if it lacks a same-origin canvas.
+      if (location.protocol === 'file:') return;
+      ctx.drawImage(aerial, 0, 0, paint.width, paint.height);
+      uniforms.land.value = new T.CanvasTexture(paint);
+      uniforms.paintedLand.value = 1;
+      refresh();
+    };
+    aerial.src = 'assets/trinidad-2019.webp?v=Trinidad4';
+  }
   const rockMaterial = terrainMat(0);
   rockMaterial.defines.ROCK_FACE = 1;
   // JB-021, JB-025. Only the underlying bed supplies illustrative contours.
   // A lip and the slope it covers can differ in height by several feet.
   rockMaterial.uniforms.contours = { value: 0 };
   rockMaterial.uniforms.rockShade = { value: null };
-  addMesh(sides(false), terrainMat(1));
+  if (!landscape) addMesh(sides(false), terrainMat(1));
   const sheet = addMesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), terrainMat(2));
   sheet.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   sheet.name = 'Reservoir surface';
@@ -798,9 +880,9 @@ void main() {
     uniforms.aperture.value = 0;
     uniforms.vista.value = Number(vista);
     // The larger reflection plane is decorative and only for the story.
-    sheet.scale.setScalar(vista ? 6 : 1);
+    sheet.scale.setScalar(vista && !landscape ? 6 : 1);
     sheet.visible = mode !== 2 && !(vista && first);
-    curtains.visible = mode !== 2 && !vista;
+    curtains.visible = !landscape && mode !== 2 && !vista;
     uniforms.night.value = Number(night);
     uniforms.cutaway.value = Number(mode === 2);
     uniforms.natural.value = Number(mode === 1);
@@ -810,6 +892,7 @@ void main() {
   return {
     uniforms,
     rockMaterial,
+    range,
     reflectShore,
     moonDirection: below.moon.value,
     lamp,
@@ -828,3 +911,4 @@ void main() {
     reconstruction,
   };
 };
+globalThis.createLake.terrainEdition = 4;

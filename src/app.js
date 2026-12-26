@@ -14,23 +14,33 @@
   // JB-053, JB-054. Pages can serve an older document alongside a
   // newly fetched controller. Recover before consuming the fragment,
   // opening a session or touching the visitor's settings.
+  const canRetry = $('welcome').open && !location.search && /^https?:$/.test(location.protocol) && navigator.onLine;
+  // Only v3 invitations need the optional timing reader. Give a missing
+  // file the same single retry. If it's still absent, the ordinary
+  // unreadable-link message identifies the example and leaves Plan usable.
+  const timedLink = location.hash.startsWith('#invite=3.');
   if (
+    (canRetry && timedLink && typeof Itinerary === 'undefined') ||
     typeof Trinidad === 'undefined' ||
     typeof Site === 'undefined' || typeof Outing === 'undefined' ||
-    Site.terrainEdition !== 3 ||
+    Site.terrainEdition !== 4 || !Site.matchesTerrain(Trinidad) ||
+    // The fixed swim, editor sample and explanation must agree. An
+    // absent optional script can fall back, but a stale one cannot run.
+    (typeof CoveProfile !== 'undefined' && !Site.matchesTerrain(CoveProfile)) ||
+    (typeof showDiveReplay === 'function' && !Site.matchesTerrain(showDiveReplay)) ||
     (globalThis.CoveAtlas && !Site.matchesTerrain(CoveAtlas)) ||
     Site.id !== 'trinidad-co' || Trinidad.id !== Site.id || Outing.destination !== Site.id ||
-    (typeof Itinerary !== 'undefined' && Itinerary.destination !== Site.id) ||
-    $('edition-label')?.textContent !== 'Trinidad 3' ||
-    !$('lake-view') || !$('lake-button') || !$('lake-entry') ||
+    (typeof Itinerary !== 'undefined' && (!Site.matchesTerrain(Itinerary) || Itinerary.destination !== Site.id)) ||
+    $('edition-label')?.title !== 'Trinidad 4' ||
+    !$('lake-view') || !$('lake-button') || !$('lake-entry') || !$('lake-stops') || !$('map-place') ||
     !$('photo-level') ||
     !$('near-view') ||
     !$('angle-note') ||
     typeof Outing.pressureLabels !== 'function' || typeof Outing.goalLabel !== 'function'
   ) {
-    if ($('welcome').open && !location.search && /^https?:$/.test(location.protocol) && navigator.onLine) {
+    if (canRetry) {
       const next = new URL(location.href);
-      next.search = '?v=Trinidad3';
+      next.search = '?v=Trinidad4';
       location.replace(next.href);
       return;
     }
@@ -45,7 +55,7 @@
     $('loading').hidden = true;
     $('load-label').textContent = 'Open the guide';
     $('enter').disabled = false;
-    if (location.search === '?v=Trinidad3') {
+    if (location.search === '?v=Trinidad4') {
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'outline wide';
@@ -1059,7 +1069,7 @@
   }
   for (const id of ['site-qr', 'header-qr']) {
     siteCode($(id), true);
-    click(id, () => siteCode(modal('MySSI · Dive site')));
+    click(id, () => siteCode(modal('Dive site QR code')));
   }
   click('emergency-info', () => {
     const host = modal('Emergency Information');
@@ -1387,6 +1397,9 @@
     document.body.dataset.month = owner?.edition.date?.slice(5, 7) || '';
     seasonOptions();
     const received = owner?.source === 'Received' && owner.edition.status !== 'Canceled';
+    $('edition-label').textContent = !owner ? 'Example dive' :
+      owner.edition.status === 'Canceled' ? 'Canceled' : received ? 'Invitation' : 'Guest preview';
+    $('meet-pin').textContent = received ? '📍 Dive site · South Shore pin ↗' : '📍 South Shore · Lake pin ↗';
     show('standard-plan', !received);
     show('received', !!owner);
     show('copyGroup', received && Object.keys(owner.edition.profile).length > 0);
@@ -1403,7 +1416,9 @@
 
   }
   function incoming(event) {
+    const photoStudy = $('lake-view').open && $('modal').open && $('modal').contains(lakeOpener);
     leaveLake();
+    if (photoStudy) $('modal').close();
     buddyScan?.cancel();
     show('proof', false);
     $('definition').close();
@@ -1537,6 +1552,10 @@
   // is edited. The film strip uses the same range and reset as the 3D view.
   click('levels', () => {
     const host = modal('Lake level');
+    const photos = el('button', 'Compare past shorelines', host, 'outline wide');
+    photos.id = 'past-shores';
+    photos.setAttribute('aria-haspopup', 'dialog');
+    photos.onclick = showLake;
     const panel = el('div', '', host, 'atlas shore-study');
     const label = el('label', 'Lake elevation', panel);
     label.htmlFor = 'shore-level';
@@ -1637,6 +1656,7 @@
   function drawer(open) {
     document.body.classList.toggle('reading', open);
     $('book').setAttribute('aria-expanded', open);
+    scene?.layers(); // The open guide changes the space available for landmark labels.
     if (!open) return;
     options(false);
     document.querySelector('aside').scrollTop = 0;
@@ -1644,7 +1664,13 @@
   click('book', () => {
     if (document.body.classList.contains('reading')) return $('fold').click();
     scene?.resetMeasure?.();
-    if (!$('story').hidden && selected >= 0) describeStop();
+    if (flags.lakeArea) {
+      show('story', false);
+      show('places', true);
+      show('journal', false);
+      document.querySelector('.hero').hidden = false;
+      guidePage('home', 'Lake guide');
+    } else if (!$('story').hidden && selected >= 0) describeStop();
     drawer(true);
     guideFocus($('guide-heading'));
   });
@@ -1705,7 +1731,7 @@
     if (view.lake) {
       if (document.body.dataset.mode !== 'explore') mode('explore');
       openOverview();
-      showLake();
+      aroundLake('all');
     } else startAdventure();
   }
   function focusStop(index, instant = false) {
@@ -1867,9 +1893,79 @@
     ['trip-open', 'Search', 'Find the tree with Bubbles'],
     ['dive-log', 'Users', 'How we became dive buddies'],
   ]) guideEntry($(id), symbol, $(id).textContent, description);
-  guideEntry($('lake-entry'), 'Map', 'Whole lake', 'Aerial views · North shore, dam and west end');
-  // JB-206. The full lake is optional. Neither this script nor a photo can
-  // delay a guest link or the local model. Closing never resets the dive.
+  // JB-206. The same map, compass, light and controls span both views.
+  // The dated photo comparison remains under Lake level and doubles as
+  // a fallback when the larger terrain is missing.
+  function lakeMenu(event) {
+    const wide = !!flags.lakeArea;
+    // Announce a settled destination, never every compass frame on the way.
+    $('map-place').textContent = !event ? '' : wide ?
+      (flags.lakeName || 'Trinidad Lake') + ' · Estimated contours' : 'South Shore';
+    // Free swim and the ruler belong only to the South Shore model.
+    $('viewer').classList.toggle('lake-wide', wide);
+    if (wide && [$('dive'), $('measure')].includes(document.activeElement)) $('book').focus();
+    $('lake-button').textContent = wide ? 'To South Shore' : 'Whole lake';
+    $('lake-button').title = wide ? 'Return to the dive site' : 'Show the whole lake';
+    $('book').textContent = wide ? 'Lake guide' : 'Shore guide';
+    $('north').title = wide ? 'Whole lake facing north' : 'Face north';
+    $('north').setAttribute('aria-label', $('north').title);
+    show('stops', !wide);
+    show('lake-stops', wide);
+    if (wide) {
+      guideEntry($('lake-entry'), 'MapPin', 'South Shore', 'Return to the dive site');
+      for (const row of $('lake-stops').children)
+        row.setAttribute('aria-pressed', String(row.dataset.region === flags.lakeArea));
+    } else guideEntry($('lake-entry'), 'Map', 'Explore the lake', 'North shore, river inlet and dam');
+    if ($('explore').dataset.page === 'home') $('guide-heading').textContent = $('book').textContent;
+  }
+  lakeMenu();
+  $('map').addEventListener('lake-range', lakeMenu);
+  function aroundLake(place, trigger) {
+    if (!scene?.around?.length) return showLake(trigger);
+    scene.resetMeasure?.();
+    options(false);
+    drawer(false);
+    selected = -1;
+    flags.closeup = flags.reading = false;
+    angleNote();
+    show('journal', false);
+    show('story', false);
+    show('places', true);
+    document.querySelector('.hero').hidden = false;
+    guidePage('home', place === 'south' ? 'Shore guide' : 'Lake guide');
+    pins.forEach(pin => pin.classList.remove('active'));
+    if (place === 'south') scene.returnToSite();
+    else scene.lakeView(place);
+    $('book').focus({ preventScroll: true });
+  }
+  function lakeMarkers() {
+    const symbols = { south: 'MapPin', north: 'Trees', dam: 'Layers',
+      west: 'Waves', levsa: 'Mountain', carpios: 'Mountain', ramp: 'Anchor' };
+    for (const mark of scene.around) {
+      const choose = () => aroundLake(mark.id);
+      if (mark.id !== 'south') {
+        const row = el('button', '', $('lake-stops'));
+        row.dataset.region = mark.id;
+        guideEntry(row, symbols[mark.id], mark.name, {
+          north: 'Carpios Ridge campground', dam: 'East end · Stay clear of outlets',
+          west: 'Purgatoire River inlet', levsa: 'West of Carpios Ridge',
+          carpios: 'The long arm beside the ramp', ramp: 'Launch area · No diving',
+        }[mark.id]);
+        row.onclick = choose;
+      }
+      const marker = el('button', '', $('pins'));
+      marker.dataset.lake = mark.id;
+      marker.style.visibility = 'hidden';
+      const picture = el('span', '', marker);
+      picture.dataset.i = symbols[mark.id];
+      icon(picture, symbols[mark.id]);
+      marker.append(mark.name);
+      marker.onclick = choose;
+      scene.lakePins.push(marker);
+    }
+  }
+  // Dated imagery is separate from the working 3D map. Closing a
+  // photograph should restore the control that opened it.
   const lakeBox = $('lake-view');
   let lakeSession, lakeOpener;
   function leaveLake() {
@@ -1879,6 +1975,10 @@
     lakeSession = null;
     if (lakeBox.open) lakeBox.close();
     // Local 3D can arrive or disappear while the photographs are open.
+    if (target?.isConnected && $('modal').open && $('modal').contains(target)) {
+      target.focus({ preventScroll: true });
+      return;
+    }
     if (!target || document.body.dataset.mode !== 'explore' || document.querySelector('dialog[open]')) return;
     if (target === $('lake-entry')) drawer(true);
     const focus = [target, $('lake-entry'), $('guide-heading'), $('book'), $('open-world')]
@@ -1903,7 +2003,7 @@
     try {
       if (!globalThis.TrinidadMap) {
         await Promise.race([
-          script('src/reservoir.js?v=Trinidad3'),
+          script('src/reservoir.js?v=Trinidad4'),
           new Promise((_, reject) => { timeout = setTimeout(reject, 16000); }),
         ]);
       }
@@ -1919,12 +2019,13 @@
       clearTimeout(timeout);
     }
   }
-  click('lake-button', showLake);
-  click('lake-entry', showLake);
+  for (const name of ['lake-button', 'lake-entry'])
+    click(name, event => aroundLake(flags.lakeArea ? 'south' : 'all', event));
   click('lake-close', leaveLake);
   lakeBox.addEventListener('close', () => { if (!lakeBox.open) leaveLake(); });
   click('lake-shore', () => {
     leaveLake();
+    if ($('modal').open) $('modal').close();
     openOverview();
     if (!scene) {
       drawer(true);
@@ -1990,6 +2091,7 @@
     if (document.body.dataset.mode === 'explore') explore(-1);
   });
   click('north', () => {
+    if (flags.lakeArea) return scene?.northUp();
     if (document.body.dataset.mode === 'explore') explore(-1);
     scene.northUp();
   });
@@ -2080,7 +2182,7 @@
     animals: 'Wildlife',
     motion: 'Ambient motion',
   })) {
-    flags[k] = k !== 'motion' || !reduced.matches;
+    flags[k] = k !== 'route' && (k !== 'motion' || !reduced.matches);
     const input = check('map-settings', 'layer-' + k, name, flags[k]);
     input.onchange = () => {
       flags[k] = input.checked;
@@ -2128,6 +2230,8 @@
     expand(false);
     document.body.classList.remove('ready');
     scene = null;
+    flags.lakeArea = '';
+    lakeMenu();
     flags.closeup = false;
     if (!$('story').hidden) describeStop();
     loaded(100);
@@ -2146,7 +2250,7 @@
   }
   // Do not make the tour or invitation wait for optional reading.
   async function fieldGuide() {
-    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad3');
+    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad4');
     journal = createFieldGuide(
       $,
       (index, title) => {
@@ -2167,7 +2271,7 @@
   // a device cannot start WebGL.
   const terrainNames = ['grid', 'basin', 'terrain', 'geography'];
   const moduleFile = (name) =>
-    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad3');
+    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad4');
   const geography = (
     typeof createScene === 'undefined' ? Promise.all(terrainNames.map(moduleFile)) : Promise.resolve()
   ).then(
@@ -2209,7 +2313,7 @@
               try {
                 await moduleFile(name);
               } catch (error) {
-                if (!['crew', 'journey', 'compass', 'lens'].includes(name)) throw error;
+                if (!['crew', 'journey', 'compass', 'lens', 'reservoir', 'landscape', 'extent'].includes(name)) throw error;
                 // The original plain swimmers still work without the character art.
               }
             }),
@@ -2221,6 +2325,7 @@
       scene = createScene($('map'), pins, flags, unavailable, reduced.matches, () => {
         if (scene) updateStoryteller();
       });
+      lakeMarkers();
       seasonOptions();
       if (typeof createJourney === 'function' && typeof visitShots === 'function')
         journey = createJourney($, scene, reduced);

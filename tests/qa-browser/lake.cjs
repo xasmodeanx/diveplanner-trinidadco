@@ -37,6 +37,7 @@ async function visit(t, { hash = '', width = 390, height = 844, intercept, flat 
   const p = await context.newPage(), errors = [], requests = [];
   p.setDefaultTimeout(30000);
   p.on('pageerror', e => errors.push(e.message));
+  p.on('download', () => errors.push('Unexpected download'));
   await context.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     const file = url.pathname.slice(new URL(base).pathname.length) || 'index.html';
@@ -63,8 +64,26 @@ async function enter(p, direct = false) {
   if (direct) assert.match(await p.innerText('#load-label'), /Open whole lake/);
   await p.click('#enter');
   if (!direct) await p.click('#lake-button');
-  await p.waitForSelector('#lake-view[open]');
+  await photos(p);
 }
+
+// Compare past shorelines from the guide. When relief or the graphics
+// driver is missing, the same command opens the accessible photos directly.
+async function photos(p) {
+  await p.waitForSelector('#lake-view[open], #viewer.lake-wide');
+  if (!await p.isVisible('#lake-view')) {
+    if (!await p.isVisible('#levels')) await p.click('#book');
+    await p.click('#levels');
+    await p.click('#past-shores');
+    await p.waitForSelector('#lake-view[open]');
+  }
+}
+
+const missingExtent = async (file, route) => {
+  if (file !== 'src/extent.js') return false;
+  await route.abort();
+  return true;
+};
 
 async function showing(p, n) {
   await p.waitForSelector(ready(n), { state: 'attached' });
@@ -78,11 +97,11 @@ async function showing(p, n) {
 test('JB-206 JB-159 Explore opens the entire lake and returns to the same local level and draft', async t => {
   const { p, requests } = await visit(t, { width: 1440, height: 900 });
   await p.click('#enter');
-  await p.waitForSelector('body.ready #route-key');
-  assert.match(await p.innerText('#route-key'), /Imagined dive\s*Simulated depths/);
+  await p.waitForSelector('body.ready #book');
+  assert.equal(await p.locator('#route-key').count(), 0);
   assert.equal(await p.getAttribute('#book', 'aria-expanded'), 'false');
   assert.equal(await p.locator('#pins .active').count(), 0);
-  assert.ok(!requests.some(path => /reservoir|relief|trinidad-20/.test(path)), 'no eager map downloads');
+  assert.ok(!requests.some(path => /relief|trinidad-20(13|23)/.test(path)), 'only the 3D terrain needs imagery at startup');
   await p.click('#settings > summary');
   await p.click('#pro');
   await p.fill('#meet', 'PrivateMarker');
@@ -92,9 +111,27 @@ test('JB-206 JB-159 Explore opens the entire lake and returns to the same local 
   await p.click('#close-options');
   const local = await p.innerText('#pool-badge');
   await p.click('#lake-button');
+  await p.waitForSelector('#viewer.lake-wide');
+  assert.equal(await p.locator('#map canvas').count(), 1);
+  assert.ok(await p.isHidden('#lake-view'));
+  await p.waitForFunction(() => Array.from(document.querySelectorAll('[data-lake]'))
+    .filter(el => getComputedStyle(el).visibility === 'visible').length === 7);
+  await capture(p, 'desktop-whole');
+  await p.click('[data-lake=dam]');
+  await p.waitForFunction(() => document.getElementById('map-place').textContent === 'Dam · Estimated contours');
+  await p.mouse.move(690, 420);
+  await p.keyboard.down('Shift');
+  await p.mouse.down();
+  await p.mouse.move(800, 395, { steps: 5 });
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  await p.waitForFunction(() => document.getElementById('map-place').textContent === 'Trinidad Lake · Estimated contours');
+  assert.equal(await p.getAttribute('[data-region=dam]', 'aria-pressed'), 'false');
+  assert.doesNotMatch(await p.innerText('#gauge'), /Dam/);
+  await photos(p);
   await showing(p, 2023);
   assert.ok(!requests.some(path => path.includes('relief')));
-  assert.equal(requests.filter(path => path.endsWith('.webp') && path.includes('trinidad-20')).length, 1);
+  assert.equal(requests.filter(path => path.endsWith('.webp') && path.includes('trinidad-20')).length, 2);
   assert.equal(await p.locator('#lake-marks button:visible').count(), 7);
   assert.match(await p.innerText('.lake-limit'), /No surveyed depths/);
   const opening = await pose(p);
@@ -127,11 +164,74 @@ test('JB-206 JB-159 Explore opens the entire lake and returns to the same local 
   assert.equal(await pose(p), opening);
   await p.keyboard.press('Escape');
   await p.waitForSelector('#lake-view', { state: 'hidden' });
-  assert.equal(await p.evaluate(() => document.activeElement.id), 'lake-button');
+  await p.waitForSelector('#past-shores:focus');
+  await p.click('#modal #close');
+  await p.click('#fold');
+  await p.click('#lake-button');
+  await p.waitForSelector('#viewer:not(.lake-wide) #measure');
   assert.equal(await p.innerText('#pool-badge'), local);
   assert.equal(await p.inputValue('#pool'), '6190');
   assert.equal(await p.inputValue('#meet'), 'PrivateMarker');
   assert.equal(await p.locator('#lake-image > *').count(), 0);
+});
+
+test('JB-207 the phone lake link uses the Explore camera, guide and compass, including after rotation', async t => {
+  const { p } = await visit(t, { hash: '#lake', width: 390, height: 844 });
+  await p.waitForSelector('body.ready #map canvas', { state: 'attached' });
+  await p.click('#enter');
+  await p.waitForSelector('#viewer.lake-wide');
+  const map = await p.locator('#map canvas').first().elementHandle();
+  const regions = [
+    ['north', 'North shore'], ['dam', 'Dam'], ['west', 'West end'],
+    ['levsa', 'Levsa Cove'], ['carpios', 'Carpios Cove'], ['ramp', 'Boat ramp'],
+  ];
+  const marker = id => '[data-lake="' + id + '"]';
+  const where = id => '#lake-stops [data-region="' + id + '"]';
+  const label = async name => p.waitForFunction(s => document.getElementById('gauge').innerText.includes(s), name);
+  await label('Estimated contours');
+  assert.equal(await p.innerText('#lake-button'), 'To South Shore');
+  assert.doesNotMatch(await p.innerText('#gauge'), /fictional|Simulated water/);
+  await capture(p, 'lake-all');
+  for (const [id] of [...regions, ['south']]) await p.waitForSelector(marker(id));
+  assert.ok(await p.isHidden('#lake-view'));
+  assert.ok(await p.isHidden('#dive') && await p.isHidden('#measure'));
+  await p.tap(marker('dam'));
+  await label('Dam');
+  await capture(p, 'lake-dam');
+  for (const [id, name] of regions) {
+    await p.tap('#book');
+    assert.equal(await p.innerText('#guide-heading'), 'Lake guide');
+    assert.equal(await p.locator('#lake-stops button').count(), regions.length);
+    await p.locator(where(id)).press('Enter');
+    await label(name);
+    assert.equal(await p.textContent('#map-place'), name + ' · Estimated contours');
+    assert.equal(await p.getAttribute(where(id), 'aria-pressed'), 'true');
+    assert.equal(await p.getAttribute('#book', 'aria-expanded'), 'false');
+    assert.ok(await map.evaluate(el => el.isConnected));
+    if (['north', 'west'].includes(id)) await capture(p, 'lake-' + id);
+  }
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.tap('#north');
+  await label('View N · Trinidad Lake');
+  await capture(p, 'lake-landscape');
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.tap('#book');
+  await p.tap('#lake-entry');
+  await p.waitForSelector('#viewer:not(.lake-wide) #measure');
+  assert.ok(await p.isVisible('#dive'));
+  assert.equal(await p.innerText('#lake-button'), 'Whole lake');
+  assert.equal(await p.textContent('#map-place'), 'South Shore');
+  await label('Tree, garden & shelf are fictional');
+  assert.match(await p.innerText('#gauge'), /Simulated water/);
+  await capture(p, 'shore-small');
+  await p.tap('#book');
+  await p.tap('#lake-entry');
+  await label('Estimated contours');
+  await capture(p, 'lake-small');
+  await p.tap('#lake-button');
+  await p.waitForSelector('#viewer:not(.lake-wide) #measure');
+  assert.ok(await map.evaluate(el => el.isConnected));
+  assert.equal(await p.locator('a[download]').count(), 0);
 });
 
 test('JB-206 JB-059 a small phone can reach every place, hide labels and use touch and keys', async t => {
@@ -139,7 +239,7 @@ test('JB-206 JB-059 a small phone can reach every place, hide labels and use tou
   await enter(p, true);
   await showing(p, 2023);
   const start = await pose(p);
-  assert.equal((await p.innerText('#lake-shore')).trim(), 'South Shore model');
+  assert.equal((await p.innerText('#lake-shore')).trim(), 'South Shore');
   assert.equal(await p.innerText(pick('south')), 'South Shore');
   for (const [width, height] of [[320,568], [390,844], [667,375], [768,1024], [1280,720]]) {
     await p.setViewportSize({ width, height });
@@ -354,6 +454,7 @@ test('JB-055 JB-188 JB-191 JB-206 new invitations, damaged links and Adventure t
   await p.click('#modal #close');
   await p.click('#open-world');
   await p.click('#lake-button');
+  await photos(p);
   await showing(p, 2023);
   await go(p, '#invite=bad');
   await p.waitForSelector('#status:visible');
@@ -361,6 +462,7 @@ test('JB-055 JB-188 JB-191 JB-206 new invitations, damaged links and Adventure t
   assert.ok(await p.isHidden('#lake-view'));
   assert.doesNotMatch(await p.innerText('#itinerary'), /Practice shop/);
   await go(p, '#lake');
+  await photos(p);
   await showing(p, 2023);
   await go(p, '#adventure');
   await p.waitForSelector('#cinema[open]');
@@ -376,6 +478,7 @@ test('JB-206 metric units, the area key and focus stay local to a single visit',
   await p.click('#display-units');
   await p.keyboard.press('Escape');
   await p.click('#lake-button');
+  await photos(p);
   await showing(p, 2023);
   assert.match(await p.innerText('#lake-date'), /1,883\.55 m/);
   assert.match(await p.innerText('#lake-areas [aria-current]'), /271 ha/);
@@ -385,13 +488,16 @@ test('JB-206 metric units, the area key and focus stay local to a single visit',
   const caption = await p.locator('#lake-date').boundingBox();
   assert.ok(caption.y > 0 && caption.y + caption.height <= 844);
   await p.click('#lake-close');
+  await p.waitForSelector('#past-shores:focus');
+  await p.click('#modal #close');
+  await p.click('#fold');
   await p.click('[data-tab=dossier]');
   assert.match(await p.innerText('#itinerary'), /Practice shop/);
   assert.match(await p.innerText('#itinerary dl'), /12 m/);
 });
 
 test('JB-206 lost local graphics and no 32-bit indices leave a working aerial and a visible return', async t => {
-  const { p } = await visit(t);
+  const { p } = await visit(t, { intercept: missingExtent });
   await enter(p);
   await showing(p, 2023);
   await p.locator('#map canvas').first().evaluate(el => {
@@ -518,4 +624,34 @@ test('JB-188 a controller and reader without goal labels can use the current gui
   await p.waitForSelector('#itinerary:visible');
   assert.match(await p.innerText('#itinerary'), /Practice shop/);
   assert.match(await p.innerText('#itinerary'), /shelf is part of the illustration/);
+});
+
+test('JB-207 a wide-map hold cannot start a local ruler and zooming away keeps completed legs', async t => {
+  const { p } = await visit(t, { width: 1280, height: 800 });
+  await p.click('#enter');
+  await p.waitForSelector('body.ready #measure');
+  const canvas = p.locator('#map canvas').first();
+  const hold = { pointerId: 12, pointerType:'touch', isPrimary:true, button:0, clientX:630, clientY:360 };
+  await p.tap('#measure');
+  await p.mouse.click(610, 370);
+  await p.mouse.click(650, 430);
+  await p.waitForSelector('.saved-leg', { state: 'attached' });
+  for (let i = 0; i < 12 && !await p.isVisible('#lake-button'); i++) {
+    await p.click('#farther');
+    await settled(p);
+  }
+  await p.waitForSelector('#viewer.lake-wide #book');
+  assert.equal(await p.getAttribute('#measure','aria-pressed'), 'false');
+  await canvas.dispatchEvent('pointerdown', hold);
+  await p.waitForTimeout(720);
+  await canvas.dispatchEvent('pointerup', hold);
+  await canvas.dispatchEvent('contextmenu', { clientX: 620, clientY: 355 });
+  assert.ok(await p.isHidden('#modal'));
+  assert.equal(await p.getAttribute('#measure','aria-pressed'), 'false');
+  await p.tap('#lake-button');
+  await p.waitForSelector('#viewer:not(.lake-wide) #measure');
+  await p.click('#measure');
+  await p.click('#spans');
+  assert.match(await p.innerText('#content'), /Leg 1/);
+  assert.equal(await p.locator('.saved-leg').count(), 1);
 });

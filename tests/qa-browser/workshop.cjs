@@ -163,7 +163,7 @@ const base = 'https://example.invalid/diveplanner-beta/';
     assert.match(await text('#gas-scenario'), /0.0 bar · reserve shortfall includes unmet demand/);
     await shot('gas', '#gas-scenario .trial-result');
     await tap('#gas-scenario details > summary');
-    assert.match(await text('#gas-scenario'), /15:00–43:00 · Turn for home incl. 20 min delay/);
+    assert.match(await text('#gas-scenario'), /15:00–37:00 · Turn for home incl. 20 min delay/);
     await p.selectOption('#replay-units', 'US');
     await p.fill('#case-marker', '');
     assert.doesNotMatch(await text('#gas-scenario'), /Cylinder offline/);
@@ -280,7 +280,7 @@ const base = 'https://example.invalid/diveplanner-beta/';
     await p.waitForFunction(() => window.sent);
     const url = await p.evaluate(() => window.sent);
     const decoded = require('../../src/outing.js').decode(new URL(url).hash);
-    assert.deepEqual(decoded.swim, [20, 80, 75, 80, 20, 30, 20, 9144000, 15240000, 4572000]);
+    assert.deepEqual(decoded.swim, [80, 20, 75, 20, 10, 30, 90, 6096000, 15240000, 4572000]);
     assert.ok(!JSON.stringify(decoded).includes('PRIVATE-DRILL'));
     await tap('#close');
     await tap('#edit-proof');
@@ -384,8 +384,8 @@ const base = 'https://example.invalid/diveplanner-beta/';
     await gear('label').fill('Trial');
     await gear('water').fill('12');
     await gear('unit').selectOption('bar');
-    // 18 L/min × (0.81 bar × 30 min + 0.0980665 × 292.608 m·min) / 12 L = 79.49256 bar.
-    await gear('start').fill('79.51');
+    // 18 L/min × (0.81 bar × 30 min + 0.0980665 × 140.208 m·min) / 12 L = 57.07456 bar.
+    await gear('start').fill('57.09');
     await gear('amount').fill('18');
     await tap('#team-replay');
     await p.selectOption('#replay-route', 'custom');

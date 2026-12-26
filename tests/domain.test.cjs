@@ -111,7 +111,7 @@ test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
   const bytes = Buffer.from(TrinidadGrid.heights, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '8e3ff01d7b0bfee7fae2f7b3d9a5410535b09a661b3c5d1cb5ce288c2ba780da',
+    '8b29f072f516e5ae327599da53f70fd3827ac0c78dd589d2df950d41b372d206',
   );
   // The pin sits on the gravel at the reference level, underwater at the dated level.
   assert.ok(surface(0, 0) > 57.53 && surface(0, 0) < 61.32);
@@ -182,7 +182,7 @@ test('V17 static assets and scripts are local and parse independently', () => {
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (file.startsWith('#')) assert.ok(html.includes(' id="' + file.slice(1) + '"'));
     else if (file.startsWith('tel:')) assert.ok(['tel:911', 'tel:+19196849111', 'tel:+17198466951'].includes(file));
-    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad3$/, '')));
+    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad4$/, '')));
   }
   for (const file of [
     'src/app.js',
@@ -892,10 +892,10 @@ test('JB-054 JB-188 reject retired and damaged copies, omit workflow and private
 test('V17 changed release resources carry the displayed edition through scene imports', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const html = read('index.html');
-  assert.match(html, /id="edition-label">Trinidad 3</);
-  const edition = 'Trinidad3';
+  assert.match(html, /id="edition-label" title="Trinidad 4">Example dive</);
+  const edition = 'Trinidad4';
   assert.ok(!html.includes('compare-readings'));
-  assert.ok(read('compare.html').includes('class="gold">Trinidad 3<'));
+  assert.ok(read('compare.html').includes('class="gold">Trinidad 4<'));
   for (const file of [
     'style.css',
     'assets/buddies.webp',
@@ -1010,7 +1010,7 @@ test('JB-L6 wider basin is checked, agrees with the cove and shares every seam s
   const bytes = Buffer.from(TrinidadBasin, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '270cdd6047b2f39bced51ff711624c3963bf5ee18807bc6649a0e44c0f952402',
+    '8bb3556ce511ad57d73c88cfc026742354aa921c8db319fa7e1ddc552d8690ad',
   );
   for (const damaged of [TrinidadBasin.slice(4), 'Z' + TrinidadBasin.slice(1)])
     assert.throws(() => readTrinidadBasin(damaged, terrain));
@@ -1143,7 +1143,7 @@ test('JB-137 JB-194 preserve the exact buddy payload through every current invit
     const leader = O.readBuddy(payload);
     for (const extra of [{}, {time:'21:15'}, {
       swim:require('../src/itinerary.js').sample,
-      profile:{depth:['45','ft'], duration:['30','min'], oxygen:['21','%']},
+      profile:{depth:['30','ft'], duration:['30','min'], oxygen:['21','%']},
     }]) {
       const decoded = O.decode(O.encode({...sample, leader, ...extra}));
       assert.equal(O.buddyPayload(decoded.leader), payload);

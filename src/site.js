@@ -2,7 +2,7 @@
 const Site = (() => {
   // The swim, views and both tiles must describe the same bed, even
   // when the browser gets files from two releases during an update.
-  const terrainEdition = 3;
+  const terrainEdition = 4;
   // An older controller knows only the site ID. If this script reaches
   // its older HTML, let that controller use its normal update recovery.
   const page = typeof document === 'undefined' ? null : document.getElementById('edition-label');
@@ -64,6 +64,39 @@ const Site = (() => {
       point[2] += 18 * change * Math.sin(Math.PI * leg / 0.36) ** 2;
     return point;
   }
+  // Cubic route knots are for shape, not speed. Build one cumulative
+  // horizontal distance scale per water level, shared by both replays,
+  // the route dashes and the independent swimmers. Units are feet.
+  function distances(pool = level.reference) {
+    // Multiples of 1,000 include each transition and both ends of the circle.
+    const count = 4000;
+    const feet = new Float64Array(count + 1);
+    let previous = position(0, pool);
+    for (let i = 1; i <= count; i++) {
+      const next = position(i / count, pool);
+      feet[i] = feet[i - 1] + Math.hypot(next[0] - previous[0], next[2] - previous[2]);
+      previous = next;
+    }
+    const total = feet[count];
+    function at(t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return total;
+      const i = Math.floor(t * count);
+      return feet[i] + (t * count - i) * (feet[i + 1] - feet[i]);
+    }
+    function fraction(distance) {
+      if (distance <= 0) return 0;
+      if (distance >= total) return 1;
+      let lo = 0, hi = count;
+      while (hi - lo > 1) {
+        const mid = (hi + lo) >> 1;
+        if (feet[mid] <= distance) lo = mid;
+        else hi = mid;
+      }
+      return (lo + (distance - feet[lo]) / (feet[hi] - feet[lo])) / count;
+    }
+    return { at, fraction, total };
+  }
   function interpolate(t) {
     if (t <= 0) return knots[0].slice(1);
     if (t >= 0.36) return knots.at(-1).slice(1);
@@ -97,7 +130,7 @@ const Site = (() => {
       'inlet', 'Waves', 'Watch the waterline move. Check the real entry and exit together at the lake.'],
     ['The point', 'Gravel spit', 'The narrow tip of land east of the pin separates two curves in the shore.',
       'bluff', 'Mountain', 'Look for the folks waving on the point. How much of the gravel is above water?'],
-    ['Rock garden', 'Catfish and crayfish', 'A channel catfish rests in the shadows between the rocks.',
+    ['Rock garden', 'Catfish and crayfish', 'We made up this garden for the story. Can you spot the catfish in the shadows?',
       'rocks', 'Fish', 'Slow down a second. See those whiskers?'],
     ['Sunken tree', 'A school in the branches', 'Look for a fork in the trunk. The tree is part of our story. Its location is imaginary.',
       'snag', 'Trees', 'I count two branches. Wait a second. Is one of them swimming?'],
@@ -156,7 +189,7 @@ const Site = (() => {
     return Math.pow(1 - Math.min(60, Math.max(0, feet)) / 60, 1.25);
   }
   return {
-    id: !page || page.textContent === 'Trinidad ' + terrainEdition ? 'trinidad-co' : null,
+    id: !page || page.title === 'Trinidad 4' ? 'trinidad-co' : null,
     terrainEdition,
     matchesTerrain,
     stationBar,
@@ -170,6 +203,7 @@ const Site = (() => {
     walleye,
     replay,
     position,
+    distances,
     facing,
     stops,
     chapter,

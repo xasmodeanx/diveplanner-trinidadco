@@ -46,7 +46,7 @@ async function test() {
     assert.equal(await main.locator('#compare-readings').count(), 0);
     const popup = async () => {
       const p = await ctx.newPage();
-      await p.goto(base + 'compare.html?v=Trinidad3');
+      await p.goto(base + 'compare.html?v=Trinidad4');
       return p;
     };
     const page = await popup();
@@ -55,7 +55,7 @@ async function test() {
       if (process.env.CAPTURES)
         await page.screenshot({ path: join(process.env.CAPTURES, name + '.png'), fullPage: true });
     };
-    assert.deepEqual(requests, [[base + 'compare.html?v=Trinidad3', undefined]]);
+    assert.deepEqual(requests, [[base + 'compare.html?v=Trinidad4', undefined]]);
     assert.equal(
       await page.evaluate(() => window.opener === null && document.referrer === '' && location.hash === ''),
       true,
@@ -573,7 +573,8 @@ async function test() {
     const fail = await popup();
     assert.equal(await fail.innerText('body'), 'missing');
     await fail.close();
-    assert.equal(await main.textContent('#edition-label'), 'Trinidad 3');
+    assert.equal(await main.getAttribute('#edition-label', 'title'), 'Trinidad 4');
+    assert.equal(await main.textContent('#edition-label'), 'Example dive');
     assert.deepEqual(errors, []);
     console.log(
       'PASS standalone comparison, isolation, touch/keyboard, GF, pressure, units, caps, missing page, reflow, reload.',

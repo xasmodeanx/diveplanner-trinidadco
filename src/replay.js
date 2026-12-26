@@ -1,6 +1,9 @@
 // JB-071–072, JB-075–076. Render timed profiles into the shared Pro dialog. The returned
 // disposer cancels the clock and document listener when its audience changes.
-function showDiveReplay(host, el, system, team, draftMinutes, draft) {
+// Do not offer a new timing explanation over an older route.
+const showDiveReplay = typeof Site !== 'undefined' && Site.terrainEdition === 4
+  ? Object.assign(renderDiveReplay, { terrainEdition: 4 }) : undefined;
+function renderDiveReplay(host, el, system, team, draftMinutes, draft) {
   'use strict';
   const box = el('section', '', host, 'replay');
   const dialog = host.closest('dialog');
@@ -341,7 +344,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     if (cove)
       el(
         'p',
-        'The example follows the illustrated route at the recreation pool. Five minutes take you around the tree. Changing total time changes the pace to and from the tree. Entry, the circuit, the stop and final ascent keep their timing.',
+        'The example follows the illustrated route at the recreation pool. Travel time follows distance, including the swim back after the stop. Allow one minute at each end, five around the tree and three at the stop.',
         assumptions,
       );
     if (team)

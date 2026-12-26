@@ -7,24 +7,23 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Trinidad Lake · South Shore · Colorado</title>
 <link rel="icon" href="assets/flag.svg">
-<link rel="stylesheet" href="style.css?v=Trinidad3">
+<link rel="stylesheet" href="style.css?v=Trinidad4">
 </head>
 <body>
 <dialog open id="welcome" aria-labelledby="welcome-title">
-  <img class="panorama" width="880" height="344" src="assets/lake.svg?v=Trinidad3" alt="A dive flag on Trinidad Lake, with the flat summit of Fishers Peak beyond the water">
+  <img class="panorama" width="880" height="344" src="assets/lake.svg?v=Trinidad4" alt="A dive flag on Trinidad Lake, with the flat summit of Fishers Peak beyond the water">
   <div class="pad">
-    <small>South Shore · Colorado &nbsp; / &nbsp; <span id="edition-label">Trinidad 3</span></small>
+    <small>Trinidad, CO &nbsp; / &nbsp; <span id="edition-label" title="Trinidad 4">Example dive</span></small>
     <div class="welcome-heading">
       <h1 id="welcome-title" tabindex="-1">Trinidad Lake</h1>
-      <button id="site-qr" type="button" aria-label="Enlarge MySSI dive site QR code" aria-haspopup="dialog" hidden></button>
+      <button id="site-qr" type="button" aria-label="Enlarge dive site QR code" aria-haspopup="dialog" hidden></button>
     </div>
     <div id="hello">
       <p class="plain-guide">Join the guided dive, explore South Shore or read the plan.</p>
       <p class="teller" hidden><i class="pixel" aria-hidden="true"></i><span><strong>Hey, I’m Bubbles!</strong>Coming diving with us? I’ve got a favorite spot to show you before we meet at the lake.</span></p>
     </div>
     <div id="arrival" class="paper" hidden></div>
-    <p class="fine" id="welcome-access">Water can cover the pin at South Shore. Park only where signs allow.</p>
-    <a id="meet-pin" aria-describedby="welcome-access" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.1362093,-104.5615334">📍 Dive site · South Shore pin · Google Maps ↗</a>
+    <a id="meet-pin" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=37.1362093%2C-104.5615334">📍 South Shore · Lake pin ↗</a>
     <div id="pending">Waiting for the guide to load. No invitation has opened yet.</div>
     <div class="notice" id="link-error" hidden role="alert"></div>
     <form method="dialog" id="destinations">
@@ -49,7 +48,7 @@
 <header id="site-header">
   <div class="masthead">
   <button class="brand" id="home" aria-label="Trinidad Lake home"><img src="assets/flag.svg" alt=""><span>Trinidad Lake<small>South Shore, CO</small></span></button>
-  <button id="header-qr" type="button" aria-label="Enlarge MySSI dive site QR code" aria-haspopup="dialog" hidden></button>
+  <button id="header-qr" type="button" aria-label="Enlarge dive site QR code" aria-haspopup="dialog" hidden></button>
   </div>
   <nav aria-label="Workspace">
     <button id="adventure-tab" aria-pressed="false">Adventure</button>
@@ -102,14 +101,14 @@
         <button id="fold" class="icon" aria-label="Close guide"><span data-i="X"></span></button>
       </div>
       <section id="places" aria-label="Map locations">
-        <button id="lake-entry" aria-haspopup="dialog">Whole lake</button>
-        <h3>South Shore places</h3>
-        <p class="fine">Underwater places and depths are examples for the swim.</p>
+        <h3>Places</h3>
+        <button id="lake-entry">Explore the lake</button>
         <div id="stops"></div>
+        <div id="lake-stops" hidden></div>
       </section>
       <div class="hero">
         <section id="extras" aria-label="Water, wildlife and local history">
-          <h3>Example conditions</h3>
+          <h3>Lake conditions</h3>
           <button id="thermal" hidden>Thermocline</button>
           <button id="visibility" hidden>Visibility</button>
           <button id="levels" hidden>Lake level</button>
@@ -128,7 +127,7 @@
           <div class="plate" aria-hidden="true"></div>
           <div id="memory" hidden>
           <div class="buddy-portrait">
-            <img id="buddies" width="1536" height="1024" src="assets/buddies.webp?v=Trinidad3" alt="Pip watches a crayfish from above.">
+            <img id="buddies" width="1536" height="1024" src="assets/buddies.webp?v=Trinidad4" alt="Pip watches a crayfish from above.">
             <canvas id="log-pair" hidden width="600" height="400" role="img" aria-label="Bubbles and Wink shine their lights on the crayfish."></canvas>
             <canvas id="log-wink" hidden width="600" height="400" aria-hidden="true"></canvas>
           </div>
@@ -320,14 +319,13 @@
       <noscript>Scripts are off.</noscript>
     </div>
   </aside>
-  <section id="viewer" aria-label="Cove map">
+  <section id="viewer" aria-label="Trinidad Lake map">
     <div id="stage">
       <div id="map"></div><div id="pins"></div>
-      <div id="fallback"><img src="assets/lake.svg?v=Trinidad3" alt=""><p id="scene-status" role="status">Opening South Shore…</p></div>
+      <div id="fallback"><img src="assets/lake.svg?v=Trinidad4" alt=""><p id="scene-status" role="status">Opening South Shore…</p></div>
       <div class="row top-left controls">
         <button class="icon" id="overview" aria-label="Return to South Shore overview" title="Return to South Shore overview" data-i="House"></button>
-        <button id="lake-button" aria-haspopup="dialog"><span data-i="Map"></span>Whole lake</button>
-        <span id="route-key" hidden>Imagined dive<em>Simulated depths</em></span>
+        <button id="lake-button" title="Show the whole lake">Whole lake</button>
         <span id="angle-note" role="status" hidden></span>
       </div>
       <div class="top-right controls">
@@ -359,7 +357,7 @@
         </div>
       </div>
       <div class="controls orientation">
-        <button id="north" aria-label="Show north-up map of road and shore" title="Show north-up map of road and shore">
+        <button id="north" aria-label="Face north" title="Face north">
           <svg viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-opacity=".35" fill="none"/>
             <g id="needle">
@@ -376,6 +374,7 @@
     <div id="ocean">
       <span id="measure-keys" hidden>While measuring, use the arrows to move the cursor and Enter to mark a point. Escape finishes.</span>
       <output id="gauge" aria-live="off"></output>
+      <span id="map-place" role="status" aria-atomic="true"></span>
       <div class="dock"><button id="book" aria-expanded="false" aria-controls="explore">Shore guide</button><button id="dive" hidden>Free swim</button><button id="spans" hidden>Legs</button><button id="restart-measure" hidden><span data-i="RotateCcw"></span>Start over</button><button id="measure" aria-pressed="false" aria-describedby="measure-keys">Measure</button></div>
     </div>
   </section>
@@ -383,8 +382,8 @@
 <dialog id="lake-view" aria-labelledby="lake-heading">
   <div class="lake-head">
     <button class="outline" id="lake-close" autofocus><span data-i="ArrowLeft"></span>Back</button>
-    <h2 id="lake-heading">Trinidad Lake</h2>
-    <button id="lake-shore" class="primary" title="Open the South Shore model or the written guide"><span data-i="House"></span>South Shore model</button>
+    <h2 id="lake-heading">Past shorelines</h2>
+    <button id="lake-shore" class="primary" title="Return to the dive site"><span data-i="House"></span>South Shore</button>
   </div>
   <div class="lake-layout">
     <div id="lake-chart">
@@ -484,7 +483,7 @@
     <button id="cue-next" class="primary">Next</button>
   </div>
 </dialog>
-<img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp?v=Trinidad3">
+<img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp?v=Trinidad4">
 <dialog id="definition" aria-labelledby="term-title"><div class="pad">
   <div class="row spaced"><h2 id="term-title"></h2><form method="dialog"><button class="icon" aria-label="Close definition" data-i="X" autofocus></button></form></div>
   <p id="meaning"></p>
@@ -554,42 +553,42 @@
   </div>
   <div id="modal-status" role="status"></div>
 </div></dialog>
-<script id="scene-modules" type="application/json">["grid","basin","terrain","geography","shore","conditions","lake","ledges","snag","habitat","scenery","crew","journey","compass","lens","scene"]</script>
+<script id="scene-modules" type="application/json">["grid","basin","terrain","geography","reservoir","landscape","extent","shore","conditions","lake","ledges","snag","habitat","scenery","crew","journey","compass","lens","scene"]</script>
 <script src="vendor/qrcode.js"></script>
 <script defer src="vendor/jsQR.js"></script>
-<script src="src/buddy.js?v=Trinidad3"></script>
+<script src="src/buddy.js?v=Trinidad4"></script>
 <script src="vendor/icons.js"></script>
-<script src="src/site.js?v=Trinidad3"></script>
-<script src="src/outing.js?v=Trinidad3"></script>
-<script src="src/trinidad.js?v=Trinidad3"></script>
-<script src="src/preferences.js?v=Trinidad3"></script>
-<script src="src/guide.js?v=Trinidad3"></script>
-<script src="src/world.js?v=Trinidad3"></script>
-<script src="src/session.js?v=Trinidad3"></script>
-<script src="src/sound.js?v=Trinidad3"></script>
-<script src="src/pixels.js?v=Trinidad3"></script>
-<script src="src/adventure.js?v=Trinidad3"></script>
-<script src="src/atlas.js?v=Trinidad3"></script>
-<script src="src/gas.js?v=Trinidad3"></script>
-<script src="src/conditions.js?v=Trinidad3"></script>
-<script src="src/profile.js?v=Trinidad3"></script>
-<script src="src/cove.js?v=Trinidad3"></script>
-<script src="src/budget.js?v=Trinidad3"></script>
-<script src="src/scenario.js?v=Trinidad3"></script>
-<script src="src/itinerary.js?v=Trinidad3"></script>
-<script src="src/legs.js?v=Trinidad3"></script>
-<script src="src/nitrogen.js?v=Trinidad3"></script>
-<script src="src/limits.js?v=Trinidad3"></script>
-<script src="src/review.js?v=Trinidad3"></script>
-<script src="src/replay.js?v=Trinidad3"></script>
-<script src="src/comparison.js?v=Trinidad3"></script>
-<script src="src/team.js?v=Trinidad3"></script>
-<script src="src/estimates.js?v=Trinidad3"></script>
-<script src="src/calculators.js?v=Trinidad3"></script>
-<script src="src/planner.js?v=Trinidad3"></script>
-<script src="src/clearance.js?v=Trinidad3"></script>
-<script src="src/presenter.js?v=Trinidad3"></script>
-<script src="src/instrument.js?v=Trinidad3"></script>
-<script src="src/app.js?v=Trinidad3"></script>
+<script src="src/site.js?v=Trinidad4"></script>
+<script src="src/outing.js?v=Trinidad4"></script>
+<script src="src/trinidad.js?v=Trinidad4"></script>
+<script src="src/preferences.js?v=Trinidad4"></script>
+<script src="src/guide.js?v=Trinidad4"></script>
+<script src="src/world.js?v=Trinidad4"></script>
+<script src="src/session.js?v=Trinidad4"></script>
+<script src="src/sound.js?v=Trinidad4"></script>
+<script src="src/pixels.js?v=Trinidad4"></script>
+<script src="src/adventure.js?v=Trinidad4"></script>
+<script src="src/atlas.js?v=Trinidad4"></script>
+<script src="src/gas.js?v=Trinidad4"></script>
+<script src="src/conditions.js?v=Trinidad4"></script>
+<script src="src/profile.js?v=Trinidad4"></script>
+<script src="src/cove.js?v=Trinidad4"></script>
+<script src="src/budget.js?v=Trinidad4"></script>
+<script src="src/scenario.js?v=Trinidad4"></script>
+<script src="src/itinerary.js?v=Trinidad4"></script>
+<script src="src/legs.js?v=Trinidad4"></script>
+<script src="src/nitrogen.js?v=Trinidad4"></script>
+<script src="src/limits.js?v=Trinidad4"></script>
+<script src="src/review.js?v=Trinidad4"></script>
+<script src="src/replay.js?v=Trinidad4"></script>
+<script src="src/comparison.js?v=Trinidad4"></script>
+<script src="src/team.js?v=Trinidad4"></script>
+<script src="src/estimates.js?v=Trinidad4"></script>
+<script src="src/calculators.js?v=Trinidad4"></script>
+<script src="src/planner.js?v=Trinidad4"></script>
+<script src="src/clearance.js?v=Trinidad4"></script>
+<script src="src/presenter.js?v=Trinidad4"></script>
+<script src="src/instrument.js?v=Trinidad4"></script>
+<script src="src/app.js?v=Trinidad4"></script>
 </body>
 </html>

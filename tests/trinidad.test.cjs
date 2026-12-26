@@ -17,7 +17,7 @@ const sample = {
 };
 const timed = {
   ...sample, time: '08:00', goal: 'Sunken tree', swim: itinerary.sample,
-  profile: { depth: ['45', 'ft'], duration: ['30', 'min'], oxygen: ['21', '%'] },
+  profile: { depth: ['30', 'ft'], duration: ['30', 'min'], oxygen: ['21', '%'] },
 };
 
 test('JB-136 JB-190 the fixed lake pin and the independently scanned MySSI site identify South Shore', () => {
@@ -29,7 +29,7 @@ test('JB-136 JB-190 the fixed lake pin and the independently scanned MySSI site 
   assert.equal(source.park, 'https://cpw.state.co.us/state-parks/trinidad-lake-state-park');
   const html = read('index.html');
   const staticPin = html.match(/id="meet-pin"[^>]*href="([^"]+)"/)[1].replaceAll('&amp;', '&');
-  assert.equal(new URL(staticPin).searchParams.get('destination'), '37.1362093,-104.5615334');
+  assert.equal(new URL(staticPin).searchParams.get('query'), '37.1362093,-104.5615334');
   assert.match(html, /id="static-guide"[^]*?37\.1362093, -104\.5615334[^]*?719-846-6951[^]*?911[^]*?919-684-9111/);
 });
 
@@ -60,7 +60,10 @@ function envelope(input, destination) {
 }
 test('JB-054 JB-188 a retired or foreign lake cannot adopt Trinidad geography through a shared goal', () => {
   for (const id of [source.id, site.id, outing.destination, itinerary.destination]) assert.equal(id, 'trinidad-co');
-  for (const e of [sample, { ...sample, time: '11:00' }, timed]) {
+  const previous = { ...timed, swim: [20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000],
+    profile: { ...timed.profile, depth: ['45', 'ft'] } };
+  assert.match(outing.describe(outing.decode(outing.encode(previous))), /10:00 · Begin the bottom leg · 45 ft/);
+  for (const e of [sample, { ...sample, time: '11:00' }, timed, previous]) {
     const link = outing.encode(e);
     assert.equal(outing.encode(outing.decode(link)), link);
     assert.equal(link, envelope(e, 'trinidad-co'));
@@ -78,7 +81,7 @@ test('JB-053 JB-110 a stale timed itinerary cannot supply foreign labels', () =>
   assert.throws(() => stale.timeline(timed.swim, 'US'), /Timed swim unavailable/);
   const proposal = outing.describe(outing.decode(outing.encode(timed)));
   assert.match(proposal, /Confirm the route and available depth/);
-  assert.match(proposal, /10:00 · Begin the bottom leg · 45 ft/);
+  assert.match(proposal, /10:00 · Begin the bottom leg · 30 ft/);
   assert.doesNotMatch(proposal, /Circle the tree|Follow the shelf/);
 });
 

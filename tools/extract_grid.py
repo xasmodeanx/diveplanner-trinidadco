@@ -246,6 +246,35 @@ def island_at(x):
     return height
 
 
+# Some north-south sections cross the lake *twice*. Follow the second
+# pair of edges of Carpios Cove instead of stopping at the first point.
+# East, north and south in feet, from the 2023 and 2013 aerials.
+COVE = [
+    (-400, -3477, -3278), (-300, -3383, -3215), (-200, -3315, -3168),
+    (-100, -3299, -3090), (0, -3362, -3022), (100, -3351, -2865),
+    (200, -3304, -2478), (300, -3200, -2368), (400, -3053, -2248),
+    (500, -2886, -2174), (600, -2718, -2140), (700, -2718, -2140),
+]
+COVE_LOW = [
+    (0, -3300, -3290), (80, -3291, -3166), (160, -3187, -2768),
+    (240, -3061, -2810), (320, -2977, -2496), (400, -2935, -2329),
+    (480, -2831, -2266), (560, -2726, -2224), (640, -2663, -2140),
+]
+# Narrow dark band behind the track in 2023, inside the broader 2019
+# backwater. Its color differs from open water, so only infer a depression.
+HOLLOW = [
+    (-925, 208, 268), (-875, 300, 368), (-825, 342, 410), (-775, 357, 415),
+    (-725, 342, 420), (-675, 326, 431), (-575, 326, 431), (-525, 326, 420),
+    (-475, 316, 415), (-425, 310, 404), (-375, 310, 389), (-325, 310, 373),
+    (-275, 279, 373), (-225, 279, 378), (-175, 284, 368), (-125, 263, 357),
+    (-75, 268, 352), (-25, 297, 315),
+]
+
+
+def span(x, edges):
+    return tuple(along(x, [(row[0], row[i]) for row in edges]) for i in (1, 2))
+
+
 def shore(x):
     south, south_dist = line_at(x, SOUTH_2013)
     north, north_dist = line_at(x, NORTH_2013)
@@ -272,6 +301,28 @@ def shore(x):
                        (-400, 34), (800, 35), (1750, 36), (2900, 33)])
     east = smooth((x + 540) / 740)
     road = road_z(x)
+    near, far = span(x, HOLLOW)
+    c1, c2 = span(x, COVE)
+    low1, low2 = span(x, COVE_LOW)
+
+    def carpios(z, bank):
+        # Keep the peninsula between the two water bodies. Soften only
+        # the end of the cove where it opens out into the main reservoir.
+        if not (-420 < x < 650 and z < -2050):
+            return bank
+        gap = min(z - c1, c2 - z)
+        if gap < 0:
+            arm = MID - .17 * gap
+        elif x < 0:
+            arm = MID - (4 + 11.33 * smooth((x + 310) / 310)) * smooth(gap / 93)
+        else:
+            low_gap = min(z - low1, low2 - z)
+            if low_gap < 0:
+                arm = MID - (MID - LOW) * gap / max(1, gap - low_gap)
+            else:
+                arm = LOW - (10 + 11 * smooth(x / 480)) * (1 - exp(-low_gap / 99))
+        blend = smooth((x + 420) / 110) * smooth((650 - x) / 110)
+        return bank + blend * (min(arm, bank) - bank)
     ref = min(s_mid - 6, max(south + 8, along(x, POINT)))
     spit = smooth((x + 1130) / 480) * smooth((810 - x) / 290)
 
@@ -314,7 +365,9 @@ def shore(x):
             bank = MID + (HIGH - MID) * b / max(1, b + c)
         else:
             bank = HIGH + (6190.14 - HIGH) * c / max(1, c + d)
-        if z < north or not spit:
+        if z < north:
+            return carpios(z, bank)
+        if not spit:
             return bank
 
         # Gravel point, road and the backwater visible behind it. The
@@ -323,9 +376,13 @@ def shore(x):
         local = along(z, [(south, LOW), (ref, 6177.53), (s_mid, MID),
                           (s_high, HIGH), (ridge, 6184.9), (max(600, ridge + 180), 6190.2)])
         if z > ridge:
-            centre = road + 130 - x * .057
-            local -= (9.9 * smooth((227 - x) / 301) * exp(-((z - centre) / 97) ** 2)
-                      * smooth((z - ridge) / 60))
+            margin = min(z - near, far - z)
+            # No sounding or level is known for the isolated hollow.
+            # Keep it exposed at Reset. The 2023 dark band supports a
+            # shallow dip here, without implying a separate permanent pool.
+            dip = 6179.7 - min(1.25, .029 * margin) if margin > 0 else 6179.7 - .063 * margin
+            blend = smooth((x + 970) / 75) * smooth((-x - 8) / 50) * smooth((z - ridge) / 48)
+            local += blend * (min(dip, local) - local)
         local -= 6.5 * exp(-((x + 935) / 43) ** 2 - ((z - 250) / 157) ** 2)
         return bank + spit * (local - bank)
 
@@ -349,16 +406,53 @@ UPPER = [
 ]
 
 
+# Starting at 6,118 ft, each entry gives the offset to the corresponding
+# preliminary elevation at full weight. Invert the curve between knots.
+# Fitted to a share of the Corps' whole-lake area at each elevation. These
+# are model parameters, not sounding corrections. See docs/TERRAIN.md.
+OFFSHORE = [
+    10.34, 13.10, 13.52, 13.62, 13.75, 14.73, 15.36, 15.25,
+    14.91, 13.94, 13.20, 12.58, 11.78, 11.047, 10.334, 9.522,
+    9.182, 10.943, 12.4, 12.1, 11.8, 11.5, 11.3, 11.0,
+    11.7, 13.3, 13.0, 12.7, 12.3, 11.9, 11.5, 11.2,
+    11.0, 10.4, 9.8, 9.2, 8.6, 8.0, 7.4,
+]
+# A curve must meet the lowest photographed edge continuously at all
+# weights. A monotone full-weight fit guarantees all the blends are too.
+INPUTS = [h + delta for h, delta in enumerate(OFFSHORE, 6118)] + [LOW]
+assert all(a < b for a, b in zip(INPUTS, INPUTS[1:]))
+
+
+def channel(x, z, y):
+    # The west shelf carries farther offshore. Blend into the deeper
+    # former valley beyond the point, retaining the photographed banks.
+    shelf = 315 * smooth((-x - 130) / 400) * smooth((x + 1950) / 850)
+    weight = smooth((-z + .67 * max(0, abs(x) - 250) - 1000 - shelf) / 390)
+    # Fade before the north bank’s low-water edge. Even a horizontal
+    # shift of a few yards at a steep bank can bias the displayed shore.
+    weight *= 1 - smooth((-z - 1300) / 650) * (1 - smooth((LOW - 6 - y) / 16))
+    if not weight:
+        return y
+    knots = [(h + weight * d, h) for h, d in enumerate(OFFSHORE, 6118)]
+    return along(y, knots + [(LOW, LOW)])
+
+
 def terrain(x, z, elevation, point):
     dem, d = point(x, z)
     if not d:
         return ORIGIN + dem
+    # Beyond the dam crest the ground can lie below the pool. This is
+    # outside the reservoir, so keep it above the display water plane.
+    if x - z > 5300:
+        return 6190.65
     # Only soften the last few cells where the DEM was hydro-flattened.
     bed = elevation(z, d)
     bank = 6190.14 - d * .081
     y = bank + (bed - bank) * smooth(d / 32) + max(0, dem - 70.14)
     if LOWER[0][0] < y < LOWER[-1][0]:
-        return along(y, LOWER)
+        y = along(y, LOWER)
+    if y < LOW:
+        return channel(x, z, y)
     if MID < y < HIGH:
         # A steeper last section spreads inundation away from HIGH.
         # Both lake elevations still cross at their original banks.

@@ -1,6 +1,6 @@
 # Visiting Trinidad Lake · South Shore
 
-[Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) and look for **Trinidad 3**. Use the invitation for your outing, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
+[Open Trinidad Lake](https://xasmodeanx.github.io/diveplanner-trinidadco/) to try the **Example dive**. Open your guide’s link for an **Invitation**, or [run the guide locally](../README.md#run-a-local-copy) to rehearse. Use [the park page](https://cpw.state.co.us/state-parks/trinidad-lake-state-park) for alerts and access. Call **719-846-6951** to check local restrictions before you go.
 
 ## Show your class the shore
 
@@ -16,14 +16,14 @@ If you see **Update needed**, no invitation has opened. You can still read the w
 
 ## Explore the whole lake
 
-Open **Explore on my own → Whole lake** or use the [whole-lake link](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake). If 3D won’t load, use **Whole lake** in the Shore guide.
+Open **Explore on my own → Whole lake** or follow the [lake link](https://xasmodeanx.github.io/diveplanner-trinidadco/#lake). On a tall phone the lake runs up the screen. Check the compass or tap it to put north at the top.
 
-1. Find **North shore**. Look for the loops at Carpios Ridge. Follow the bank east to the boat ramp and **Dam**. Use these as landmarks. Keep clear of launches, public docks, designated moorings, dam outlets and restricted areas.
-2. Choose **West end**. Switch between 2013, 2019 and 2023 without moving the view. Look at how far the river channel reaches into the flats. The date and elevation belong to the photo day. The area bars estimate the extent of the entire reservoir.
-3. Tap to recenter, drag to pan or pinch to zoom. The buttons and arrow keys work too. Hide **Labels** for a clear view. **3D land** doubles the land relief. Rotate, tap the compass to face north or use **Fit lake** to restore the flat overhead photo. Home does the same with the map focused.
-4. Choose **South Shore** in the list to zoom to the pin. **Back** resumes the view you left. **South Shore model** opens the local dive view or the written guide if 3D is unavailable. If a photo fails, check the displayed year, use the descriptions or try again.
+1. Tap **North shore** or choose it in **Lake guide**. Look for the loops of Carpios Ridge campground. Follow the bank east past the boat ramp to **Dam**. These are landmarks. Keep dives away from launch sites and dam outlets.
+2. Find **West end** where the Purgatoire River enters the lake. Drag to rotate, pinch to zoom, or use two fingers to pan. The guide lists the places you can visit even with labels off.
+3. Choose **To South Shore** on the map or **South Shore** in Lake guide to return to the dive site. Use **Free swim** or **Measure** here. Zooming out to the rest of the lake ends a measurement in progress and keeps your finished legs at the same water level.
+4. To see how the shoreline changed, open **Lake level → Compare past shorelines** in either guide. Find **West end** again and switch between 2013, 2019 and 2023. The photos stay lined up. In this view, **3D land** doubles the relief on dry ground. **Back** closes the photos. If the 3D lake cannot load, **Explore the lake** opens the photo map directly.
 
-**No surveyed depths.** Water elevation is the height of the surface above a reference level. It cannot tell you the depth under the pin. The [photos and area estimates](TERRAIN.md#whole-lake) are historical. Selecting a photograph leaves the separate swim, measurements and guest plan alone.
+The contours are estimates. A water level describes the surface elevation. It cannot tell you how deep the water is at the pin. See [how we estimated the slope](TERRAIN.md#from-fishing-contours-to-a-local-bed).
 
 ## Compare the shoreline
 
@@ -51,7 +51,7 @@ Choose **Adventure with Bubbles** or add `#adventure` to the site address to mee
 
 - **Season** under View options → Water or View options in Free swim previews a different time of year. Try summer and late fall in Lake water. Look for the temperature change as you descend. Auto uses the outing date or the month when you opened the guide.
 - **Read the plan** opens the example or the details your guide supplied. Scroll through the cards in order. Tap a dive type to learn what it means. Switch between Imperial and Metric under **Proposed dive**. This changes your view and leaves the shared plan intact.
-- **Explore on my own** opens the South Shore model. Select **Whole lake** for the aerial photos. Choose **Shore guide** for a closer look. Pick a place, meet Wink and Bubbles, try the Tree hunt or look through the wildlife and stories. Close the guide with the X to see the full map. Find **Restroom** at South Shore Trailhead, inland from the pin. Tap a car, flag or tree or find it under a nearby landmark. Choose **Thermocline** to compare seasons at seven depths. Move the **Visibility** slider to see when the tree comes into view. Try **High** and **Low** in **Lake level** to follow the shoreline. The house icon restores the overview. Open **View options → Water** to choose Clear water, Lake water or Cutaway. Hold a spot on the lake bed to inspect its depth.
+- **Explore on my own** opens the South Shore model. Choose **Whole lake** to see both banks and **Lake guide** to visit the dam or north shore. Choose **To South Shore**, then **Shore guide** for a closer look at the dive site. Pick a place, meet Wink and Bubbles, try the Tree hunt or look through the wildlife and stories. Close the guide with the X to see the full map. Find **Restroom** at South Shore Trailhead, inland from the pin. Tap a car, flag or tree or find it under a nearby landmark. Choose **Thermocline** to compare seasons at seven depths. Move the **Visibility** slider to see when the tree comes into view. Try **High** and **Low** in **Lake level** to follow the shoreline. The house icon restores the overview. Open **View options → Water** to choose Clear water, Lake water or Cutaway. Near South Shore, hold a spot on the lake bed to inspect its depth.
 - **About Trinidad Lake** beside Settings credits Jason Barnett and explains the simulation and its limits. Under **Settings** switch between Imperial and Metric or Light and Dark. A tool with its own input units keeps the scale you choose there.
 
 In **Measure**, each pair of points makes a leg. Open **Legs** to see the estimated depth or height above water at each end, compare a course and its reverse or adjust your kick calibration. A long press or right-click inspects one point. A leg is a straight line between endpoints. Its endpoint depth tells you nothing about the deepest place in between.
@@ -64,7 +64,7 @@ Use **View options** in the upper right to check your position, return to the en
 
 ## Read the plan
 
-Start with the packing list and the Diventures link for rentals. Check the pass for your vehicle. **Meet the group** gives the meeting your guide chose and a separate link to the South Shore lake pin. Continue to the route, proposed limits and team checks.
+Start with the packing list and the Diventures link for rentals. Check the pass for your vehicle. **Meet the group** gives the meeting your guide chose and a separate link to the South Shore lake pin. Continue to the route, proposed limits and team checks. In the example, 30 ft and 30 min are proposed limits. The timed example and the fixed replay illustrate different ways to spend that time. Agree on your actual limits and turn with your dive leader.
 
 - Tap the small QR beside **Trinidad Lake** on the welcome screen or in the header, including during Free swim, to enlarge the dive site code. **Plan → MySSI QR codes** shows the site and any supplied buddy with their IDs. The example includes Jason’s professional code. An invitation without a buddy shows the site alone. Confirm any open limits with your guide. For the site, check that MySSI shows **Lake Trinidad State Park South Shore** with number **1021618**. Verify any buddy separately. Log dives in your own app.
 

@@ -20,10 +20,11 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
     const holds = p.stages.filter((s) => s.kind === 'hold');
     assert.equal(holds.length, 1);
     near(holds[0].t, 0.873807698834);
-    near(holds[0].min, duration - 5);
-    const a = p.at(duration - 5),
-      b = p.at(duration - 2);
-    for (const min of [duration - 5, duration - 4, duration - 2]) {
+    const start = holds[0].min;
+    assert.ok(start > duration / 2 && start < duration - 6);
+    assert.equal(p.stages[9].min - start, 3);
+    const a = p.at(start), b = p.at(start + 3);
+    for (const min of [start, start + 1, start + 3]) {
       const f = p.at(min);
       near(f.x, a.x);
       near(f.z, a.z);
@@ -32,7 +33,7 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
     }
     near(b.divers[0].usedL - a.divers[0].usedL, 67.06286, 0.0001);
     near(a.divers[1].remainingBar - b.divers[1].remainingBar, 6.795144, 0.00001);
-    assert.ok(p.at(duration - 5.01).metres > 4.572 && p.at(duration - 1.99).metres < 4.572);
+    assert.ok(p.at(start - .01).metres > 4.572 && p.at(start + 3.01).metres < 4.572);
     const begin = p.stages[4].min;
     near(p.stages[5].min - begin, 5);
     near(p.at(begin + 2.5).z, -1007.5);
@@ -45,14 +46,14 @@ test('JB-078 integrate an independent high resolution reference over the origina
   const stations = [
     [0, 0],
     [1, 0],
-    [4, 0.14],
-    [7, 0.245],
-    [10, 0.36],
-    [15, 0.64],
-    [18, 0.755],
-    [22, 0.86],
-    [25, 0.873807698834],
-    [28, 0.873807698834],
+    [564 / 60, 0.14],
+    [610 / 60, 0.245],
+    [11, 0.36],
+    [16, 0.64],
+    [1010 / 60, 0.755],
+    [1056 / 60, 0.86],
+    [1081 / 60, 0.873807698834],
+    [1261 / 60, 0.873807698834],
     [29, 1],
     [30, 1],
   ];
@@ -60,18 +61,27 @@ test('JB-078 integrate an independent high resolution reference over the origina
   for (let i = 1; i < stations.length; i++) {
     const [a, t] = stations[i - 1],
       [b, u] = stations[i];
-    const n = 2000;
+    // Independent dense chord integration. The rendered spline is
+    // sampled on a different partition, never via S.distances.
+    const n = 5000;
+    const points = Array.from({ length: n + 1 }, (_, j) => S.position(t + (u - t) * j / n));
+    const lengths = points.slice(1).map(([x, , z], j) => t === u ? 1 :
+      Math.hypot(x - points[j][0], z - points[j][2]));
+    const distance = lengths.reduce((sum, d) => sum + d, 0);
+    let travelled = 0;
     for (let j = 0; j < n; j++) {
-      const f = (j + 0.5) / n;
-      const [x, y, z] = S.position(t + (u - t) * f);
+      const dt = lengths[j] / distance;
+      const f = travelled + dt / 2;
+      const [x, y, z] = S.position(t + (u - t) * (j + .5) / n);
       const depth = (57.53 - y) * (i === 1 ? f : i === stations.length - 1 ? 1 - f : 1);
-      area += (depth * (b - a)) / n;
+      area += depth * (b - a) * dt;
       if (j % 40 === 0) {
         const frame = p.at(a + (b - a) * f);
         near(frame.metres / 0.3048, depth, 0.015);
         near(frame.x, x, 0.03);
         near(frame.z, z, 0.03);
       }
+      travelled += dt;
     }
     const demand = (18 * (0.81 * b + area * 0.3048 * 0.0980665)) / 1.01325;
     for (const diver of p.at(b).divers) near(diver.usedL, demand, 0.04);
@@ -81,16 +91,16 @@ test('JB-079 every diver shares a single cursor and seeks backwards without drif
   const team = D.examplePair();
   team[1].rate.litresMin = 36;
   const p = C.compile(30, 32, 1.01325, team);
-  const original = p.at(4);
+  const original = p.at(564 / 60);
   for (const min of [4, 10, 15, 22, 27.99, 30, 0, 4]) {
     const f = p.at(min);
     near(f.divers[1].usedL, 2 * f.divers[0].usedL);
     near(f.metres, build(30).at(min).metres);
   }
-  near(original.x, p.at(22).x);
-  near(original.z, p.at(22).z);
-  assert.ok(original.divers[0].remainingBar > p.at(22).divers[0].remainingBar);
-  assert.deepEqual(p.at(4), original);
+  near(original.x, p.at(1056 / 60).x);
+  near(original.z, p.at(1056 / 60).z);
+  assert.ok(original.divers[0].remainingBar > p.at(1056 / 60).divers[0].remainingBar);
+  assert.deepEqual(p.at(564 / 60), original);
 });
 test('JB-080 constraints belong to the example only, no silent rounding or coercion', () => {
   for (const min of [19.99, 45.01, 20.001, 0, NaN, null, '30', Infinity]) assert.throws(() => build(min));
