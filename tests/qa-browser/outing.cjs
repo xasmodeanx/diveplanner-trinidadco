@@ -4998,7 +4998,17 @@ test('Plan 4 JB-121 JB-137 emergency card is last and visible offline with curre
   }
 });
 
-test('Plan 4 JB-G1 JB-207 a long landscape invitation leaves all three choices within reach', async (t) => {
+test('Plan 4 JB-G1 JB-207 long and damaged invitations keep all three choices within reach', async (t) => {
+  async function checkChoices(p, width, extra = []) {
+    assert.equal(await p.locator('#welcome').evaluate(d => d.scrollWidth - d.clientWidth), 0);
+    for (const id of [...extra, 'site-qr', 'meet-pin', 'walk', 'enter', 'visit']) {
+      assert.ok(await p.locator('#' + id).evaluate(b => {
+        const d = b.closest('dialog'), r = b.getBoundingClientRect();
+        return !d.scrollTop && r.top >= d.getBoundingClientRect().top && r.bottom <= d.getBoundingClientRect().bottom &&
+          b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }), 'Missing ' + id + ' at ' + width);
+    }
+  }
   const message = 'Check the group message before leaving. '.repeat(5).slice(0, 180);
   const meet = 'Practice shop, entrance around the corner near the west parking lot.';
   const url = O.encode({ ...received, meet, message, time: '08:00' });
@@ -5010,19 +5020,30 @@ test('Plan 4 JB-G1 JB-207 a long landscape invitation leaves all three choices w
     const panel = await p.textContent('#arrival');
     assert.ok(panel.includes(meet) && panel.includes(message));
     assert.match(panel, /8:00 AM MT/);
-    assert.equal(await p.locator('#welcome').evaluate(d => d.scrollWidth - d.clientWidth), 0);
-    for (const id of ['site-qr', 'meet-pin', 'walk', 'enter', 'visit']) {
-      assert.ok(await p.locator('#' + id).evaluate(b => {
-        const d = b.closest('dialog'), r = b.getBoundingClientRect();
-        return !d.scrollTop && r.top >= d.getBoundingClientRect().top && r.bottom <= d.getBoundingClientRect().bottom &&
-          b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-      }), 'Missing ' + id + ' at ' + width);
-    }
+    await checkChoices(p, width);
   }
   await p.locator('#arrival summary').press('Enter');
   assert.ok(await p.isVisible('#arrival details[open]'));
   await p.locator('#visit').press('Enter');
   assert.ok((await p.innerText('#itinerary')).includes(meet));
+
+  const bad = await open(t, { phone: true, missing: 'webgl', url: '#invite=bad' });
+  await bad.waitForSelector('#visit');
+  assert.match(await bad.innerText('#link-error'), /viewing the example dive/);
+  assert.ok(await bad.isHidden('#arrival'));
+  for (const [width, height] of [[320, 568], [568, 320], [667, 375]]) {
+    await bad.setViewportSize({ width, height });
+    await bad.snap('damaged-invite-' + width);
+    await checkChoices(bad, width, ['link-error']);
+  }
+  await bad.tap('#visit');
+  assert.match(await bad.innerText('#itinerary'), /Confirm the date, time and a dry meeting spot/);
+  await bad.setViewportSize({ width: 320, height: 568 });
+  await bad.reload();
+  await bad.waitForSelector('#visit');
+  assert.ok(await bad.isHidden('#link-error'));
+  assert.ok(await bad.isVisible('#welcome .panorama'));
+  await checkChoices(bad, 320);
 });
 
 test('Plan 4 JB-190 JB-137 JB-184 welcome site, Plan flag and distinct buddy IDs', async (t) => {

@@ -2662,7 +2662,7 @@ body.ready.unlocked #map {
   #welcome .pad {
     padding-top: 0.8rem;
   }
-  #welcome:has(#arrival:not([hidden])) h1 {
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) h1 {
     font-size: 1.55rem;
   }
   #arrival {
@@ -4471,20 +4471,20 @@ header .tools { gap: .15rem; }
   #welcome #hello .pixel { width: 54px; height: 73px; }
   #welcome #destinations { gap: .3rem; padding-block: 0; margin-top: .3rem; }
   #welcome #meet-pin { padding-block: .25rem; font-size: .78rem; text-wrap: balance; }
-  /* Make room for the actual meeting and the actions on short phones. */
-  #welcome:has(#arrival:not([hidden])) .panorama { display: none; }
-  #welcome:has(#arrival:not([hidden])) .pad { padding-block: .5rem; }
-  #welcome:has(#arrival:not([hidden])) #arrival {
+  /* A meeting or a link warning needs space above the three choices. */
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) .panorama { display: none; }
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) .pad { padding-block: .5rem; }
+  #welcome:has(#arrival:not([hidden])) #arrival,
+  #welcome #link-error {
     margin-block: .25rem;
     padding: .6rem .75rem;
     line-height: 1.32;
   }
 }
-/* Keep the ordinary welcome intact. In a short landscape invitation,
-   the message and meeting can grow alongside the three familiar actions. */
+/* On short landscape screens, the message sits beside the choices. */
 @media (max-height: 500px) and (min-width: 528px) {
-  #welcome:has(#arrival:not([hidden])) { width: min(48rem, 100vw - 1rem); }
-  #welcome:has(#arrival:not([hidden])) .pad {
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) { width: min(48rem, 100vw - 1rem); }
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) .pad {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto auto auto 1fr;
@@ -4495,7 +4495,9 @@ header .tools { gap: .15rem; }
     grid-area: 1 / 2 / 6 / 3;
     margin: 0;
   }
-  #welcome:has(#arrival:not([hidden])) #destinations { grid-template-columns: 1fr; }
+  #welcome #link-error { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  #welcome:has(#link-error:not([hidden])) #hello { grid-area: 3 / 2 / 6 / 3; }
+  #welcome:has(:is(#arrival, #link-error):not([hidden])) #destinations { grid-template-columns: 1fr; }
 }
 #lake-notice.over-photo {
   top: auto; bottom: .6rem; transform: translateX(-50%); max-width: calc(100% - 120px);
