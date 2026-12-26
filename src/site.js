@@ -1,11 +1,18 @@
 // Display coordinates in feet, east/up/south. No route or depth goes into a plan.
 const Site = (() => {
+  // The swim, views and both tiles must describe the same bed, even
+  // when the browser gets files from two releases during an update.
+  const terrainEdition = 3;
+  // An older controller knows only the site ID. If this script reaches
+  // its older HTML, let that controller use its normal update recovery.
+  const page = typeof document === 'undefined' ? null : document.getElementById('edition-label');
+  const matchesTerrain = (...parts) => parts.every((part) => part?.terrainEdition === terrainEdition);
   // Feet NGVD 29. The recreation pool and a dated comparison are independent of the pin.
   const level = Object.freeze({ min: 6170, max: 6190, reference: 6177.53, comparison: 6181.32, origin: 6120 });
   // JB-144. Gravel tip at (105, -86) on the illustrated tile.
   // Retire the waving group together when water reaches the point.
-  const pinExposed = pool => pool < level.origin + 57.97;
-  const pointExposed = pool => pool < level.origin + 58.236;
+  const pinExposed = pool => pool < level.origin + 57.98;
+  const pointExposed = pool => pool < level.origin + 58.276;
   const altitudeFt = Math.round(level.reference);
   // Standard atmosphere estimate, rounded to hundredths of a bar absolute. Never a live reading.
   const stationBar = 0.81;
@@ -13,15 +20,16 @@ const Site = (() => {
   const garden = Object.freeze({ x: -90, z: -590 });
   const walleye = Object.freeze({ x: 69, z: -768 });
   const shelf = Object.freeze({ x: 71, z: -756 });
-  // Local feet. The route responds to the waterline in the shallows.
+  // Local feet. Stay west of the rock garden on the way out, then circle
+  // the tree above the estimated bottom. Only the shallows follow the pool.
   const tilt = 0.395;
-  const arc = (a) => [snag.x + 19.5 * Math.cos(a), 16.1 + 2.9 * Math.sin(a + tilt), snag.z + 19.5 * Math.sin(a)];
+  const arc = (a) => [snag.x + 19.5 * Math.cos(a), 31.1 + 1.45 * Math.sin(a + tilt), snag.z + 19.5 * Math.sin(a)];
   const knots = [
-    [0, -142, 53.53, -204],
-    [0.065, -134, 49.35, -477],
-    [0.14, -105, 37, -661],
-    [0.245, -52, 29, -789],
-    [0.312, -6, 22, -910],
+    [0, -158, 53.53, -285],
+    [0.065, -158, 50.25, -669],
+    [0.14, -66, 41.15, -945],
+    [0.245, -27, 35.53, -979],
+    [0.312, 1, 34.55, -969],
     [0.36, ...arc(Math.PI / 2)],
   ];
   // Travel the exact same curve home. The tilted circle follows the model slope.
@@ -39,16 +47,21 @@ const Site = (() => {
     // Look inward through the circuit. Turn back toward the inlet on departure.
     const [x, y, z] = position(t, pool);
     const blend = Math.min(1, Math.max(0, Math.min((t - 0.31) / 0.05, (0.69 - t) / 0.05)));
-    return dir.map((v, i) => v * (1 - blend) + [snag.x - x, 10 - y, snag.z - z][i] * 0.32 * blend);
+    return dir.map((v, i) => v * (1 - blend) + [snag.x - x, 28.5 - y, snag.z - z][i] * 0.32 * blend);
   }
   function position(t, pool = level.reference) {
     const point = route(t);
     const submergence = level.reference - level.origin - point[1];
-    const shallow = Math.max(0, Math.min(1, (30 - submergence) / 24));
+    const shallow = Math.max(0, Math.min(1, (24.6 - submergence) / 19));
     const change = pool - level.reference;
     point[1] += change * shallow;
     // The exposed flat gets much wider at low water. Ease offshore with the shallows.
-    point[2] += (change < 0 ? 37 : 14) * change * shallow * shallow;
+    point[2] += (change < 0 ? 43 : 14) * change * shallow * shallow;
+    // Allow more room for the 15 ft stop as the pool drops.
+    // Move the approach offshore without offsetting the circuit.
+    const leg = Math.min(t, 1 - t);
+    if (change < 0 && leg < 0.36)
+      point[2] += 18 * change * Math.sin(Math.PI * leg / 0.36) ** 2;
     return point;
   }
   function interpolate(t) {
@@ -94,7 +107,7 @@ const Site = (() => {
       'restroom', 'House', 'The trailhead is inland, south of our lake pin. Check with the park before counting on the restrooms.'],
   ];
   // JB-067. Distances in feet, playback in seconds. Locate the final
-  // ascent on the unchanged route so its tangent remains well defined.
+  // ascent on the return route so its tangent remains well defined.
   const safety = Object.freeze({ feet: 15, seconds: 180, speed: 30 });
   function stopAt(pool) {
     if (!Number.isFinite(pool) || pool < level.min || pool > level.max) return null;
@@ -126,12 +139,12 @@ const Site = (() => {
   }
   const chapters = [
     [0, 'Off South Shore'],
-    [0.085, 'Shallows'],
-    [0.166, 'Rock garden'],
-    [0.235, 'Shale shelf'],
+    [0.025, 'Shallows'],
+    [0.065, 'Past the rocks'],
+    [0.14, 'Down the slope'],
     [0.335, 'Sunken tree'],
     [0.415, 'Around the branches'],
-    [0.641, 'Back along the shelf'],
+    [0.641, 'Back up the slope'],
     [0.915, 'The shallows'],
     [1, 'Back at South Shore'],
   ];
@@ -143,7 +156,9 @@ const Site = (() => {
     return Math.pow(1 - Math.min(60, Math.max(0, feet)) / 60, 1.25);
   }
   return {
-    id: 'trinidad-co',
+    id: !page || page.textContent === 'Trinidad ' + terrainEdition ? 'trinidad-co' : null,
+    terrainEdition,
+    matchesTerrain,
     stationBar,
     altitudeFt,
     pinExposed,

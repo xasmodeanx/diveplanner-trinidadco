@@ -1,4 +1,4 @@
-# Trinidad 2 · Whole lake
+# Trinidad 3 · Whole lake
 
 Use [the browser recipe](../../../docs/engineering/VERIFICATION.md#browser-replay), [lake.cjs](../lake.cjs) and the [terrain record](../../../docs/TERRAIN.md). Use synthetic plans only. Test on a fresh site and a returning session. A browser test checks the experience on screen. Ask a guest and a guide to try the tasks independently before claiming comprehension.
 

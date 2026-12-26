@@ -89,6 +89,31 @@ const limits = [
   [6185, 707, 21704], [6190, 786, 25446],
 ];
 
+// Visit the displayed triangles once per check, including all seam fans.
+// Areas are horizontal square feet. Vertex heights are relative to 6,120 ft.
+function forEachTriangle(grid, basin, visit) {
+  const xyz = [], indices = [];
+  const cols = 1 + (grid.x1 - grid.x0) / 2.5;
+  for (let z = grid.z0; z <= grid.z1; z += 2.5) {
+    for (let x = grid.x0; x <= grid.x1; x += 2.5) {
+      const k = xyz.length;
+      const y = grid.bed(x, z);
+      xyz.push(x, y, z);
+      if (x === grid.x0 || z === grid.z0) continue;
+      const b = xyz[k - 3 * cols + 1], c = xyz[k - 2];
+      visit(3.125, xyz[k - 3 * cols - 2], b, c);
+      visit(3.125, y, b, c);
+    }
+  }
+  basin.extend(xyz, indices, [], cols);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = 3 * indices[i], b = 3 * indices[i + 1], c = 3 * indices[i + 2];
+    const area = Math.abs((xyz[b] - xyz[a]) * (xyz[c + 2] - xyz[a + 2])
+      - (xyz[c] - xyz[a]) * (xyz[b + 2] - xyz[a + 2])) / 2;
+    visit(area, xyz[a + 1], xyz[b + 1], xyz[c + 1]);
+  }
+}
+
 test('JB-021 JB-206 local simulation cannot exceed whole-reservoir area or storage', () => {
   const grid = readTrinidadTerrain(TrinidadGrid);
   const basin = readTrinidadBasin(TrinidadBasin, grid);
@@ -99,26 +124,7 @@ test('JB-021 JB-206 local simulation cannot exceed whole-reservoir area or stora
     const y = 6120 + Math.min(a, b, c);
     areas.set(y, (areas.get(y) || 0) + area);
   }
-  const xyz = [], indices = [];
-  const cols = 1 + (grid.x1 - grid.x0) / 2.5;
-  for (let z = grid.z0; z <= grid.z1; z += 2.5) {
-    for (let x = grid.x0; x <= grid.x1; x += 2.5) {
-      const k = xyz.length;
-      const y = grid.bed(x, z);
-      xyz.push(x, y, z);
-      if (x === grid.x0 || z === grid.z0) continue;
-      const b = xyz[k - 3 * cols + 1], c = xyz[k - 2];
-      worst(3.125, xyz[k - 3 * cols - 2], b, c);
-      worst(3.125, y, b, c);
-    }
-  }
-  basin.extend(xyz, indices, [], cols);
-  for (let i = 0; i < indices.length; i += 3) {
-    const a = 3 * indices[i], b = 3 * indices[i + 1], c = 3 * indices[i + 2];
-    const area = Math.abs((xyz[b] - xyz[a]) * (xyz[c + 2] - xyz[a + 2])
-      - (xyz[c] - xyz[a]) * (xyz[b + 2] - xyz[a + 2])) / 2;
-    worst(area, xyz[a + 1], xyz[b + 1], xyz[c + 1]);
-  }
+  forEachTriangle(grid, basin, worst);
   assert.equal([...areas.values()].reduce((a, b) => a + b),
     (basin.x1 - basin.x0) * (basin.z1 - basin.z0));
   for (const [level, acres, acreFeet] of limits) {
@@ -131,4 +137,114 @@ test('JB-021 JB-206 local simulation cannot exceed whole-reservoir area or stora
     assert.ok(wet <= acres, level + ' ft, area ' + wet + ' > ' + acres);
     assert.ok(volume <= acreFeet, level + ' ft, volume ' + volume + ' > ' + acreFeet);
   }
+});
+
+// Whole-foot areas, acres from 6,115 through 6,190 ft, same Corps edition.
+// Include the source photos and both displayed comparison levels as well.
+const areaByFoot = [
+  0, 1, 1, 2, 15, 29, 45, 61, 71, 78, 82, 85, 87, 90, 94, 97,
+  102, 109, 116, 129, 147, 162, 168, 172, 177, 182, 188, 200, 219, 227, 235,
+  242, 249, 258, 268, 282, 294, 304, 315, 325, 334, 343, 351, 358, 366, 374,
+  384, 395, 407, 421, 439, 455, 475, 489, 503, 519, 534, 550, 564, 581, 599,
+  617, 633, 649, 663, 674, 683, 690, 695, 701, 707, 719, 743, 760, 773, 786,
+];
+
+test('JB-021 JB-025 local area gains fit the reservoir between water levels', () => {
+  const grid = readTrinidadTerrain(TrinidadGrid);
+  const basin = readTrinidadBasin(TrinidadBasin, grid);
+  const ratings = areaByFoot.map((acres, i) => [6115 + i, acres]);
+  ratings.push([6164.29, 426], [6177.53, 642], [6179.62, 670], [6181.32, 686], [6182.87, 694]);
+  ratings.sort(([a], [b]) => a - b);
+  assert.equal(ratings.length, 81);
+  const wet = new Float64Array(ratings.length);
+  // Differences of two upper bounds are unreliable. Clip each triangle
+  // at the actual waterline instead. The wet corner (or the remaining
+  // dry corner) is similar in plan to the original along its two edges.
+  forEachTriangle(grid, basin, (area, a, b, c) => {
+    const low = Math.min(a, b, c), high = Math.max(a, b, c);
+    const mid = a + b + c - low - high;
+    for (let i = ratings.length - 1; i >= 0; i--) {
+      const y = ratings[i][0] - 6120;
+      if (y <= low) break;
+      if (y >= high) wet[i] += area;
+      else if (y <= mid) wet[i] += area * (y - low) ** 2 / ((high - low) * (mid - low));
+      else wet[i] += area * (1 - (high - y) ** 2 / ((high - low) * (high - mid)));
+    }
+  });
+  for (let i = 1; i < ratings.length; i++) {
+    const gain = (wet[i] - wet[i - 1]) / 43560;
+    const limit = ratings[i][1] - ratings[i - 1][1];
+    assert.ok(gain >= 0 && gain <= limit,
+      ratings[i - 1][0] + ' to ' + ratings[i][0] + ' ft · local gain ' + gain + ' vs ' + limit + ' acres');
+  }
+});
+
+// Broad visual bands, not soundings. Compare the first half of the *relative*
+// drop to avoid assuming a reference pool for the fishing chart. Measure
+// northing, not distance traveled on a diagonal. See docs/TERRAIN.md.
+test('JB-021 JB-025 the western shelf extends farther than the eastern break', () => {
+  const grid = readTrinidadTerrain(TrinidadGrid);
+  const basin = readTrinidadBasin(TrinidadBasin, grid);
+  function section(east) {
+    const profile = Array.from({ length: 2301 }, (_, n) => basin.surface(east * n, -n));
+    const low = Math.min(...profile);
+    const halfway = profile.findIndex(y => y <= (profile[0] + low) / 2);
+    // Keep a broad bottom. A spike or a trench can put a single crossing
+    // in the right place while failing to represent the visible slope.
+    let run = 0, floor = 0;
+    for (const y of profile) {
+      run = y <= low + 2 ? run + 1 : 0;
+      floor = Math.max(floor, run - 1); // Feet between consecutive samples.
+    }
+    assert.ok(floor >= 250, east + ' · narrow trough ' + floor);
+    return halfway;
+  }
+  const west = section(-.5), north = section(0), east = section(.5);
+  assert.ok(west >= 1000 && west <= 1500, 'NW ' + west);
+  assert.ok(north >= 700 && north <= 1100, 'N ' + north);
+  assert.ok(east >= 550 && east <= 1000, 'NE ' + east);
+  assert.ok(west > Math.max(north, east) + 175);
+});
+
+test('JB-021 JB-025 both banks follow the dated shorelines and the low island separates', () => {
+  const basin = readTrinidadBasin(TrinidadBasin, readTrinidadTerrain(TrinidadGrid));
+  const rows = require('./shore-checks.json');
+  assert.equal(rows.length, 34);
+  const levels = [6164.29, 6179.62, 6182.87];
+  for (const [i, level] of levels.entries()) {
+    for (const side of [1, 2]) {
+      const errors = rows.map(row => {
+        const [x] = row, z = row[i * 2 + side];
+        return Math.abs(6120 + basin.surface(x, z) - level);
+      });
+      const mean = errors.reduce((sum, error) => sum + error, 0) / errors.length;
+      assert.ok(Math.max(...errors) < 7, level + ' · side ' + side + ' · solitary bank error');
+      assert.ok(mean < 3, level + ' · side ' + side + ' · mean vertical residual ' + mean);
+    }
+  }
+  // This east bank is far from the dry DEM mask. A distance-only
+  // ceiling used to flood land that was dry on the 2019 flight.
+  assert.ok(6120 + basin.surface(1380, -900) > 6182.87);
+  assert.ok(6120 + basin.surface(1380, -980) < 6179.62);
+  // At low water a dry island interrupts the pool. Both sides are wet.
+  for (const z of [-1020, -560]) assert.ok(6120 + basin.surface(-1440, z) < levels[0]);
+  const island = 6120 + basin.surface(-1440, -820);
+  assert.ok(island > levels[0] && island < levels[1]);
+});
+
+test('JB-021 JB-025 dry USGS nodes survive the underwater reconstruction', () => {
+  const basin = readTrinidadBasin(TrinidadBasin, readTrinidadTerrain(TrinidadGrid));
+  const encoded = fs.readFileSync(path.join(__dirname, '../tools/trinidad-land.b64'), 'ascii');
+  const heights = require('node:zlib').inflateSync(Buffer.from(encoded, 'base64'));
+  assert.equal(heights.length, basin.nx * basin.nz * 2);
+  let samples = 0;
+  for (let j = 0; j < basin.nz; j++) {
+    for (let i = 0; i < basin.nx; i++) {
+      const h = heights.readInt16LE(2 * (j * basin.nx + i));
+      if (!h) continue;
+      samples++;
+      assert.equal(basin.height(i, j), h / 100);
+    }
+  }
+  assert.ok(samples > 10000);
 });

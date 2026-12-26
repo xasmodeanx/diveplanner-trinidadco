@@ -68,7 +68,7 @@ async function open(t, { width = 320, height = 568, link = '', delay = false } =
         .then(() => 'missing')
         .catch(() => 'timeout'),
     ]),
-    base + 'src/ledges.js?v=Trinidad2',
+    base + 'src/ledges.js?v=Trinidad3',
   );
   if (!delay) {
     await page.waitForSelector('body.ready #map canvas');
@@ -223,7 +223,7 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
     ['snag', 'Above the tree'],
   ]) {
     await angle(p, id);
-    assert.equal(await p.innerText('#angle-note'), subject + ' · Model');
+    assert.equal(await p.innerText('#angle-note'), subject + (id === 'snag' ? ' · Point underwater' : ' · Model'));
     assert.equal(await p.getAttribute('#book', 'aria-expanded'), 'false');
     assert.match(await p.innerText('#gauge'), /Simulated water .+°F\s+Bubbles & Wink are ≈ .+ deep/);
     const png = await photo(p, id);
@@ -231,7 +231,9 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       await p.evaluate(() => {
         const rect = (id) => document.getElementById(id).getBoundingClientRect();
         return (
-          rect('gauge').top >= rect('north').bottom && rect('angle-note').bottom <= rect('pool-badge').top
+          rect('gauge').top >= rect('north').bottom &&
+          rect('angle-note').bottom + 3 <= rect('pool-badge').top &&
+          rect('angle-note').right + 4 <= rect('layers').left
         );
       }),
       'Readouts clear the compass and historical level at ' + id,
@@ -256,7 +258,29 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       assert.match(await p.innerText('#gauge'), /^Model · View S /);
       await horizon(p, png);
       await mapLayer(p, 'ledges');
+      assert.equal(await p.innerText('#angle-note'), 'Above the tree · Point underwater');
+      assert.equal(await p.getAttribute('#layers', 'aria-describedby'), 'angle-note');
+      const checkLevel = async (level, covered) => {
+        await p.click('#layers');
+        await p.locator('#pool').evaluate((slider, feet) => {
+          slider.value = feet;
+          slider.dispatchEvent(new Event('input'));
+        }, level);
+        await p.locator('#close-options').press('Enter');
+        assert.ok(await p.isVisible('#layers:focus'));
+        assert.equal(await p.innerText('#angle-note'), 'Above the tree · ' + (covered ? 'Point underwater' : 'Model'));
+        assert.equal(await p.getAttribute('#layers', 'aria-describedby'), covered ? 'angle-note' : null);
+        const pin = p.locator('#pins button').filter({ hasText: 'The point' });
+        await pin.waitFor({ state: covered ? 'hidden' : 'visible' });
+      };
+      // The pin is underwater before the adjacent gravel point disappears.
+      await checkLevel(6178, false);
+      await checkLevel(6178.27, false);
+      await checkLevel(6178.28, true);
+      await compare(p, '#pool-reset');
       assert.equal(await p.innerText('#angle-note'), 'Above the tree · Model');
+      assert.equal(await p.getAttribute('#layers', 'aria-describedby'), null);
+      await compare(p);
       assert.match(await p.textContent('#bubble-line'), /Look south/);
       await photo(p, 'bare-bank');
       await mapLayer(p, 'ledges');
@@ -272,7 +296,8 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       await p.mouse.down();
       await p.mouse.move(x + width * 0.58, y + height / 2, { steps: 3 });
       await p.mouse.up();
-      assert.doesNotMatch(await p.innerText('#angle-note'), /Above the tree/);
+      assert.doesNotMatch(await p.innerText('#angle-note'), /Above the tree|Point underwater/);
+      assert.equal(await p.getAttribute('#layers', 'aria-describedby'), null);
       await p.click('#book');
       await qualification(p);
       assert.match(await p.innerText('#bubble-line'), /moved the view/);
@@ -314,23 +339,23 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await photo(p, 'high');
   await p.mouse.click(center.x, center.y, { button: 'right' });
   assert.equal(await p.innerText('#gauge'), hidden);
-  // The illustrated shelf camera is centered on (71, 25.007 + 3.2, -756).
-  // At High, look through the rock to the model control (71, 25.007, -756).
+  // The illustrated shelf camera is centered on (71, 35.847 + 3.2, -756).
+  // At High, look through the rock to the model control (71, 35.847, -756).
   const range = Math.hypot(14, 17);
   const pitch = Math.atan2(2.8, range);
   const delta = Math.atan2(6, range) - pitch;
   const zoom = Math.max(.43, Math.min(1, (width / height) * 1.52));
   const py = center.y + (height * 0.5 * zoom * Math.tan(delta)) / Math.tan(22 * Math.PI / 180);
   await p.mouse.click(center.x, py);
-  assert.match(await p.innerText('#gauge'), /45\.0 ft deep/);
+  assert.match(await p.innerText('#gauge'), /Model · About 34\.2 ft deep/);
   await p.click('#spans');
-  assert.match(await p.innerText('#content'), /Last point · 45\.0 ft deep/);
+  assert.match(await p.innerText('#content'), /Last point · 34\.2 ft deep/);
   await p.click('#close');
   assert.equal(await p.inputValue('#depth'), original);
   await p.click('#settings > summary');
   await p.click('#display-units');
   await p.keyboard.press('Escape');
-  await p.waitForFunction(() => document.querySelector('#gauge').textContent.includes('13.7 m deep'));
+  await p.waitForFunction(() => document.querySelector('#gauge').textContent.includes('10.4 m deep'));
   await photo(p, 'metric-measure');
   // A bed zoom retires the shelf viewpoint. Inspect after Done too,
   // since measurement temporarily hides all angle labels with CSS.
@@ -346,7 +371,7 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   assert.ok(await p.isVisible('#book:focus'));
   await p.click('#measure');
   await p.mouse.click(center.x, py);
-  assert.match(await p.innerText('#gauge'), /13\.7 m deep/);
+  assert.match(await p.innerText('#gauge'), /Model · About 10\.4 m deep/);
   await p.click('#layers');
   await p.locator('#pool').press('Home');
   assert.equal(await p.inputValue('#pool'), '6170');
@@ -359,6 +384,22 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await p.locator('#near-view').press('Enter');
   await p.locator('#back').press('Enter');
   assert.ok(await p.isVisible(place('wall') + ':focus'));
+
+  // The parking camera points toward the exposed bank at Low. Its center
+  // ray meets the bed near (-16.12, 56.69, -33.33), 6.69 ft above water.
+  await p.click('#fold');
+  await p.click('#layers');
+  await p.locator('#pool').press('Home');
+  await p.click('#close-options');
+  await angle(p, 'parking');
+  await p.click('#measure');
+  await p.mouse.click(center.x, center.y);
+  assert.match(await p.innerText('#gauge'), /Model · About 2\.0 m above water/);
+  await p.click('#settings > summary');
+  await p.click('#display-units');
+  await p.keyboard.press('Escape');
+  await p.getByText(/Model · About 6\.7 ft above water/).waitFor();
+  await photo(p, 'dry-measure');
 });
 
 for (const recover of [true, false])
@@ -474,7 +515,14 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
   const older = current.replace(/\n\s*pressureLabels,/, '');
   assert.notEqual(prior, html);
   assert.notEqual(older, current);
-  for (const variant of ['update', 'old reader', 'query', 'closed', 'offline']) {
+  const currentSite = readFileSync(join(STAGE, 'src/site.js'), 'utf8');
+  // Keep the matching destination. The controller must check the route itself.
+  const oldSite = currentSite + '\nSite.terrainEdition = 2;';
+  const atlas = readFileSync(join(STAGE, 'src/atlas.js'), 'utf8');
+  const oldAtlas = atlas.replace('terrainEdition: 3, sequence', 'terrainEdition: 2, sequence');
+  assert.notEqual(atlas, oldAtlas);
+  for (const variant of ['update', 'old reader', 'old route', 'old atlas', 'query', 'closed', 'offline']) {
+    const stale = variant.startsWith('old ');
     const p = await browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
     // The test host can have no network interfaces. Control the browser
     // signal independently of the responses served from our local fixture.
@@ -505,9 +553,13 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       if (file === 'index.html') {
         requests.push(url);
         if (requests.length > 3) return route.abort();
-        if (!restored && variant !== 'old reader' && requests.length === 1)
+        if (!restored && !stale && requests.length === 1)
           return route.fulfill({ contentType: 'text/html', body: prior });
       }
+      if (file === 'src/atlas.js' && variant === 'old atlas' && !restored)
+        return route.fulfill({ contentType: 'text/javascript', body: oldAtlas });
+      if (file === 'src/site.js' && variant === 'old route' && !restored)
+        return route.fulfill({ contentType: 'text/javascript', body: oldSite });
       if (file === 'src/outing.js' && variant === 'old reader' && !restored)
         return route.fulfill({ contentType: 'text/javascript', body: older });
       if (file === 'src/app.js' && parked) {
@@ -538,21 +590,22 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       assert.ok(await p.isHidden('#received'));
       assert.ok(await p.isHidden('#visit'));
       assert.ok(await p.isHidden('#plan'));
-      assert.deepEqual(requests, variant === 'old reader' ? [base, base + '?v=Trinidad2'] : [base + query]);
-      if (variant === 'old reader') {
-        await p.screenshot({ path: join(CAPTURES, 'mixed-version.png') });
+      assert.deepEqual(requests, stale ? [base, base + '?v=Trinidad3'] : [base + query]);
+      if (stale) {
+        const name = variant === 'old reader' ? 'mixed-version' : 'mixed-' + variant.slice(4);
+        await p.screenshot({ path: join(CAPTURES, name + '.png') });
         restored = true;
         await p.getByRole('button', { name: 'Reload this page' }).click();
       }
     }
-    if (variant === 'update' || variant === 'old reader') {
+    if (variant === 'update' || stale) {
       await p.waitForSelector('#arrival');
       assert.match(await p.innerText('#arrival'), /Practice shop/);
       assert.match(await p.innerText('#arrival'), /11:00 AM MT/);
-      assert.equal(await p.textContent('#edition-label'), 'Trinidad 2');
+      assert.equal(await p.textContent('#edition-label'), 'Trinidad 3');
       assert.equal(new URL(p.url()).hash, '');
-      const urls = [base, base + '?v=Trinidad2'];
-      if (restored) urls.push(base + '?v=Trinidad2');
+      const urls = [base, base + '?v=Trinidad3'];
+      if (restored) urls.push(base + '?v=Trinidad3');
       assert.deepEqual(requests, urls);
       await p.click('#visit');
       assert.match(await p.innerText('#dossier'), /Practice shop/);
@@ -562,4 +615,63 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
     await p.context().close();
     assert.deepEqual(errors, []);
   }
+});
+
+test('JB-025 JB-060 JB-188 an older terrain reader cannot repaint a new swim', async (t) => {
+  const browser = await chromium.launch({ executablePath: CHROME_PATH });
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true });
+  const errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('download', () => errors.push('Unexpected download'));
+  const decoder = readFileSync(join(STAGE, 'src/terrain.js'), 'utf8');
+  // A previous decoder can read its own tiles without asking which swim
+  // is active. Force the caller to detect the conflict on every repaint.
+  const stale = '((Site) => {\n' + decoder + '\n})();\nreadTrinidadTerrain.terrainEdition = 2;';
+  let fault;
+  await p.route('**/*', async (route) => {
+    const url = route.request().url();
+    const file = new URL(url).pathname.slice(new URL(base).pathname.length) || 'index.html';
+    if (!url.startsWith(base) || !Object.hasOwn(manifest, 'site/' + file)) {
+      errors.push('Off-package request');
+      return route.abort();
+    }
+    if (fault === 'reader' && file === 'src/terrain.js')
+      return route.fulfill({ contentType: 'text/javascript', body: stale });
+    if (fault === 'scene' && file === 'src/scene.js')
+      return route.fulfill({
+        contentType: 'text/javascript',
+        body: 'globalThis.createScene = () => { window.startedOldScene = true; throw Error("stale scene"); };',
+      });
+    if (fault !== 'scene' && file === 'vendor/three.min.js') return route.abort();
+    return route.fulfill({ path: join(STAGE, file) });
+  });
+  const link = encode({ date: '2027-08-15', time: '11:00', system: 'US', meet: 'Practice shop',
+    goal: 'Wildlife', host: '', message: '', profile: { depth: ['35', 'ft'], duration: ['20', 'min'] } });
+  for (const scenario of ['reader', 'scene', 'restored']) {
+    fault = scenario;
+    await p.goto(base + '?trial=' + fault + link, { waitUntil: 'networkidle' });
+    if (fault === 'scene') {
+      await p.waitForFunction(() => document.querySelector('#scene-status').textContent.includes('unavailable'));
+      assert.ok(await p.evaluate(() => typeof createScene === 'function' && !window.startedOldScene));
+    }
+    await p.tap('#visit');
+    await p.waitForSelector('#itinerary:visible');
+    assert.match(await p.innerText('#itinerary'), /Practice shop/);
+    const map = '#itinerary .atlas';
+    await p.tap(map + ' button:last-child');
+    await p.locator('#guest-units').press('Enter');
+    assert.match(await p.innerText(map + ' .atlas-title'), /^2 \//);
+    assert.equal(await p.isHidden(map + ' canvas'), fault === 'reader');
+    if (fault === 'reader') {
+      assert.ok(await p.evaluate(() => !!readTrinidadTerrain(TrinidadGrid)));
+      assert.match(await p.innerText(map + ' .fine'), /Map unavailable/);
+      assert.ok(await p.evaluate(() => document.getElementById('levels').hidden));
+    } else {
+      assert.match(await p.innerText(map + ' .fine'), /NGVD 29/);
+      assert.ok(await p.evaluate(() => !document.getElementById('levels').hidden));
+    }
+    assert.equal(await p.locator('a[download]').count(), 0);
+  }
+  assert.deepEqual(errors, []);
 });

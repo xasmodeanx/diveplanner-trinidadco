@@ -1,6 +1,6 @@
 # A guest’s first dive at Trinidad Lake
 
-## Trinidad 2 · The guest’s point of view
+## Trinidad 3 · The guest’s point of view
 
 Bubbles stays part of the welcome and the guide. Use the [approved greeting](engineering/VOICE.md). Lake water in Free swim has its own visibility setting. The guide example, Explore water selection and Adventure keep their separate controls.
 
@@ -20,7 +20,7 @@ Adventure in the header resumes the story. Exit and Explore show the full map. O
 
 The cast arrives beside the pale track. From the lake pin the narrow point is to the right. A close view shows how high water can swallow it. When it disappears, the visitors and both tours change together. Keep the raised hand and the line about waving in the exposed version.
 
-Give the guest time to read the returning OK signal. Follow the slope into the rocks and find the catfish by its whiskers. Start with a fork in the beam before pulling back to reveal the whole tree. Let the little school break up the silhouette. Keep the walleye out of the early shelf scene. On the way back, Wink points it out beside the shale. Check whose light is moving, which hand signals, and where the viewer is looking on a small phone.
+Give the guest time to read the returning OK signal. Follow the slope into the rocks and find the catfish by its whiskers. Keep the camera under the surface and above the [estimated bed](TERRAIN.md#display-geometry) at Low as well as Reset. Start with a fork in the beam before pulling back to reveal the whole tree. Let the little school break up the silhouette. Keep the walleye out of the early shelf scene. On the way back, Wink points it out beside the shale. Check whose light is moving, which hand signals, and where the viewer is looking on a small phone.
 
 The eight-page Tree hunt retells the discovery in a shorter form. Keep the controls visible at 320 × 568 and readable with enlarged text. A visitor can step back, quit or resume without passing a quiz. Missing artwork or WebGL leaves the written Shore guide, place descriptions and Plan.
 

@@ -2,7 +2,11 @@
 // Never read a form value here. Losing WebGL leaves the rest of the page intact.
 globalThis.createScene = function createScene(container, pins, flags, lost, reduced, refresh) {
   'use strict';
-  const grid = readTrinidadTerrain(TrinidadGrid, Site.snag);
+  // JB-188. A cached controller may load this scene on the old route.
+  // Reject it before allocating a WebGL context or starting the frame loop.
+  if (typeof Site === 'undefined' || !Site?.matchesTerrain?.(createScene))
+    throw Error('Unexpected scene edition');
+  const grid = readTrinidadTerrain(TrinidadGrid);
   const basin = readTrinidadBasin(TrinidadBasin, grid);
   const V = THREE.Vector3,
     v = (...p) => new V(...p),
@@ -822,7 +826,9 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
   return {
     visit,
     cinematic:
-      typeof createCoveLens === 'function' && typeof createPixels === 'function'
+      typeof createCoveLens === 'function' &&
+      Site.matchesTerrain(createCoveLens) &&
+      typeof createPixels === 'function'
         ? ($, free, motion, plain, level, anchor) => {
             flight = null;
             controls.enabled = false;
@@ -920,3 +926,4 @@ globalThis.createScene = function createScene(container, pins, flags, lost, redu
     },
   };
 };
+globalThis.createScene.terrainEdition = 3;

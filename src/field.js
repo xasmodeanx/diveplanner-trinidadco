@@ -84,7 +84,7 @@ const FieldBook = (() => {
     },
     {
       stop: 3, light: true, title: 'A night dive in broad daylight',
-      text: 'Try Lake water in the model. At 45 feet the light fades. By 60 feet I’m glad I brought my torch. A day dive and a night dive in one!',
+      text: 'In our light preview, it gets dim at 45 feet. By 60 feet I’m glad I brought my torch! Our swim around the tree stays shallower.',
     },
   ];
   return { spots, stories, buddies };

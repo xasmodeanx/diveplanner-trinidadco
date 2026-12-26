@@ -1,6 +1,6 @@
 # Trinidad Lake · Requirements
 
-- **Scope** Trinidad 2 · 202 current obligations and 29 retained retirements. The requirement column governs.
+- **Scope** Trinidad 3 · 202 current obligations and 29 retained retirements. The requirement column governs.
 - **Status** current
 - **Basis** [prior requirements](../HISTORY.md#docs-requirements) at 4962817, [scenarios](CONOPS.md#scenarios) and [constraints](CONSTRAINTS.md).
 - **Format** 1
@@ -29,7 +29,7 @@
 | JB-022 | Each operational calculation shall have a validated domain. | Establish where each calculation is reliable before operational use. | An example calculation cannot establish safe use in the field. |
 | JB-023 | Each operational spoken claim shall have current supporting evidence. | Back up each operational line a guide might say with current evidence. | Guests may act on what they hear. |
 | JB-024 | The application shall warn of potential loss before a person discards their work. | Explain possible loss before someone discards work. | They need time to cancel. |
-| JB-025 | A guest shall be able to distinguish the dry-land elevation source from the interpreted shoreline and fictional underwater relief at different water levels. | Compare levels and see what the map can establish. | Changing water height can make a reconstruction look measured. |
+| JB-025 | A guest shall be able to distinguish dry-land measurements, interpreted shorelines, estimated bed depths and fictional landmarks at different water levels. | Compare levels and see what the map can establish. | Changing water height can make a reconstruction look measured. |
 | JB-026 | A visitor shall be able to choose a legible page palette independently of the depicted conditions. | Choose a readable page theme separately from the light in the scene. | A guest may study a night visit in bright sunlight. |
 | JB-027 | Every outgoing action shall belong to the preview the sender chose. | Keep each share tied to the preview chosen at the time. | A later edit must not change what was sent. |
 | JB-028 | The page shall preserve unfinished work through delayed startup and changes of view within the same tab. | Keep unfinished work in the open tab while tools load or views change. | Delayed startup could erase something already typed. |
@@ -243,6 +243,8 @@
 
 ### Reading the register
 
+Trinidad 3 clarifies JB-025. Fishing contours inform the estimated slope. The shoreline study, profile shape and aggregate checks support JB-021 and JB-025. The rock layer retains its separate meaning in JB-155. See [D8](ARCHITECTURE.md#decisions) and [the lakebed checks](VERIFICATION.md#south-shore-depth-review).
+
 Trinidad 2 adds whole-lake orientation to S3. JB-159 and JB-171 still refer to the South Shore overview. JB-165 follows the two buddies through the illustrated swim. A historical photograph cannot place a diver. See [D10](ARCHITECTURE.md#decisions) and [the whole-lake check](VERIFICATION.md#whole-lake-review).
 
 Trinidad 1 carries the established IDs forward. Site-specific clauses use the South Shore pin, local reference level, illustrated tree and return view. Parent tests and field outcomes remain historical. Under JB-062, JB-197 and JB-200 the guide must identify the same surviving row in successful and failed checks. Under JB-012, JB-110 and JB-112 conversions must preserve order and typed edits. JB-027 and JB-056 govern who can select or copy a link. See [the counterexamples and controls](VERIFICATION.md#correction-replay).
@@ -253,6 +255,7 @@ Find the same ID in the [verification matrix](VERIFICATION.md#verification-matri
 
 | Revision | Affected ID | Previous wording | Change and reason | Source |
 | --- | --- | --- | --- | --- |
+| Trinidad 3 | JB-025 | A guest shall be able to distinguish the dry-land elevation source from the interpreted shoreline and fictional underwater relief at different water levels. | Clarify the estimated bed beneath the fictional objects. Fishing contours and photographed banks now inform its shape. | [Decision](ROADMAP.md#decision-history) and [slope controls](../TERRAIN.md#from-fishing-contours-to-a-local-bed) |
 | Trinidad 2 | JB-165 | Guests shall be able to encounter Bubbles and Wink on their route across Explore views. | Limit that wording to simulated views. Keep the swim separate from actual aerial photographs. | [S3](CONOPS.md#scenarios) and [D10](ARCHITECTURE.md#decisions) |
 | Trinidad 2 | JB-191 | Guests shall be able to identify and look up the dive types on the proposal, including Night for a night dive. | Qualify the lighting preview. The organizer enters a meeting time and no actual time of descent. | [Guest proposal](../GUIDE.md) and [site limits](CONSTRAINTS.md#constraints) |
 | Trinidad 2 | JB-206 | New | Inspect the whole reservoir including the north shore and dam. | [Owner direction](ROADMAP.md#decision-history) |

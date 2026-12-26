@@ -40,10 +40,12 @@ async function check() {
     assert.equal((await bars()).length, 16);
     assert.equal(await text('phase'), 'Dive 2 · Cove');
     await shot('01');
-    // Display control for the 30-minute South Shore profile at the synthetic 0.85 bar station.
+    // T10 after a 30-minute South Shore swim, an hour at the surface and
+    // 3.5 minutes of the second swim. Independent 0.1 s integration gives
+    // 0.665910 bar for the synthetic 0.85 bar station and 146 min half-time.
     await select('gf', '100');
     await scrub(7);
-    assert.equal(await page.locator('#rows .row').nth(9).locator('span').last().textContent(), '0.681');
+    assert.equal(await page.locator('#rows .row').nth(9).locator('span').last().textContent(), '0.666');
     await select('gf', '85');
     await scrub(20);
     assert.match(await text('result'), /Research only · Excludes gas supply and oxygen exposure/);

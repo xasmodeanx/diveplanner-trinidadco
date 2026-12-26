@@ -1,11 +1,11 @@
-# Trinidad 2 · One visit
+# Trinidad 3 · One visit
 
 Use the [local setup](../../../docs/engineering/VERIFICATION.md#browser-replay) with a disposable checkout, synthetic links and a new captures folder. Use Chrome with WebGL. Run one browser suite at a time on software graphics. No live sharing, calls or real profiles.
 
 ```sh
 node --test tests/free-swim.test.cjs tests/limits-display.test.cjs
 node --test tests/qa-browser/critical.cjs
-node --test --test-name-pattern='^Plan 4 |^JB-060 |^V17 interrupted core|^V17 V20 scripts off|^V46 |^V51 |^V32 |^V36 |^V37 |^V39 |^JB-G1 |^JB-G9 |^JB-G10 |^JB-G11 |^JB-G13 |^JB-L1 |^JB-L2 |^JB-L7 |^JB-059 |^JB-067 |^JB-068 |^JB-116 |^JB-117 ' tests/qa-browser/outing.cjs
+node --test --test-name-pattern='^Plan 4 |^JB-060 |^V17 interrupted core|^V17 V20 scripts off|^V46 |^V51 |^V32 |^V36 |^V37 |^V39 |^JB-G1 |^JB-G9 |^JB-G10 |^JB-G11 |^JB-G13 |^JB-L1 |^JB-L2 |^JB-L7 |^JB-059 |^JB-067 |^JB-068 |^JB-116 |^JB-117 |^JB-078 |^JB-080 ' tests/qa-browser/outing.cjs
 ```
 
 - JB-158–161. Start with the ordinary address. Try all three destinations, one action each. Expect the South Shore overview when exploring. Open [Whole lake](../lake/QA_PLAN.md) for the full reservoir. Confirm three separate idle actions. Open the guide, find a place, return to the item and use a dotted term by keyboard. Verify Measure still works and open About beside Settings.
@@ -27,6 +27,7 @@ node --test --test-name-pattern='^Plan 4 |^JB-060 |^V17 interrupted core|^V17 V2
 - JB-185–186. Hold the camera still over the tree. Compare visibility at 2 and 20 ft. Restore seasonal visibility, switch to Clear water and reenter. Switch guest units and check elevation, guide, gauge and guest plan without changing coordinates or inputs.
 - JB-188. Run delivery.cjs against the stage with synthetic links. Exercise missing graphics and damaged input. Check the ordinary and Adventure entries after a warm reload. Prior selectors and old reader expectations are historical at 413fa58.
 
+- JB-078, JB-079. At 320 × 568 open **Replay a dive**. Check that **South Shore** and the total time fit with the selectors closed. Try a time from the plan too. The two selectors can wrap. Play through the outbound and return legs and keep the map labels clear of the marker.
 - JB-060, JB-136, JB-189. Read kit, rentals and passes. Confirm the meeting and its separately labeled lake pin. Try a shop meeting and delayed graphics. Verify the snorkel, SMB and seasonal exposure advice.
 - JB-121 and JB-137. Open MySSI QR codes, inspect both IDs and close. Tab to Emergency Information. Open it, inspect all three phone targets without calling and press Escape. Repeat on disconnected, damaged and shore visits.
 - JB-190 and JB-184. Enlarge the site QR, close and read Plan. Verify the flag. Decode privately and compare a synthetic buddy with the example. Keep captures out of both repositories.

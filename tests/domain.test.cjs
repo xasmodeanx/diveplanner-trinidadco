@@ -83,6 +83,26 @@ require('../src/snag.js');
 const terrain = readTrinidadTerrain(TrinidadGrid, Site.snag);
 const basin = readTrinidadBasin(TrinidadBasin, terrain);
 test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
+  assert.equal(Site.matchesTerrain(readTrinidadTerrain), true);
+  assert.equal(Site.matchesTerrain(readTrinidadTerrain, { terrainEdition: 2 }), false);
+  assert.equal(Site.matchesTerrain(undefined), false);
+  // Older shells only check the site ID, and their map can pass both
+  // new tiles to a new reader while still drawing the old route.
+  const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const document = { getElementById: () => ({ textContent: 'Trinidad 2' }) };
+  assert.equal(vm.runInNewContext(read('src/site.js') + '\nSite.id', { document }), null);
+  const stale = { Site: { id: 'trinidad-co' }, TrinidadGrid, atob };
+  assert.throws(() => vm.runInNewContext(read('src/terrain.js') + '\nreadTrinidadTerrain(TrinidadGrid)', stale),
+    /Unexpected route edition/);
+  // JB-188. Even a working older decoder must never start a new scene
+  // on an earlier route. The former controller cannot stop its frame loop.
+  const cached = {
+    Site: { id: 'trinidad-co' },
+    TrinidadGrid,
+    readTrinidadTerrain() { throw Error('Already started loading the map'); },
+  };
+  assert.throws(() => vm.runInNewContext(read('src/scene.js') + '\ncreateScene()', cached),
+    /Unexpected scene edition/);
   const { x0, z0, x1, z1, bed, surface } = terrain;
   assert.equal(x0, -540);
   assert.equal(z0, -1180);
@@ -91,7 +111,7 @@ test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
   const bytes = Buffer.from(TrinidadGrid.heights, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '6dac2974470bc06440d1ec7602708ab96899671cd21a6fc6d240dad3e0e4149f',
+    '8e3ff01d7b0bfee7fae2f7b3d9a5410535b09a661b3c5d1cb5ce288c2ba780da',
   );
   // The pin sits on the gravel at the reference level, underwater at the dated level.
   assert.ok(surface(0, 0) > 57.53 && surface(0, 0) < 61.32);
@@ -104,7 +124,9 @@ test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
       assert.ok(Math.abs(surface(x, z) - expected) < 1e-6);
     }
   assert.equal(bed(x0 + 2.5, z0), (bed(x0, z0) + bed(x0 + 5, z0)) / 2);
-  assert.equal(surface(Site.snag.x, Site.snag.z), surface(Site.snag.x, Site.snag.z, false));
+  // The two landmarks share the rendered surface, including off-node positions.
+  assert.ok(Math.abs(surface(Site.snag.x, Site.snag.z) - 22.458) < 1e-6);
+  assert.ok(Math.abs(surface(Site.shelf.x, Site.shelf.z) - 35.847) < 1e-6);
   for (const patch of [
     { nx: 0 },
     { x: x0 + 0.2 },
@@ -115,9 +137,15 @@ test('V21 V25 Trinidad tile, origin, interpolation and invalid inputs', () => {
   ])
     assert.throws(() => readTrinidadTerrain({ ...TrinidadGrid, ...patch }, Site.snag));
 });
+function swimLedges() {
+  const T = require('../vendor/three.min.js');
+  require('../src/ledges.js');
+  return createLedges(T, terrain, new T.MeshBasicMaterial({ side: T.DoubleSide }));
+}
 test('V09 V10 V25 sample camera above the floor and outside the reconstructed snag', () => {
+  const ledges = swimLedges();
   const { min, max, reference, origin } = Site.level;
-  for (const pool of [min, reference, max]) {
+  for (const pool of [min, 6173.02, 6176.29, reference, Site.level.comparison, max]) {
     assert.deepEqual(Site.position(0, pool), Site.position(1, pool));
     for (let i = 0; i <= 1000; i++) {
       const [x, y, z] = Site.position(i / 1000, pool);
@@ -125,7 +153,7 @@ test('V09 V10 V25 sample camera above the floor and outside the reconstructed sn
       for (let a = -5; a <= 5; a++)
         for (let b = -5; b <= 5; b++) {
           assert.ok(y - terrain.surface(x + a, z + b) > 3, 'floor at ' + i);
-          assert.ok(y - terrain.surface(x + a, z + b, false) > 3, 'model at ' + i);
+          assert.ok(y - ledges.top(x + a, z + b) > 3, 'rock at ' + [pool, i]);
         }
     }
   }
@@ -146,7 +174,7 @@ test('V21 V25 visual model contact and sensitivity, independent of the reported 
   }
   assert.ok(gap > -1.6 && gap < -1.45, 'roots enter the sediment');
   const depth = Site.level.reference - Site.level.origin - high;
-  assert.ok(Math.abs(depth - 39.062) < .01, 'reassess the illustrated tree if changing the pose');
+  assert.ok(Math.abs(depth - 20.274) < .01, 'reassess the illustrated tree if changing the pose');
 });
 test('V17 static assets and scripts are local and parse independently', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
@@ -154,7 +182,7 @@ test('V17 static assets and scripts are local and parse independently', () => {
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (file.startsWith('#')) assert.ok(html.includes(' id="' + file.slice(1) + '"'));
     else if (file.startsWith('tel:')) assert.ok(['tel:911', 'tel:+19196849111', 'tel:+17198466951'].includes(file));
-    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad2$/, '')));
+    else if (!file.startsWith('https:')) assert.ok(read(file.replace(/\?v=Trinidad3$/, '')));
   }
   for (const file of [
     'src/app.js',
@@ -229,8 +257,14 @@ test('V30 inlet follows the shoreline while the pin, point and tree stay fixed',
     const shots = geography.approach(terrain, pool - origin, inlet);
     const [x, , z] = shots.entry[0];
     const distance = Math.hypot(x - inlet.x, z - inlet.z);
-    assert.ok(distance >= 20 && distance < 425);
-    assert.ok(pool - origin - terrain.surface(x, z) >= 9);
+    // At Low the shallow flat extends 461 ft from the moving shore.
+    // The first one-foot step with enough water sets the scenic camera.
+    assert.ok(distance >= 20 && distance < (pool < 6173 ? 461.001 : 425));
+    if (pool === min) assert.ok(Math.abs(distance - 461) < 1e-6);
+    const priorX = x - (x - inlet.x) / distance;
+    const priorZ = z - (z - inlet.z) / distance;
+    assert.ok(pool - origin - terrain.surface(priorX, priorZ) < 9.3 + 1e-8);
+    assert.ok(pool - origin - terrain.surface(x, z) >= 9.3 - 1e-8);
     const [sx, sy, sz] = shots.descent[0];
     assert.ok(sy - terrain.surface(sx, sz) > 4);
     assert.deepEqual(shots.back[0], shots.entry[0]);
@@ -242,7 +276,7 @@ test('V30 inlet follows the shoreline while the pin, point and tree stay fixed',
     assert.deepEqual(parking, { x: 0, z: 0 });
     assert.deepEqual(bluff, { x: 105, z: -86 });
     assert.deepEqual(snag, { x: 38, z: -988 });
-    if (pool === reference) assert.ok(Math.hypot(inlet.x + 72.546, inlet.z - 23.464) < .01);
+    if (pool === reference) assert.ok(Math.hypot(inlet.x + 72.396, inlet.z - 25.625) < .01);
   }
 });
 
@@ -459,8 +493,8 @@ test('V45 remembered daylight is bounded, monotonic and separate from route dept
   const { reference, origin, max } = Site.level;
   const deepest = (pool) =>
     Math.max(...Array.from({ length: 1001 }, (_, i) => pool - origin - Site.position(i / 1000, pool)[1]));
-  assert.ok(Math.abs(deepest(reference) - 44.33) < 0.01);
-  assert.ok(deepest(max) < 57);
+  assert.ok(Math.abs(deepest(reference) - 27.88) < 0.01);
+  assert.ok(Math.abs(deepest(max) - 40.35) < 0.01);
 });
 test('V44 the diver-free background and approved greeting stay identical and both kick sequences repeat on seek', () => {
   const { createHash } = require('node:crypto');
@@ -491,11 +525,12 @@ test('V44 paired camera and both swimmer placements clear the sampled lakebed', 
   const crew = createSwimPair(T);
   const { min, max, reference, origin } = Site.level;
   const corner = new T.Vector3();
-  for (const pool of [min, reference, max]) {
+  const ledges = swimLedges();
+  for (const pool of [min, 6173.02, 6176.29, reference, Site.level.comparison, max]) {
     const point = (t) => new T.Vector3(...Site.position(t, pool));
     const check = ({ x, y, z }) => {
       assert.ok(y < pool - origin);
-      assert.ok(y > Math.max(terrain.surface(x, z), terrain.surface(x, z, false)));
+      assert.ok(y > Math.max(terrain.surface(x, z), ledges.top(x, z)));
     };
     for (let i = 0; i <= 1000; i++) {
       const t = i / 1000,
@@ -857,10 +892,10 @@ test('JB-054 JB-188 reject retired and damaged copies, omit workflow and private
 test('V17 changed release resources carry the displayed edition through scene imports', () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const html = read('index.html');
-  assert.match(html, /id="edition-label">Trinidad 2</);
-  const edition = 'Trinidad2';
+  assert.match(html, /id="edition-label">Trinidad 3</);
+  const edition = 'Trinidad3';
   assert.ok(!html.includes('compare-readings'));
-  assert.ok(read('compare.html').includes('class="gold">Trinidad 2<'));
+  assert.ok(read('compare.html').includes('class="gold">Trinidad 3<'));
   for (const file of [
     'style.css',
     'assets/buddies.webp',
@@ -975,7 +1010,7 @@ test('JB-L6 wider basin is checked, agrees with the cove and shares every seam s
   const bytes = Buffer.from(TrinidadBasin, 'base64');
   assert.equal(
     require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
-    '9b185ab1196c84a3b014e3b9d9d0231384e09428fea712e9c29041df35fb6706',
+    '270cdd6047b2f39bced51ff711624c3963bf5ee18807bc6649a0e44c0f952402',
   );
   for (const damaged of [TrinidadBasin.slice(4), 'Z' + TrinidadBasin.slice(1)])
     assert.throws(() => readTrinidadBasin(damaged, terrain));

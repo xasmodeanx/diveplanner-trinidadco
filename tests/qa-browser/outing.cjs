@@ -1531,7 +1531,7 @@ test('JB-G1 G2 G3 adventure, reveal and exact reduced-motion detour on a phone',
     if (i === 22) assert.match(instrument, /Sunken tree/);
     if (i === 8) assert.match(instrument, /View N, about 0 ft deep, water 39°F/);
     if (i === 9) assert.match(instrument, /View N, about 5 ft deep, water 39°F/);
-    if (i === 12) assert.match(instrument, /View SE, about 23 ft deep, water 39°F, Rock garden/);
+    if (i === 12) assert.match(instrument, /View SE, about 9 ft deep, water 39°F, Rock garden/);
     if (i === 19) assert.match(instrument, /39°F/);
     if (i === 34) assert.match(instrument, /View S, about 0 ft deep, water 39°F, Water’s edge/);
     if (i === 8) assert.doesNotMatch(await p.innerText('#instruments'), /sim/i);
@@ -2192,7 +2192,7 @@ test('JB-G10 the opening holds and the guest carries the light for the entire di
     assert.equal(tape.split(',')[0], 'View ' + cardinal);
   }
   const entry = frames[9].view;
-  assert.ok(Math.abs(entry[12] + 82.19) < 0.3 && Math.abs(entry[14] + 133.24) < 0.3);
+  assert.ok(Math.abs(entry[12] + 86.94) < 0.3 && Math.abs(entry[14] + 248.99) < 0.3);
   assert.ok(-entry[8] < 0 && -entry[10] < 0);
   for (const shot of frames) assert.equal(shot.light, shot.wet);
   assert.equal(frames.filter((s) => s.light).length, 26);
@@ -2360,7 +2360,7 @@ test('JB-G13 lake level comparison is reversible and changes real shore pixels',
       return arc.call(this, x, y, r, ...args);
     };
     const places = ['parking', 'inlet', 'bluff', 'snag'];
-    const levels = [6177.53, 6177.97, 6178.24, 6181.32];
+    const levels = [6177.53, 6177.97, 6177.98, 6178.24, 6178.27, 6178.28, 6181.32];
     for (let ft = 6170; ft <= 6190; ft++) levels.push(ft);
     return levels.filter(level => {
       tags.length = dots.length = 0;
@@ -3928,6 +3928,24 @@ test('JB-078 JB-079 cove position and both gauges run from one surface-to-surfac
   assert.equal(await p.inputValue('#replay-route'), 'cove');
   const board = p.locator('.replay-board');
   const at = async (i) => p.selectOption('#replay-stage', String(i));
+  await p.setViewportSize({ width: 320, height: 568 });
+  // Check the native controls with their actual font, padding and arrow.
+  // Equal columns clipped the last letter in the South Shore profile.
+  const selectors = p.locator('.replay-selectors select');
+  assert.deepEqual(await selectors.evaluateAll((fields) => fields.map((field) => field.id)),
+    ['replay-route', 'replay-runtime']);
+  const clipped = await selectors.evaluateAll((controls) =>
+    controls.filter((control) => {
+      const probe = control.cloneNode(true);
+      probe.removeAttribute('id');
+      Object.assign(probe.style, { width: 'max-content', maxWidth: 'none', position: 'absolute', visibility: 'hidden' });
+      control.after(probe);
+      const needsRoom = control.offsetWidth < probe.offsetWidth;
+      probe.remove();
+      return needsRoom;
+    }).map((control) => control.id),
+  );
+  assert.deepEqual(clipped, [], 'Replay selectors need room for their complete labels');
   const xy = () => p.locator('#replay-marker').evaluate((n) => ['cx', 'cy'].map((k) => +n.getAttribute(k)));
   const seek = (min) =>
     p.locator('#replay-time').evaluate((n, v) => {
@@ -3937,19 +3955,36 @@ test('JB-078 JB-079 cove position and both gauges run from one surface-to-surfac
   const gauges = () => p.locator('.gas-pair strong').allTextContents();
   assert.match(await board.innerText(), /0:00 \/ 30:00/);
   await p.waitForSelector('.replay-map canvas[data-ready=true]', { state: 'attached', timeout: 4000 });
+  // The tree label used to sit under the marker on the new approach.
+  const overlaps = await p.locator('.replay-map svg').evaluate((svg) => {
+    const line = svg.querySelector('path');
+    const length = line.getTotalLength();
+    const boxes = Array.from(svg.querySelectorAll('text'), (text) => [text.textContent, text.getBBox()]);
+    const collisions = new Set();
+    for (let d = 0; d <= length; d += 0.5) {
+      const { x, y } = line.getPointAtLength(d);
+      for (const [label, box] of boxes) {
+        const dx = Math.max(box.x - x, x - box.x - box.width, 0);
+        const dy = Math.max(box.y - y, y - box.y - box.height, 0);
+        if (Math.hypot(dx, dy) < 7.5) collisions.add(label); // Marker radius and both strokes.
+      }
+    }
+    return [...collisions];
+  });
+  assert.deepEqual(overlaps, []);
   await at(2);
-  assert.deepEqual(await xy(), [-110, 29]);
+  assert.deepEqual(await xy(), [208, 48.8]);
   await p.snap('outbound');
   const outbound = await gauges();
   await at(4);
-  assert.deepEqual(await xy(), [-2.5, 57]);
+  assert.deepEqual(await xy(), [212.7, 69.6]);
   await seek(12.5);
   const mid = await xy();
-  assert.ok(Math.abs(mid[0] + 2.5) < 0.01 && Math.abs(mid[1] - 18) < 0.01);
-  assert.match(await board.innerText(), /25 ft/);
+  assert.ok(Math.abs(mid[0] - 220.5) < 0.01 && Math.abs(mid[1] - 69.6) < 0.01);
+  assert.match(await board.innerText(), /28 ft/);
   await p.snap('circuit');
   await at(7);
-  assert.deepEqual(await xy(), [-110, 29]);
+  assert.deepEqual(await xy(), [208, 48.8]);
   assert.notDeepEqual(await gauges(), outbound);
   await at(8);
   const hold = await xy(),
@@ -3967,7 +4002,7 @@ test('JB-078 JB-079 cove position and both gauges run from one surface-to-surfac
   assert.deepEqual(await xy(), hold);
   assert.ok(await p.isHidden('.replay-stop'));
   await at(11);
-  assert.deepEqual(await gauges(), ['130.6 bar', '116.7 bar']);
+  assert.deepEqual(await gauges(), ['139.4 bar', '127.3 bar']);
   assert.match(await board.innerText(), /30:00 \/ 30:00/);
   await p.selectOption('#replay-runtime', '20');
   assert.equal(await p.inputValue('#replay-time'), '0');
@@ -3977,7 +4012,7 @@ test('JB-078 JB-079 cove position and both gauges run from one surface-to-surfac
   await at(11);
   assert.match(await board.innerText(), /45:00 \/ 45:00/);
   await at(2);
-  assert.match(await p.getAttribute('#replay-time', 'aria-valuetext'), /Toward the shelf/);
+  assert.match(await p.getAttribute('#replay-time', 'aria-valuetext'), /Down the slope/);
   await p.setViewportSize({ width: 320, height: 568 });
   await p.evaluate(() => (document.documentElement.style.fontSize = '20px'));
   await p.locator('#replay-time').press('End');
@@ -3987,9 +4022,12 @@ test('JB-078 JB-079 cove position and both gauges run from one surface-to-surfac
   assert.ok(await p.locator('#modal').evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
 });
 test('JB-080 only team replay can take draft time and only by request', async (t) => {
-  const p = await privateTeam(t);
-  await equip(p);
-  await gear(p)('reference').selectOption('1.01325');
+  const p = await open(t, { phone: true });
+  await dismiss(p);
+  await proposalStep(p);
+  await gear(p)('kind').selectOption('AL80');
+  await gear(p)('start').fill('3000');
+  await gear(p)('amount').fill('18');
   await p.fill('#depth', '17');
   for (const value of ['', '19.99', '45.01', '30.001', '23.5']) {
     await p.fill('#duration', value);
@@ -4002,7 +4040,7 @@ test('JB-080 only team replay can take draft time and only by request', async (t
       await p.selectOption('#replay-stage', '4');
       await p.snap('draft-time');
       assert.match(await p.innerText('.replay-board'), /23:30/);
-      assert.match(await p.innerText('.replay-board'), /44 ft/);
+      assert.match(await p.innerText('.replay-board'), /25 ft/);
       await p.selectOption('#replay-stage', '11');
       assert.match(await p.innerText('.replay-board'), /23:30 \/ 23:30/);
       await p.selectOption('#replay-route', 'wall');
@@ -4132,7 +4170,9 @@ test('JB-117 JB-119 a boat tap, hidden boat, interrupted hold and discarded pick
   await p.click('#layer-labels');
   await p.click('#close-options');
   await p.snap('boat');
-  await p.mouse.click(280, 259);
+  // The eastern boat moved farther offshore to stay afloat at Low.
+  const boat = { x: 266, y: 223 };
+  await p.mouse.click(boat.x, boat.y);
   await p.waitForSelector('#modal[open]', { timeout: 4000 });
   assert.match(await p.innerText('#title'), /Boat traffic/);
   await p.snap('boat-read');
@@ -4141,14 +4181,14 @@ test('JB-117 JB-119 a boat tap, hidden boat, interrupted hold and discarded pick
   await p.click('#map-tab');
   await p.click('#layer-boats');
   await p.click('#close-options');
-  await p.mouse.click(280, 259);
+  await p.mouse.click(boat.x, boat.y);
   assert.ok(!(await p.isVisible('#modal')));
   const canvas = p.locator('#map canvas');
   const hold = {
     pointerId: 22,
     pointerType: 'touch',
-    clientX: 280,
-    clientY: 259,
+    clientX: boat.x,
+    clientY: boat.y,
     button: 0,
     isPrimary: true,
   };
@@ -4165,7 +4205,7 @@ test('JB-117 JB-119 a boat tap, hidden boat, interrupted hold and discarded pick
   await canvas.dispatchEvent('pointercancel', hold);
   await p.click('#open-world');
   assert.equal(await p.getAttribute('#measure','aria-pressed'), 'false');
-  await p.mouse.click(280, 259, { button: 'right' });
+  await p.mouse.click(boat.x, boat.y, { button: 'right' });
   await p.waitForSelector('#restart-measure');
   assert.match(await p.innerText('#title'), /Measured legs/);
   await p.click('#close');
@@ -4597,7 +4637,7 @@ test('Plan 4 JB-174–177 map, guide, About and winter computer', async (t) => {
   await p.tap('#overview');
   await cleanMap(p);
   await p.tap('#help');
-  assert.match(await p.innerText('#content'), /No dive survey.*6,?177\.53.*6,?181\.32.*NGVD 29/s);
+  assert.match(await p.innerText('#content'), /three photographed shorelines, fishing chart contours and the old river course.*No dive survey.*6,?177\.53.*6,?181\.32.*NGVD 29/s);
   await p.snap('about');
   await p.tap('#close');
   await p.tap('#dive');

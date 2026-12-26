@@ -4,7 +4,7 @@ The model starts at the [group’s pin](SOURCES.md#group-pin-and-logbook). The a
 
 ## Measurement boundary
 
-Use the model to compare views, water levels and example dives. Aerials constrain the shape of exposed land. The underwater slope, shelf, rock garden, tree, animals, tracks and swim are illustrations. There are **no surveyed bottom depths or confirmed underwater targets** in this guide. Even the dry bank changes with erosion, vehicles and water management.
+Use the model to compare views, water levels and example dives. Photographed shorelines, fishing contours and the old river course constrain the estimated slope. The rock shelves, garden, tree, animals, tracks and swim are illustrations. There are **no surveyed bottom depths or confirmed underwater targets** in this guide. Even the dry bank changes with erosion, vehicles and water management.
 
 The ruler selects the rendered bed in the detail area. It can measure a straight chord, endpoint depths and a model bearing between two selected positions. A chord can pass through rock or land. It says nothing about the intervening maximum depth, visibility, entanglements or a safe course. The shelves hide for measurement. If a touch hits a shelf, choose again on the revealed bed. A bed zoom retires a scenic view label. Tree, marker and decoration geometry must not pass as soundings.
 
@@ -70,30 +70,66 @@ The [3DEP export](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPEle
 
 | Reference | Elevation in ft NGVD 29 | Role |
 | --- | ---: | --- |
-| 18 July 2013 NAIP | 6,164.29 | Low bank, estimated daily value. Smooth the interpreted edge across columns to avoid projecting steps down the slope. |
+| 18 July 2013 NAIP | 6,164.29 | Lowest photographed edge on both banks. The daily level is estimated. |
 | Supplied pin image | Date and stage unknown | Shape of the point and nearby shore used for a representative recreation-pool drawing. |
 | 20 September 2023 NAIP | 6,179.62 | Intermediate shoreline. |
-| 21 September 2019 USGS aerial | 6,182.87 | Higher water and separation from the track. |
+| 21 September 2019 NAIP | 6,182.87 | Higher water and separation from the track. |
 
-A daily gauge reading is approximate context for an image. The curves in `shore()` are hand-placed controls. The program interpolates a synthetic slope and channel, adds a local hollow and textured shoals, then blends into the land mask. Comparing two drawings cannot establish missing bathymetry. The [historical topo](SOURCES.md#landscape-history-and-art) supplies regional context only.
+A daily gauge reading gives approximate context for an image. Photo dates and the [source checks](#source-checks) above are independent of the Reset setting. The hand-placed curves follow the major banks. The camera follows a moving waterline.
+
+### From fishing contours to a local bed
+
+Face north from the group pin. The western shelf extends farther into the lake than the eastern slope. Beyond it, the bed broadens along the old river valley before rising toward the north shore. These are the large features to compare. The exact depth under a diver is unknown.
+
+**Fishing chart.** We inspected the [Trinidad Lake chart on FisherMap](https://usa.fishermap.org/depth-map/trinidad-lake-co/) in feet on 25 December 2026. The view credited Garmin/Navionics. We could not establish a survey date, chart edition or reference water elevation. A depth label, including the advertised 72 ft maximum, cannot be subtracted from the recreation pool to locate the bottom. The [i-Boating listing](https://www.gpsnauticalcharts.com/main/nautical-chart/us_aa_co_lake_trinidad_co-lake-trinidad-nautical-chart.html) did not establish the missing reference either.
+
+At zoom 16, the scale read about 1,966 ft across 315 screen pixels. Use the campground road loop and the northern end of the dam to align the view with the aerials. Check the road against [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Allow for line thickness, different shorelines and registration. The chart suggested a longer western flat, a faster drop east of the pin, a broad low band and a steep opposite bank. We used those relationships to shape the profiles below the 2013 edge. The site uses no chart images, tiles, copied contour lines or live map service.
+
+**Older channel.** We located the former Purgatoire River on the [1951 USGS Trinidad quadrangle](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CO/24000/CO_Trinidad_401980_1951_24000_geo.pdf), scale 1:24,000, 20 ft contour interval. The printed map uses NAD 27. For a local check near the pin the [NOAA datum conversion](https://www.ngs.noaa.gov/web_services/ncat/lat-long-height-service.shtml) from NAD 83 to NAD 27 shifts latitude about −0.000017° and longitude +0.000544°. We approximated WGS 84 by NAD 83 at this scale. On that PDF the pin is near (792, 371) points from the lower left, with about 27.8 ground feet per point. The river guides the bend in plan. Clearing, erosion and sedimentation limit what survives underwater.
+
+**Interpolation.** In [the generator](../tools/extract_grid.py), each dated pair of banks bounds the main pool. Use distance to the nearest segment so a narrow point does not project all the way across the lake. Place a separate low-water island west of the pin. Retain the group's point shape at Reset near the pin. Weight the old river three parts to one part mid-channel, smooth along the bend and keep it inside the modern banks. The estimated drop below the 2013 edge starts around 22 ft at the west of the tile and reaches 36 ft toward the dam before adjustment. The western shelf and steeper eastern break blend across the point. Both banks limit the drop where water narrows. `LOWER` and `UPPER` redistribute heights in the unobserved ranges to satisfy the [area checks](#lakewide-check). The intermediate bank rises more steeply toward the 2019 edge. All weights, widths and offsets are model choices. The DEM supplies exposed land only.
+
+### Profile and shoreline checks
+
+Start at the pin and sample the displayed surface for 2,300 ft of **northward offset**, every foot. At offset *n* use Z = −*n* and X = −*n*/2, 0 or +*n*/2. Find the first crossing halfway from the pin’s bed elevation down to the minimum elevation along each section. Keep the original elevations even when the pin is dry. This cancels a constant chart-level offset. The width below is the longest continuous interval within 2 ft of the low point, also measured northward.
+
+| Direction | Approximate visual halfway band, ft north | Trinidad 2 crossing | Trinidad 3 crossing | Near-bottom width, old → new |
+| --- | ---: | ---: | ---: | ---: |
+| Northwest · 333.4° | 1,200–1,350 | 649 | 1,144 | 111 → 539 |
+| North · 000° | 780–980 | 662 | 773 | 97 → 460 |
+| Northeast · 026.6° | 670–860 | 612 | 668 | 118 → 425 |
+
+These are broad visual comparisons used during fitting. The new crossings remain slightly shoreward of the visual bands. The [regression](../tests/reservoir.test.cjs) allows for that uncertainty. It requires a substantially longer shelf to the west and at least 250 continuous feet of low ground on all three sections. It does not assume a reliable ordering between north and northeast. Diagonal horizontal distances would be larger than their north components by a factor of √1.25.
+
+**Photo agreement.** [Read the water edges](../tools/shore_checks.py) from the shipped images at [34 eastings](../tests/shore-checks.json) across the local mesh. The color test identifies the longest continuous water span. Compare the bed elevation at its two ends with the daily gauge for that photo. Each row below gives mean absolute differences in vertical feet.
+
+| Photo | North bank, old → new | South bank, old → new |
+| --- | ---: | ---: |
+| July 2013 | 17.07 → 1.34 | 9.01 → 0.51 |
+| September 2023 | 11.23 → 1.47 | 3.34 → 0.75 |
+| September 2019 | 9.34 → 1.27 | 2.76 → 1.30 |
+
+Across 204 comparisons the mean went from **8.79 to 1.11 ft**. The largest remaining difference is 6.07 ft. Of those 204 samples, 188 are within 3 ft, up from 69. These photos also shaped the model. This measures agreement with the inputs only. Shadows, changes in water color, islands and narrow side bays can fool the edge finder. A small vertical difference on a gently sloping bank can still mean a large horizontal shift. None of these numbers estimates depth accuracy offshore.
+
+**Additional stations.** After fitting, we repeated the same image test at 70 more eastings. Take `range(-2807, 2840, 73)`, keep points more than 10 ft from every entry in `STATIONS` and omit the one edge beyond the north boundary of the tile. The 419 remaining readings gave a mean absolute difference of 1.20 ft, down from 8.32 ft, with 384 within 3 ft. The largest difference was 10.29 ft on a steep north bank at (1,719, −2,439) in the 2023 photo. A small offset on a steep bank can change a model depth substantially. These checks use the same source images.
 
 ### Lakewide check
 
-A smaller piece of the lake cannot hold more water than the entire reservoir at the same elevation. In Trinidad 1 the invented channel fell to 6,101.81 ft NGVD 29. It left water in the model at 6,115 ft where the Corps reports zero storage. That revealed a contradiction even though the illustrated route looked plausible.
+The South Shore mesh covers part of the reservoir. At the same elevation, its wet area and volume must fit inside the whole-lake estimates. On a fixed surface the **increase in wet area** between any two levels also has to fit. A shallow flat that floods all at once can violate the third check while passing the first two.
 
-In Trinidad 2 `illustrated_floor()` lifts the artificial trough below 6,150 ft. It preserves the shallow bank controls and softens the deep hollow close to the story tree. The new minimum of 6,119.00 ft is a **drawing choice**, with no claim about the deepest part of the lake. The actual Corps table starts at 6,115 ft. That row cannot establish a depth at the pin or a maximum depth.
+Trinidad 1 held water at the Corps’ zero-storage level of 6,115 ft. Trinidad 2 lifted that trough but still put a narrow, deep depression near the story tree. The first revision using fishing contours passed the total checks, yet it added 34.19 acres from 6,181.32 to 6,185 ft. The entire lake adds only 21 acres over that interval. Removing an old distance cap that flooded the east bank, refining both banks and spreading the inundation over more elevations reduced the local increase to **18.58 acres**. The lowest local sample is now 6,128.33 ft NGVD 29. A different part of the lake may be deeper.
 
-[The regression](../tests/reservoir.test.cjs) assigns each rendered triangle its lowest vertex over the whole triangle to overestimate wet area and volume. The sum includes the detailed mesh and all outer edge fans. It checks 22 levels against published limits. The full comparison at every 0.01 ft from 6,115 to 6,190 tested 7,501 elevations with no overrun. These are *upper bounds for a partial illustration*, never point measurements or a fit to the whole lake.
+[The area and storage test](../tests/reservoir.test.cjs) assigns each rendered triangle its lowest vertex over the whole triangle. This overestimates both wet area and volume. The sum includes the detailed mesh and all outer edge fans. The repository checks 22 levels. We also compared the same bounds with all 7,501 rows from 6,115 to 6,190 ft at 0.01 ft increments. Neither bound exceeded the Corps estimate.
 
-| Elevation in ft NGVD 29 | Local upper bound in acres | Whole lake in acres | Local upper bound in acre-ft | Whole lake in acre-ft |
+| Elevation, ft NGVD 29 | Local upper bound, acres | Whole lake, acres | Local upper bound, acre-ft | Whole lake, acre-ft |
 | ---: | ---: | ---: | ---: | ---: |
 | 6,115 | 0 | 0 | 0 | 0 |
-| 6,130 | 84.66 | 97 | 467.08 | 787 |
-| 6,177.53 | 297.61 | 642 | 9,968.05 | 16,617 |
-| 6,181.32 | 319.78 | 686 | 11,135.51 | 19,142 |
-| 6,190 | 389.24 | 786 | 14,265.83 | 25,446 |
+| 6,130 | 3.33 | 97 | 2.54 | 787 |
+| 6,177.53 | 290.67 | 642 | 7,666.59 | 16,617 |
+| 6,181.32 | 311.95 | 686 | 8,808.93 | 19,142 |
+| 6,190 | 389.24 | 786 | 11,801.30 | 25,446 |
 
-An independent integration clipping 654,484 triangles at the Reset water plane yielded about 293.60 acres and 9,787.52 acre-ft in the drawing. Differences from the upper bounds are expected. Surveyed bathymetry would need licensed, dated, georeferenced bottom measurements, a known datum, coverage and uncertainty checks, and an independent review of the affected dive examples.
+To compare gains, clip each triangle to the water plane before subtracting areas. The test uses every whole foot plus the three photo levels, Reset and the dated preview, giving 80 intervals. The Corps reports area to whole acres. Adjacent hundredths can show identical rounded values. At Reset the 654,484 clipped triangles yield about 286.68 acres and 7,518.78 acre-ft. These constraints guided calibration. They cannot tell us where any given depth occurs. To verify individual depths, obtain independent dated soundings with location, water level, datum, coverage and uncertainty.
 
 ### Rebuild both tiles
 
@@ -109,16 +145,23 @@ cmp src/basin.js "$out/basin.js"
 node --test tests/domain.test.cjs tests/shore.test.cjs tests/trinidad.test.cjs tests/reservoir.test.cjs
 ```
 
+To repeat the automatic edge readings, use Python 3 with Pillow and WebP support in the same shell.
+
+```sh
+python3 tools/shore_checks.py > "$out/shore-checks.json"
+cmp tests/shore-checks.json "$out/shore-checks.json"
+```
+
 | Tile | X, Z of first sample | Columns × rows | Interval | FNV-1a of raw data |
 | --- | --- | --- | --- | --- |
-| `src/grid.js` | −540, −1180 | 221 × 305 | 5 ft | `8207c975` |
-| `src/basin.js` | −2840, −3140 | 286 × 222 | 20 ft | `3957cee2` |
+| `src/grid.js` | −540, −1180 | 221 × 305 | 5 ft | `2a770d67` |
+| `src/basin.js` | −2840, −3140 | 286 × 222 | 20 ft | `81a8789e` |
 
-Raw payloads use the same integer convention as land, without deflation. Detail SHA-256 `6dac2974470bc06440d1ec7602708ab96899671cd21a6fc6d240dad3e0e4149f`. Basin SHA-256 `9b185ab1196c84a3b014e3b9d9d0231384e09428fea712e9c29041df35fb6706`. The runtime checks lengths and FNV for accidental damage. The tests compare independent SHA-256 values. The detailed surface uses triangles at 2.5 ft intervals. Coarse cells meet the detailed boundary at column 115, row 98 and connect to every fine edge vertex. A finer display mesh adds no observational accuracy.
+Raw payloads use the same integer convention as land, without deflation. Detail SHA-256 `8e3ff01d7b0bfee7fae2f7b3d9a5410535b09a661b3c5d1cb5ce288c2ba780da`. Basin SHA-256 `270cdd6047b2f39bced51ff711624c3963bf5ee18807bc6649a0e44c0f952402`. The runtime checks lengths and FNV for accidental damage. The tests compare independent SHA-256 values. The detailed surface uses triangles at 2.5 ft intervals. Coarse cells meet the detailed boundary at column 115, row 98 and connect to every fine edge vertex. A finer display mesh adds no observational accuracy.
 
 ## Fixed landmarks and changing shore
 
-[Geography](../src/geography.js) keeps the lake pin (0, 0), point (105, −86), trailhead symbol (276, 1060) and the illustrated objects fixed. The water’s edge follows the first dry crossing of an offshore-to-land probe. The trailhead icon approximates the COTREX listing, not a surveyed building. The road, vehicles and people are illustrative. Water covers the modeled pin at 6,177.97 ft and the gravel tip at 6,178.236 ft. Those thresholds control artwork and dialogue only.
+[Geography](../src/geography.js) keeps the lake pin (0, 0), point (105, −86), trailhead symbol (276, 1060) and the illustrated objects fixed. The water’s edge follows the first dry crossing of an offshore-to-land probe. The trailhead icon approximates the COTREX listing, not a surveyed building. The road, vehicles and people are illustrative. Water covers the modeled pin at 6,177.98 ft and the gravel tip at 6,178.276 ft. Those thresholds control artwork and dialogue only.
 
 ## December shoreline
 
@@ -126,18 +169,18 @@ The [USACE comparison](SOURCES.md#water-and-altitude) uses a preliminary value a
 
 | Level, ft NGVD 29 | Water’s edge X, Z in local ft | Deepest point along example swim | Point exposed |
 | --- | --- | --- | --- |
-| 6,170 | −82.06, −113.04 | 36.80 ft | Yes |
-| 6,177.53 · Reset | −72.55, 23.46 | 44.33 ft | Yes |
-| 6,181.32 · 25 Dec | −34.99, 86.33 | 48.12 ft | No |
-| 6,190 | 215.34, 169.19 | 56.80 ft | No |
+| 6,170 | −87.79, −195.30 | 20.35 ft | Yes |
+| 6,177.53 · Reset | −72.40, 25.63 | 27.88 ft | Yes |
+| 6,181.32 · 25 Dec | −42.04, 81.03 | 31.67 ft | No |
+| 6,190 | 215.54, 169.21 | 40.35 ft | No |
 
 The full Plan and Review use the recreation pool regardless of the sender’s local preview. Water changes clear existing measurement points. The atlas waits for both tiles. A missing or damaged tile must leave the written plan available.
 
 ## Display geometry
 
-[Site](../src/site.js) starts the example pair at (−142, 53.53, −204) at Reset, 4 ft below the surface. A curved leg leads past the rock garden (−90, −590), then a tilted 19.5 ft radius circuit around the tree (38, −988) from normalized time 0.36 to 0.64. The pair retraces the leg. Upper water and low water move the shallow section. The return passes 15 ft near 0.894335 at Reset. The story compresses a three-minute pause by a factor of 30. The planning worksheet has its own inputs and timing.
+[Site](../src/site.js) starts the example pair at (−158, 53.53, −285) at Reset, 4 ft below the surface. A curved leg leads past the rock garden (−90, −590), then a tilted 19.5 ft radius circuit around the tree (38, −988) from normalized time 0.36 to 0.64. The pair retraces the leg. Higher water moves the shallow section toward the shore. At low water the approach bends farther offshore to keep the return stop clear of the bottom. The return passes 15 ft near 0.873808 at Reset. The story compresses a three-minute pause by a factor of 30. The planning worksheet has its own inputs and timing.
 
-The [tree](../src/snag.js) is rooted in the illustrated bed. Its highest branch lies about 39.06 ft below the example recreation pool. The [shelf](../src/ledges.js) and walleye are near (71, −756) and (69, −768). The bed at that shelf control is Y = 25.007 ft. At the 6,190 ft example it displays about 45.0 ft or 13.7 m deep. These are regression controls, never dive targets.
+The [tree](../src/snag.js) is rooted in the illustrated bed. Its highest branch lies about 20.27 ft below the example recreation pool. The [shelf](../src/ledges.js) and walleye are near (71, −756) and (69, −768). The bed at that shelf control is Y = 35.847 ft. At the 6,190 ft example it displays about 34.2 ft or 10.4 m deep. These are regression controls, never dive targets.
 
 ## Environmental illustration
 

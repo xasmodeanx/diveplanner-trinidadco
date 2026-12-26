@@ -14,12 +14,12 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
     for (const min of [0, duration]) {
       const f = p.at(min);
       near(f.metres, 0);
-      near(f.x, -142);
-      near(f.z, -204);
+      near(f.x, -158);
+      near(f.z, -285);
     }
     const holds = p.stages.filter((s) => s.kind === 'hold');
     assert.equal(holds.length, 1);
-    near(holds[0].t, 0.894335058837);
+    near(holds[0].t, 0.873807698834);
     near(holds[0].min, duration - 5);
     const a = p.at(duration - 5),
       b = p.at(duration - 2);
@@ -36,8 +36,8 @@ test('JB-078 total includes both surface transitions, the loop and exactly one s
     const begin = p.stages[4].min;
     near(p.stages[5].min - begin, 5);
     near(p.at(begin + 2.5).z, -1007.5);
-    near(p.at(begin + 2.5).metres / 0.3048, 44.10669, 0.01);
-    near(Math.max(...p.track.map((v) => v.feet)), 44.33);
+    near(p.at(begin + 2.5).metres / 0.3048, 27.76835, 0.01);
+    near(Math.max(...p.track.map((v) => v.feet)), 27.88);
   }
 });
 test('JB-078 integrate an independent high resolution reference over the original curve', () => {
@@ -51,8 +51,8 @@ test('JB-078 integrate an independent high resolution reference over the origina
     [15, 0.64],
     [18, 0.755],
     [22, 0.86],
-    [25, 0.894335058837],
-    [28, 0.894335058837],
+    [25, 0.873807698834],
+    [28, 0.873807698834],
     [29, 1],
     [30, 1],
   ];

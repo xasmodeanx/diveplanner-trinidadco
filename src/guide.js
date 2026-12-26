@@ -79,7 +79,7 @@ const DiveGuide = (() => {
       const night = dark(site, e);
       const cover = el('div', '', root, 'plan-cover');
       Object.assign(el('img', '', cover), {
-        src: 'assets/lake.svg?v=Trinidad2' + (night ? '#moon' : ''),
+        src: 'assets/lake.svg?v=Trinidad3' + (night ? '#moon' : ''),
         alt: '',
       });
       cover.dataset.step = '0';

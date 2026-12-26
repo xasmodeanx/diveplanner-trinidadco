@@ -17,9 +17,11 @@
   if (
     typeof Trinidad === 'undefined' ||
     typeof Site === 'undefined' || typeof Outing === 'undefined' ||
+    Site.terrainEdition !== 3 ||
+    (globalThis.CoveAtlas && !Site.matchesTerrain(CoveAtlas)) ||
     Site.id !== 'trinidad-co' || Trinidad.id !== Site.id || Outing.destination !== Site.id ||
     (typeof Itinerary !== 'undefined' && Itinerary.destination !== Site.id) ||
-    $('edition-label')?.textContent !== 'Trinidad 2' ||
+    $('edition-label')?.textContent !== 'Trinidad 3' ||
     !$('lake-view') || !$('lake-button') || !$('lake-entry') ||
     !$('photo-level') ||
     !$('near-view') ||
@@ -28,7 +30,7 @@
   ) {
     if ($('welcome').open && !location.search && /^https?:$/.test(location.protocol) && navigator.onLine) {
       const next = new URL(location.href);
-      next.search = '?v=Trinidad2';
+      next.search = '?v=Trinidad3';
       location.replace(next.href);
       return;
     }
@@ -43,7 +45,7 @@
     $('loading').hidden = true;
     $('load-label').textContent = 'Open the guide';
     $('enter').disabled = false;
-    if (location.search === '?v=Trinidad2') {
+    if (location.search === '?v=Trinidad3') {
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'outline wide';
@@ -1520,6 +1522,7 @@
     poolLabel(elevation);
     scene?.level(elevation);
     if (selected >= 0 && !$('story').hidden) describeStop();
+    else if (flags.closeup) viewButton();
   }
   function poolLabel(elevation) {
     const label = CoveSettings.length(elevation);
@@ -1709,7 +1712,7 @@
     scene?.resetMeasure?.();
     selected = index;
     flags.closeup = false;
-    show('angle-note', false);
+    angleNote();
     flags.reading = !$('journal').hidden;
     if (document.body.dataset.mode !== 'explore') mode('explore');
     pins.forEach((p, i) => p.classList.toggle('active', i === index));
@@ -1773,15 +1776,24 @@
       line: 'These shelves are part of the story. Follow the pale bands down the slope.',
     },
   };
+  function angleNote(text = '', explain = false) {
+    const label = $('angle-note');
+    if (label.textContent !== text) label.textContent = text;
+    label.hidden = !text;
+    // The Water panel hides the status. Give the returning focus the same cue.
+    if (explain) $('layers').setAttribute('aria-describedby', label.id);
+    else $('layers').removeAttribute('aria-describedby');
+  }
   function viewButton() {
     const stop = Site.stops[selected];
     const view = views[stop?.[3]];
     show('near-view', !!scene && !!view);
-    show('angle-note', !!scene && !!view && !!flags.closeup);
-    if (view && flags.closeup) {
-      const note = stop[3] === 'wall' && !flags.ledges ? 'Shelves hidden' : 'Model';
-      $('angle-note').textContent = (flags.moved ? stop[0] : view.subject) + ' · ' + note;
-    }
+    if (scene && view && flags.closeup) {
+      const submerged = stop[3] === 'snag' && !flags.moved && !Site.pointExposed(pool.valueAsNumber);
+      const note = submerged ? 'Point underwater'
+        : stop[3] === 'wall' && !flags.ledges ? 'Shelves hidden' : 'Model';
+      angleNote((flags.moved ? stop[0] : view.subject) + ' · ' + note, submerged);
+    } else angleNote();
     if (view) $('near-view').textContent = flags.closeup ? view.back : view.action;
   }
   $('map').addEventListener('angle-change', () => {
@@ -1825,7 +1837,7 @@
   function returnToGuide() {
     if (flags.closeup) {
       flags.closeup = false;
-      show('angle-note', false);
+      angleNote();
       scene?.focus(selected, true);
     }
     show('journal', false);
@@ -1891,7 +1903,7 @@
     try {
       if (!globalThis.TrinidadMap) {
         await Promise.race([
-          script('src/reservoir.js?v=Trinidad2'),
+          script('src/reservoir.js?v=Trinidad3'),
           new Promise((_, reject) => { timeout = setTimeout(reject, 16000); }),
         ]);
       }
@@ -2134,7 +2146,7 @@
   }
   // Do not make the tour or invitation wait for optional reading.
   async function fieldGuide() {
-    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad2');
+    if (typeof createFieldGuide === 'undefined') await script('src/field.js?v=Trinidad3');
     journal = createFieldGuide(
       $,
       (index, title) => {
@@ -2155,11 +2167,12 @@
   // a device cannot start WebGL.
   const terrainNames = ['grid', 'basin', 'terrain', 'geography'];
   const moduleFile = (name) =>
-    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad2');
+    location.protocol === 'file:' ? script('src/' + name + '.js') : import('./' + name + '.js?v=Trinidad3');
   const geography = (
     typeof createScene === 'undefined' ? Promise.all(terrainNames.map(moduleFile)) : Promise.resolve()
   ).then(
     () => {
+      if (!Site.matchesTerrain(globalThis.readTrinidadTerrain, globalThis.TrinidadGeography)) return false;
       if (globalThis.CoveAtlas) {
         try {
           CoveAtlas.ready();
@@ -2202,7 +2215,8 @@
             }),
         );
       }
-      if (!(await geography)) throw Error('Missing terrain');
+      if (!(await geography) || !Site.matchesTerrain(globalThis.createScene, globalThis.createScenery))
+        throw Error('Missing or outdated terrain');
       loaded(75);
       scene = createScene($('map'), pins, flags, unavailable, reduced.matches, () => {
         if (scene) updateStoryteller();
