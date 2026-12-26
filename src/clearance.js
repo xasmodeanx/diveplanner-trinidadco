@@ -1,7 +1,8 @@
 // JB-198–200. A private planning check. Never attach equipment or a pass flag to a URL.
 const PlanLimits = ((outing, profile, gas, nitrogen, exposure, itinerary) => {
   'use strict';
-  const station = 0.85, high = 85, cap = 18.288;
+  const site = typeof module !== 'undefined' ? require('./site.js') : Site;
+  const station = site.stationBar, high = 85, cap = 18.288;
   const error = (key, message) => ({ key, message });
   function check(p, swim, team) {
     try {
@@ -14,8 +15,8 @@ const PlanLimits = ((outing, profile, gas, nitrogen, exposure, itinerary) => {
       if (m > cap) return error('depth', 'Stay at or above 60 ft (18.288 m).');
       if (minutes > 240) return error('duration', 'Use a duration of 240 minutes or less.');
       if (oxygen < 21 || oxygen > 40) return error('oxygen', 'Use 21–40% oxygen.');
-      if (value('altitude', 'm') !== 4858 * 0.3048)
-        return error('restore-height', 'Use the Juniper Breaks site elevation.');
+      if (value('altitude', 'm') !== +outing.display([String(site.altitudeFt), 'ft'], 'm'))
+        return error('restore-height', 'Use the Trinidad Lake site elevation.');
       let knots, turnAt, outside;
       if (swim) {
         const route = itinerary.describe(swim);

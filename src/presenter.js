@@ -9,13 +9,13 @@ function createPresenter($, el) {
   const full = text => ['plan', '3 points each', text];
   const critical = text => ['hype', 'Critical · A score of 0 or 1 fails the evaluation', text];
   function sequence(e, post) {
-    const example = e === Juniper.standard;
+    const example = e === Trinidad.standard;
     const v = Outing.guestValues(e.profile, e.system, e.swim);
     for (const key of ['depth','start','turn','reserve'])
       if (v[key].startsWith('≈')) v[key] = e.profile[key].join(' ') + ' (' + v[key] + ')';
     const turn = (e.swim ? Itinerary.describe(e.swim).stages[3].min : +e.profile.duration[0] / 2) + ' min';
     const goal = e.goal;
-    const night = DiveGuide.dark(Juniper, e);
+    const night = DiveGuide.dark(Trinidad, e);
     const gas = 'Start ' + v.start + ' · Turn ' + v.turn + ' · Reserve ' + v.reserve;
     const bounds = v.depth + ' · ' + v.duration + ' · O₂ ' + v.oxygen;
     const guiding = ['plan', 'SSI guiding · 15 criteria × 3', '30/45 minimum across the whole outing.'];
@@ -29,30 +29,30 @@ function createPresenter($, el) {
       ['Talk through the dive',
         say('We planned for ' + goal + '. What did you notice? What worked well with your buddy?'),
         doNow('Compare actual computer readings and remaining gas with the plan. Ask what you would change together.'),
-        full('Give specific, encouraging feedback. Offer two concrete reasons to keep diving over the outing, such as another wall dive to work on trim and a wildlife dive to practice slow approaches.')],
+        full('Give specific, encouraging feedback. Offer two concrete reasons to keep diving over the outing, such as another shore dive to work on trim and a wildlife dive to practice slow approaches.')],
       ['Verify every log',
-        say('Let’s log Juniper Breaks together. Use your own depth and time.'),
-        doNow('MySSI · Site ' + Juniper.siteCode + '. Check each diver’s entry and answer questions.'),
+        say('Let’s log Trinidad Lake together. Use your own depth and time.'),
+        doNow('MySSI · ' + Trinidad.siteNameSSI + ' · ' + Trinidad.siteCode + '. Check each diver’s entry and answer questions.'),
         full('Supervise and verify every log by signature, stamp or QR code.')]
     ];
     const interest = {
-      'Truck & trailer': 'Look for the wheels of the upside-down truck. We’ll stay outside the wreck.',
-      'East wall': 'Watch the gaps between the rocks for crayfish.',
-      Wildlife: 'Watch for crayfish and clam shells. Leave them where you find them.',
+      'Sunken tree': 'The branches in the illustration are a story landmark. Stay clear of submerged limbs and fishing line.',
+      'Shale shelf': 'Watch the gaps between the rocks for crayfish.',
+      Wildlife: 'Watch for the whiskers of a channel catfish. Leave wildlife undisturbed.',
     };
     const cards = [
       ['Welcome the group',
-        say('Welcome to Juniper Breaks. I’m your guide. Stay with your buddy, keep me in sight and tell me if anything feels off. Anyone can end the dive.'),
-        doNow((example ? Juniper.crew + '. ' : '') + 'Introduce yourself and the team. Ask about experience, qualifications, recent dives, equipment and concerns.'),
+        say('Welcome to Trinidad Lake. I’m your guide. Stay with your buddy, keep me in sight and tell me if anything feels off. Anyone can end the dive.'),
+        doNow((example ? Trinidad.crew + '. ' : '') + 'Introduce yourself and the team. Ask about experience, qualifications, recent dives, equipment and concerns.'),
         full('SSI briefing · 16 criteria × 3 · Pass at 32/48. State your role and expectations. A 0 or 1 on any critical criterion fails the briefing regardless of total.')],
-      ['Read the cove',
-        say('That V below the pullout is our inlet. The East Wall leads toward the truck and trailer. ' + interest[goal]),
-        doNow('Point out the actual landmarks. Check visibility, temperature, wind, boat traffic and access. Explain how today’s conditions affect the route or the decision to dive.'),
+      ['Read the shore',
+        say('Look at the point on South Shore. Let’s pick out our entry and exit from here. ' + interest[goal]),
+        doNow('Point out the actual landmarks. Confirm permission for this group, parking, access for emergency crews, visibility, temperature, wind and boat traffic. Explain how today’s conditions affect the route or the decision to dive.'),
         critical('Conditions and dive plan. Match the plan to today’s water and this group.'),
         full('Identify the site’s defining features and give everyone something specific to look for.')],
       ['Entry, route and exit',
-        say('This is a ' + (night ? 'night ' : '') + 'shore dive in freshwater at altitude. ' + Juniper.route[goal] + ' We’ll exit at the V and regroup at the pullout.'),
-        say((e.system === 'SI' ? Juniper.safety.replace('100 feet','30.48 metres') : Juniper.safety) +
+        say('This is a ' + (night ? 'night ' : '') + 'shore dive in freshwater at altitude. ' + Trinidad.route[goal] + ' We’ll return to the agreed exit and regroup at the vehicles.'),
+        say(Trinidad.safety(e.system === 'SI') +
           ' Watch for cold layers and low visibility.' + (night ? ' We’ll check lights and practice light signals.' : '')),
         full('Show the footing, entry and exit. Explain dive type, route in order and precautions for every local hazard.')],
       ['Depth and time',
@@ -73,13 +73,15 @@ function createPresenter($, el) {
         doNow('Explain the agreed search, time limit, reunion and notification procedure. Demonstrate today’s recall signal, response and meeting point.'),
         full('Ask each pair to repeat both procedures and show how they’ll respond.')],
       ['Emergency response',
-        say('The emergency action plan and oxygen are in our vehicle at the pullout. Let me show you which vehicle and who’s leading the response.'),
-        doNow('No entry without the plan and working O₂. Show first aid and working communications. Name the lead, caller, equipment runner and person meeting EMS.'),
+        say('Let me show you where we have the emergency action plan and oxygen, and who’s leading the response.'),
+        doNow('No entry without the plan and working O₂. Show the actual locations of the plan, oxygen and first aid. Check communications. Confirm your actual position, emergency access and who will call 911, then DAN. Name the lead, caller, equipment runner and person meeting EMS.'),
         critical('Emergency procedures. A missing, inaccurate or unsafe emergency plan fails.'),
         critical('Emergency equipment. Missing equipment or incorrect locations can fail the briefing.'),
         full('Name the response lead. Explain how to raise the alarm, call 911 and what each diver does. Have the group repeat their roles. Answer questions, check buddies and count in.')]
     ];
-    if (e.swim) cards.splice(4, 0, ['Timed swim', ...Outing.timeline(e.swim, e.system).map(say)]);
+    if (e.swim) cards.splice(4, 0, ['Timed swim',
+      say('Here’s our proposed timing. We’ll confirm the route and available depth here at the lake.'),
+      ...Outing.timeline(e.swim, e.system).map(say)]);
     cards.push(['In the water',
       ['plan', goal, bounds + ' · Turn by ' + turn + ' or ' + v.turn + ' · Reserve ' + v.reserve],
       critical('Control the group. Locate every diver and check buddy contact. Check all gauges often. Spot and solve problems.'),
@@ -103,7 +105,7 @@ function createPresenter($, el) {
     const cards = sequence(edition, post);
     const key = post ? 'Post-Dive' : 'Pre-Dive';
     let index = saved.get(key)?.index ?? 0;
-    $('cue-source').textContent = edition === Juniper.standard ? 'Example dive · ' + edition.goal :
+    $('cue-source').textContent = edition === Trinidad.standard ? 'Example dive · ' + edition.goal :
       'Proposed · ' + DiveGuide.when(edition) + ' · ' + edition.meet;
     // JB-111. A fixed offset is precise until a font or viewport reflows.
     // Keep the first fully visible word as an anchor across those changes.

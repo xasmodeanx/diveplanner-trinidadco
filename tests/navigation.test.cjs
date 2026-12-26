@@ -16,18 +16,18 @@ test('JB-116 span, true north, correction, cycle and reverse wrap', () => {
   assert.throws(() => leg(10, 0, 1, 0, 0, 0));
 });
 test('JB-118 submerged track, stop, gas, oxygen, seek, caps and unit display', () => {
-  for (const level of [4845, 4857.83, 4870]) {
+  for (const level of [6170, 6177.53, 6190]) {
     const { sample } = Buddy.build(level);
     const stop = Site.stopAt(level);
     const begin = sample(stop),
       end = sample(stop, 180);
     assert.ok(Math.abs(begin.metres - 4.572) < 1e-6);
-    assert.ok(Math.abs(begin.ata - (0.21 * (0.85 + 4.572 * 0.0980665)) / 1.01325) < 1e-7);
-    assert.ok(Math.abs((begin.remainingBar - end.remainingBar) / 0.06894757293168 - 94.71) < 0.01);
+    assert.ok(Math.abs(begin.ata - (0.21 * (0.81 + 4.572 * 0.0980665)) / 1.01325) < 1e-7);
+    assert.ok(Math.abs((begin.remainingBar - end.remainingBar) / 0.06894757293168 - 91.79467) < 0.01);
     assert.equal(end.seconds - begin.seconds, 180);
     assert.ok(sample(stop + 0.000001).remainingBar < end.remainingBar);
     assert.equal(sample(1).seconds, 1830);
-    assert.ok(Math.abs(sample(0).metres - 4.83 * 0.3048) < 1e-7);
+    assert.ok(Math.abs(sample(0).metres - 4 * 0.3048) < 1e-7);
     assert.deepEqual(sample(stop), begin);
     assert.equal(Buddy.screen(sample(0), false)[1], '3000 psi');
     assert.equal(Buddy.screen(sample(0), true)[1], '207 bar');
@@ -35,11 +35,13 @@ test('JB-118 submerged track, stop, gas, oxygen, seek, caps and unit display', (
     assert.throws(() => sample(stop, -1));
   }
   assert.equal(Buddy.clock(0.58, 0.9, 0), 957);
-  const reference = Buddy.build(4857.83);
+  const reference = Buddy.build(6177.53);
   // JB-118. Independent integration of the reference track, in psi.
-  assert.ok(Math.abs(reference.sample(1).remainingBar / 0.06894757293168 - 1821.35) < 0.01);
+  assert.ok(Math.abs(reference.sample(1).remainingBar / 0.06894757293168 - 1815.397) < 0.01);
   const s = reference.sample(0.36);
-  assert.equal(s.ndl.minutes, 77);
+  assert.equal(s.ndl.status, 'capped');
+  assert.equal(Buddy.screen(s, false)[2], 'NDL ≥99 min');
+  assert.equal(reference.sample(.5).ndl.minutes, 68);
   assert.equal(Buddy.screen({ ...s, ndl: { status: 'outside' } }, false)[2], 'NDL Limit exceeded');
   assert.equal(Buddy.screen({ ...s, ndl: { status: 'boundary', minutes: 0 } }, true)[2], 'NDL 0 min');
 });

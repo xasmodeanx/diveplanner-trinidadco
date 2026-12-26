@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<title>Juniper Breaks · Shore 1 · Lake Pueblo</title>
+<title>Trinidad Lake · South Shore · Colorado</title>
 <link rel="icon" href="assets/flag.svg">
-<link rel="stylesheet" href="style.css?v=Shore1">
+<link rel="stylesheet" href="style.css?v=Trinidad1">
 </head>
 <body>
 <dialog open id="welcome" aria-labelledby="welcome-title">
-  <img class="panorama" width="880" height="344" src="assets/lake.svg?v=Shore1" alt="Illustration of a boat flying the diver down flag between the bluffs at Lake Pueblo">
+  <img class="panorama" width="880" height="344" src="assets/lake.svg?v=Trinidad1" alt="A dive flag on Trinidad Lake, with the flat summit of Fishers Peak beyond the water">
   <div class="pad">
-    <small>Lake Pueblo, CO &nbsp; / &nbsp; <span id="edition-label">Shore 1</span></small>
+    <small>South Shore · Colorado &nbsp; / &nbsp; <span id="edition-label">Trinidad 1</span></small>
     <div class="welcome-heading">
-      <h1 id="welcome-title" tabindex="-1">Juniper Breaks</h1>
+      <h1 id="welcome-title" tabindex="-1">Trinidad Lake</h1>
       <button id="site-qr" type="button" aria-label="Enlarge dive site QR code" aria-haspopup="dialog" hidden></button>
     </div>
     <div id="hello">
-      <p class="plain-guide">Join the guided dive, explore the cove or read the plan.</p>
+      <p class="plain-guide">Join the guided dive, explore South Shore or read the plan.</p>
       <p class="teller" hidden><i class="pixel" aria-hidden="true"></i><span><strong>Hey, I’m Bubbles!</strong>Coming diving with us? I’ve got a favorite spot to show you before we meet at the lake.</span></p>
     </div>
     <div id="arrival" class="paper" hidden></div>
-    <a id="meet-pin" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.2714019,-104.7580870">📍 Lake parking · Picnic Road ↗</a>
+    <a id="meet-pin" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.1362093,-104.5615334">📍 South Shore pin · Google Maps ↗</a>
     <div id="pending">Waiting for the guide to load. No invitation has opened yet.</div>
     <div class="notice" id="link-error" hidden role="alert"></div>
     <form method="dialog" id="destinations">
@@ -47,7 +47,7 @@
 </script>
 <header id="site-header">
   <div class="masthead">
-  <button class="brand" id="home" aria-label="Juniper Breaks home"><img src="assets/flag.svg" alt=""><span>Juniper Breaks<small>Lake Pueblo, CO</small></span></button>
+  <button class="brand" id="home" aria-label="Trinidad Lake home"><img src="assets/flag.svg" alt=""><span>Trinidad Lake<small>South Shore, CO</small></span></button>
   <button id="header-qr" type="button" aria-label="Enlarge dive site QR code" aria-haspopup="dialog" hidden></button>
   </div>
   <nav aria-label="Workspace">
@@ -57,7 +57,7 @@
   </nav>
   <button id="received" hidden></button>
   <div class="row tools">
-    <button id="help" class="icon" data-i="Info" aria-label="About Juniper Breaks" title="About Juniper Breaks" aria-haspopup="dialog"></button>
+    <button id="help" class="icon" data-i="Info" aria-label="About Trinidad Lake" title="About Trinidad Lake" aria-haspopup="dialog"></button>
     <details id="settings">
       <summary aria-label="Settings"><span aria-hidden="true">⚙</span> Settings</summary>
       <div class="menu">
@@ -95,9 +95,9 @@
     </div>
     <section id="explore">
       <div id="drawer">
-        <button id="back" hidden class="icon" aria-label="Back to Cove guide"><span data-i="ArrowLeft"></span></button>
-        <button id="shelf" hidden class="icon" aria-label="Back to Cove guide"><span data-i="ArrowLeft"></span></button>
-        <h2 id="guide-heading" tabindex="-1">Cove guide</h2>
+        <button id="back" hidden class="icon" aria-label="Back to Shore guide"><span data-i="ArrowLeft"></span></button>
+        <button id="shelf" hidden class="icon" aria-label="Back to Shore guide"><span data-i="ArrowLeft"></span></button>
+        <h2 id="guide-heading" tabindex="-1">Shore guide</h2>
         <button id="fold" class="icon" aria-label="Close guide"><span data-i="X"></span></button>
       </div>
       <section id="places" aria-label="Map locations"><h3>Places</h3><div id="stops"></div></section>
@@ -110,9 +110,9 @@
           <h3>Field guide</h3>
           <div id="books" hidden>
             <button id="spot">Spotter’s guide</button>
-            <button id="tales">Cove history</button>
+            <button id="tales">Lake history</button>
           </div>
-          <button id="trip-open" hidden>Wreck hunt</button>
+          <button id="trip-open" hidden>Tree hunt</button>
           <button id="dive-log" hidden>Meet Wink and Bubbles</button>
         </section>
       </div>
@@ -122,7 +122,7 @@
           <div class="plate" aria-hidden="true"></div>
           <div id="memory" hidden>
           <div class="buddy-portrait">
-            <img id="buddies" width="1536" height="1024" src="assets/buddies.webp?v=Shore1" alt="Pip watches a crayfish from above.">
+            <img id="buddies" width="1536" height="1024" src="assets/buddies.webp?v=Trinidad1" alt="Pip watches a crayfish from above.">
             <canvas id="log-pair" hidden width="600" height="400" role="img" aria-label="Bubbles and Wink shine their lights on the crayfish."></canvas>
             <canvas id="log-wink" hidden width="600" height="400" aria-hidden="true"></canvas>
           </div>
@@ -163,7 +163,8 @@
         <article aria-live="polite">
           <small id="step"></small><h2 id="place"></h2>
           <button id="near-view" class="outline" hidden></button>
-          <a id="directions" hidden href="https://www.google.com/maps/dir/?api=1&amp;destination=38.2714019,-104.7580870" target="_blank" rel="noopener noreferrer">Directions to parking · Google Maps ↗</a>
+          <p class="fine" id="pin-access" hidden>Water can cover the pin. Park only where signs allow.</p>
+          <a id="directions" aria-describedby="pin-access" hidden href="https://www.google.com/maps/dir/?api=1&amp;destination=37.1362093,-104.5615334" target="_blank" rel="noopener noreferrer">South Shore pin · Google Maps ↗</a>
           <p class="plain-guide" id="storytext"></p>
           <p class="teller" hidden><canvas id="guide-face" width="144" height="168" aria-hidden="true"></canvas><span><strong id="speaker">Bubbles</strong><span id="bubble-line"></span></span></p>
         </article>
@@ -196,7 +197,7 @@
       <div id="composer" class="work-card">
         <label>Outing date · Mountain time<input id="date" type="date" required></label>
         <label>Meeting time · Mountain time<input type="time" id="time" required></label>
-        <label id="meeting">Meeting details<input id="meet" required autocomplete="off" maxlength="70" placeholder="Picnic Road pullout or the shop address"></label>
+        <label id="meeting">Meeting details<input id="meet" required autocomplete="off" maxlength="70" placeholder="Place name and address or South Shore pin"></label>
         <label class="check"><input type="checkbox" id="personalize"><span id="personal-label">Include a name and welcome</span></label>
         <div id="personal" hidden>
           <label>Display name<input id="host" maxlength="40" autocomplete="off"></label>
@@ -309,16 +310,17 @@
     </section>
     <div id="static-guide">
       <p>The interactive guide couldn’t open. Invitations need JavaScript.</p>
-      <p>Look for the pullout, the V-shaped inlet and the East Wall. The drawing shows the pickup upside down with the trailer folded over it.</p>
+      <p>Trinidad Lake State Park · South Shore, Colorado. The lake pin is 37.1362093, -104.5615334. Confirm parking, scuba access and today’s waterline with the park at 719-846-6951. Call 911 first in an emergency, then DAN at +1 919-684-9111.</p>
       <noscript>Scripts are off.</noscript>
     </div>
   </aside>
   <section id="viewer" aria-label="Cove map">
     <div id="stage">
       <div id="map"></div><div id="pins"></div>
-      <div id="fallback"><img src="assets/lake.svg?v=Shore1" alt=""><p id="scene-status" role="status">Opening the cove…</p></div>
+      <div id="fallback"><img src="assets/lake.svg?v=Trinidad1" alt=""><p id="scene-status" role="status">Opening South Shore…</p></div>
       <div class="row top-left controls">
-        <button class="icon" id="overview" aria-label="Return to cove overview" title="Return to cove overview" data-i="House"></button>
+        <button class="icon" id="overview" aria-label="Return to South Shore overview" title="Return to South Shore overview" data-i="House"></button>
+        <span id="route-key" hidden>Example swim</span>
         <span id="angle-note" role="status" hidden></span>
       </div>
       <div class="top-right controls">
@@ -340,8 +342,8 @@
               <label for="pool">Lake elevation</label>
               <output id="pool-value" for="pool"></output>
               <div id="pool-note" class="fine">Feet · NGVD 29</div>
-              <button id="photo-level" class="outline" aria-label="Compare lake elevation on Dec 20, 2026">Dec 20, 2026</button>
-              <button id="pool-reset" class="outline" aria-label="Reset lake elevation to Nov 11, 2026"><span data-i="RotateCcw"></span>Reset level</button>
+              <button id="photo-level" class="outline" aria-label="Compare lake elevation on Dec 25, 2026">Dec 25, 2026</button>
+              <button id="pool-reset" class="outline" aria-label="Reset lake elevation to the recreation pool"><span data-i="RotateCcw"></span>Reset level</button>
             </div>
             <input type="range" id="pool" aria-orientation="vertical" aria-describedby="pool-note">
           </div>
@@ -350,7 +352,7 @@
         </div>
       </div>
       <div class="controls orientation">
-        <button id="north" aria-label="Show north-up map of road and cove" title="Show north-up map of road and cove">
+        <button id="north" aria-label="Show north-up map of road and shore" title="Show north-up map of road and shore">
           <svg viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-opacity=".35" fill="none"/>
             <g id="needle">
@@ -367,13 +369,13 @@
     <div id="ocean">
       <span id="measure-keys" hidden>While measuring, use the arrows to move the cursor and Enter to mark a point. Escape finishes.</span>
       <output id="gauge" aria-live="off"></output>
-      <div class="dock"><button id="book" aria-expanded="false" aria-controls="explore">Cove guide</button><button id="dive" hidden>Free swim</button><button id="spans" hidden>Legs</button><button id="restart-measure" hidden><span data-i="RotateCcw"></span>Start over</button><button id="measure" aria-pressed="false" aria-describedby="measure-keys">Measure</button></div>
+      <div class="dock"><button id="book" aria-expanded="false" aria-controls="explore">Shore guide</button><button id="dive" hidden>Free swim</button><button id="spans" hidden>Legs</button><button id="restart-measure" hidden><span data-i="RotateCcw"></span>Start over</button><button id="measure" aria-pressed="false" aria-describedby="measure-keys">Measure</button></div>
     </div>
   </section>
 </main>
 <dialog id="outing-trip" aria-labelledby="trip-title">
   <div class="trip-bar">
-    <small>Juniper Breaks · <span id="trip-count"></span></small>
+    <small>Trinidad Lake · <span id="trip-count"></span></small>
     <button id="trip-sound" class="text" aria-pressed="false">Sound off</button>
     <button id="trip-exit" class="outline">Exit</button>
   </div>
@@ -403,12 +405,12 @@
     <button id="cue-next" class="primary">Next</button>
   </div>
 </dialog>
-<img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp?v=Shore1">
+<img id="diver-cels" hidden alt="" width="1024" height="944" src="assets/divers.webp?v=Trinidad1">
 <dialog id="definition" aria-labelledby="term-title"><div class="pad">
   <div class="row spaced"><h2 id="term-title"></h2><form method="dialog"><button class="icon" aria-label="Close definition" data-i="X" autofocus></button></form></div>
   <p id="meaning"></p>
 </div></dialog>
-<dialog id="cinema" aria-label="Explore Juniper Breaks">
+<dialog id="cinema" aria-label="Explore Trinidad Lake">
   <div id="vista"></div>
   <canvas id="foreground" aria-hidden="true"></canvas>
   <div id="instruments" hidden role="img">
@@ -429,7 +431,7 @@
     </article>
     <div id="rails"><button class="glass" id="prev-beat">‹ Back</button><button class="glass" id="exit-beat">Exit</button><button class="primary" id="advance">Next ›</button></div>
     <div id="swim-hud" hidden>
-      <p id="swim-tip">Hold to swim · Drag to steer</p>
+      <p id="swim-tip">Simulation · Hold to swim · Drag to steer</p>
       <p id="swim-warning" role="alert"></p>
       <div id="computer">
         <small>My dive</small>
@@ -451,7 +453,7 @@
     <h3>My position</h3>
     <canvas id="pocket-chart"></canvas>
     <p id="pocket-reading"></p>
-    <div class="atlas-bar"><button class="outline" id="reset-v"><span data-i="Locate"></span>Back to the V</button><button class="outline" id="find"><span data-i="Sparkles"></span>Surprise me</button></div>
+    <div class="atlas-bar"><button class="outline" id="reset-v"><span data-i="Locate"></span>Back to shore</button><button class="outline" id="find"><span data-i="Sparkles"></span>Surprise me</button></div>
     <label class="season">Season<select id="swim-season" aria-describedby="swim-band season-tip"></select></label>
     <div class="water-layer fine" id="swim-band" aria-live="polite"></div>
     <p class="fine">Hold to swim, drag to steer and release to stop. On a keyboard use W to swim and the arrow keys to steer. Your swim pauses here.</p>
@@ -459,7 +461,7 @@
   </div>
 </div></dialog>
 <dialog id="modal" aria-labelledby="title"><div class="pad">
-  <div class="row spaced"><small>Juniper Breaks</small><button class="icon" id="close" aria-label="Close" data-i="X"></button></div>
+  <div class="row spaced"><small>Trinidad Lake</small><button class="icon" id="close" aria-label="Close" data-i="X"></button></div>
   <h2 id="title"></h2>
   <div id="content"></div>
   <div id="edition-view" hidden>
@@ -473,42 +475,42 @@
   </div>
   <div id="modal-status" role="status"></div>
 </div></dialog>
-<script id="scene-modules" type="application/json">["grid","basin","terrain","geography","shore","conditions","lake","ledges","wreck","habitat","scenery","crew","journey","compass","lens","scene"]</script>
+<script id="scene-modules" type="application/json">["grid","basin","terrain","geography","shore","conditions","lake","ledges","snag","habitat","scenery","crew","journey","compass","lens","scene"]</script>
 <script src="vendor/qrcode.js"></script>
 <script defer src="vendor/jsQR.js"></script>
-<script src="src/buddy.js?v=Shore1"></script>
+<script src="src/buddy.js?v=Trinidad1"></script>
 <script src="vendor/icons.js"></script>
-<script src="src/outing.js?v=Shore1"></script>
-<script src="src/juniper.js?v=Shore1"></script>
-<script src="src/preferences.js?v=Shore1"></script>
-<script src="src/guide.js?v=Shore1"></script>
-<script src="src/world.js?v=Shore1"></script>
-<script src="src/session.js?v=Shore1"></script>
-<script src="src/site.js?v=Shore1"></script>
-<script src="src/sound.js"></script>
-<script src="src/pixels.js?v=Shore1"></script>
-<script src="src/adventure.js?v=Shore1"></script>
-<script src="src/atlas.js?v=Shore1"></script>
-<script src="src/gas.js?v=Shore1"></script>
-<script src="src/conditions.js?v=Shore1"></script>
-<script src="src/profile.js?v=Shore1"></script>
-<script src="src/cove.js?v=Shore1"></script>
-<script src="src/budget.js?v=Shore1"></script>
-<script src="src/scenario.js?v=Shore1"></script>
-<script src="src/itinerary.js?v=Shore1"></script>
-<script src="src/legs.js?v=Shore1"></script>
-<script src="src/nitrogen.js?v=Shore1"></script>
-<script src="src/limits.js?v=Shore1"></script>
-<script src="src/review.js?v=Shore1"></script>
-<script src="src/replay.js?v=Shore1"></script>
-<script src="src/comparison.js?v=Shore1"></script>
-<script src="src/team.js?v=Shore1"></script>
-<script src="src/estimates.js?v=Shore1"></script>
-<script src="src/calculators.js?v=Shore1"></script>
-<script src="src/planner.js?v=Shore1"></script>
-<script src="src/clearance.js?v=Shore1"></script>
-<script src="src/presenter.js?v=Shore1"></script>
-<script src="src/instrument.js?v=Shore1"></script>
-<script src="src/app.js?v=Shore1"></script>
+<script src="src/site.js?v=Trinidad1"></script>
+<script src="src/outing.js?v=Trinidad1"></script>
+<script src="src/trinidad.js?v=Trinidad1"></script>
+<script src="src/preferences.js?v=Trinidad1"></script>
+<script src="src/guide.js?v=Trinidad1"></script>
+<script src="src/world.js?v=Trinidad1"></script>
+<script src="src/session.js?v=Trinidad1"></script>
+<script src="src/sound.js?v=Trinidad1"></script>
+<script src="src/pixels.js?v=Trinidad1"></script>
+<script src="src/adventure.js?v=Trinidad1"></script>
+<script src="src/atlas.js?v=Trinidad1"></script>
+<script src="src/gas.js?v=Trinidad1"></script>
+<script src="src/conditions.js?v=Trinidad1"></script>
+<script src="src/profile.js?v=Trinidad1"></script>
+<script src="src/cove.js?v=Trinidad1"></script>
+<script src="src/budget.js?v=Trinidad1"></script>
+<script src="src/scenario.js?v=Trinidad1"></script>
+<script src="src/itinerary.js?v=Trinidad1"></script>
+<script src="src/legs.js?v=Trinidad1"></script>
+<script src="src/nitrogen.js?v=Trinidad1"></script>
+<script src="src/limits.js?v=Trinidad1"></script>
+<script src="src/review.js?v=Trinidad1"></script>
+<script src="src/replay.js?v=Trinidad1"></script>
+<script src="src/comparison.js?v=Trinidad1"></script>
+<script src="src/team.js?v=Trinidad1"></script>
+<script src="src/estimates.js?v=Trinidad1"></script>
+<script src="src/calculators.js?v=Trinidad1"></script>
+<script src="src/planner.js?v=Trinidad1"></script>
+<script src="src/clearance.js?v=Trinidad1"></script>
+<script src="src/presenter.js?v=Trinidad1"></script>
+<script src="src/instrument.js?v=Trinidad1"></script>
+<script src="src/app.js?v=Trinidad1"></script>
 </body>
 </html>

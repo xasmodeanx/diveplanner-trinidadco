@@ -6,7 +6,7 @@ globalThis.CoveCels = (() => {
   const surface = (wink) => (wink ? pose('entry') : [512, 0, 136, 172]);
   const signal = (stop) => [stop ? 768 : 512, 172, 256, 152];
   const ascent = (wink) => (wink ? [768, 344, 256, 152] : [648, 0, 256, 152]);
-  const guest = (key) => [256 * (key === 'tire' ? 1 : key === 'beam' ? 2 : 0), 344, 256, 256];
+  const guest = (key) => [256 * (key === 'branch' ? 1 : key === 'beam' ? 2 : 0), 344, 256, 256];
   const swim = (wink, col) => [128 * col, wink ? 772 : 600, 128, 172];
 
   // JB-058. Four intermediate kicks omit both thigh pockets on the sheet.
@@ -289,16 +289,16 @@ function createPixels(canvas, plain) {
   // not. Register the mask, rather than shrinking the fins to fit.
   function companion(key, wink) {
     const span = room - clearance;
-    const range = key === 'tire' ? 4 : key === 'axle' ? 13 : 5.6;
+    const range = key === 'branch' ? 4 : key === 'trunk' ? 13 : 5.6;
     const height = (focal * 4) / range;
-    const margin = key === 'axle' ? 0.27 : w > h ? 0.24 : 0.16;
+    const margin = key === 'trunk' ? 0.27 : w > h ? 0.24 : 0.16;
     const mask = wink ? w * (w > h ? 0.76 : 0.86) : w * margin;
     const x = mask + (wink ? 0.47 : -0.47) * height;
-    const y = clearance + span * (wink ? 0.34 : key === 'tire' ? 0.29 : 0.21) - height * 0.49;
+    const y = clearance + span * (wink ? 0.34 : key === 'branch' ? 0.29 : 0.21) - height * 0.49;
     return { x, y, height };
   }
   function cast(key, t, u, still, project) {
-    if (!CoveCels.ready || !room || (plain && key !== 'tire')) return;
+    if (!CoveCels.ready || !room || (plain && key !== 'branch')) return;
     const { frame, land, surface, signal, ascent, guest, swim } = CoveCels;
     const size = Math.min(w, room),
       mid = w / 2;
@@ -370,7 +370,7 @@ function createPixels(canvas, plain) {
     // Preserve the signaling hand. The light stays on the other glove.
     function profile(wink, cell, x, y, height) {
       const tilt =
-        key === 'tire' ? -0.18 : w > h && (key === 'loose' || key === 'buddy') ? 0.08 : wink ? 0.49 : 0.32;
+        key === 'branch' ? -0.18 : w > h && (key === 'loose' || key === 'buddy') ? 0.08 : wink ? 0.49 : 0.32;
       const [px, py] = CoveCels.litProfile(ctx, wink, cell, x, y, height, tilt);
       project(wink, px / w, py / h, wink ? -1 : 1, tilt, false);
     }
@@ -382,7 +382,7 @@ function createPixels(canvas, plain) {
     if (key === 'pass') {
       ahead(true, mid + size * 0.24, top + span * 0.06, focal * 0.44);
     }
-    if (!plain && ['tire', 'axle', 'loose', 'buddy'].includes(key)) {
+    if (!plain && ['branch', 'trunk', 'loose', 'buddy'].includes(key)) {
       const { x, y, height } = companion(key, false);
       profile(false, CoveCels.pose('bubblesWait'), x, y, height);
     }
@@ -459,7 +459,7 @@ function createPixels(canvas, plain) {
       profile(true, signal(true), mid + w * 0.175, Math.max(insetTop, room * 0.045), height);
       ctx.globalAlpha = 1;
     }
-    if (['okay', 'sun', 'tire'].includes(key)) {
+    if (['okay', 'sun', 'branch'].includes(key)) {
       frame(ctx, guest(key), mid + glove * 0.47, room + 9 - u * glove, glove);
     }
   }

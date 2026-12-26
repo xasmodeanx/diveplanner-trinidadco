@@ -40,10 +40,10 @@ async function check() {
     assert.equal((await bars()).length, 16);
     assert.equal(await text('phase'), 'Dive 2 · Cove');
     await shot('01');
-    // Round once for display. A seven-decimal intermediate rounds this down.
+    // Display control for the 30-minute South Shore profile at the synthetic 0.85 bar station.
     await select('gf', '100');
     await scrub(7);
-    assert.equal(await page.locator('#rows .row').nth(9).locator('span').last().textContent(), '0.679');
+    assert.equal(await page.locator('#rows .row').nth(9).locator('span').last().textContent(), '0.681');
     await select('gf', '85');
     await scrub(20);
     assert.match(await text('result'), /Research only · Excludes gas supply and oxygen exposure/);

@@ -68,7 +68,7 @@ async function open(t, { width = 320, height = 568, link = '', delay = false } =
         .then(() => 'missing')
         .catch(() => 'timeout'),
     ]),
-    base + 'src/ledges.js?v=Shore1',
+    base + 'src/ledges.js?v=Trinidad1',
   );
   if (!delay) {
     await page.waitForSelector('body.ready #map canvas');
@@ -77,12 +77,12 @@ async function open(t, { width = 320, height = 568, link = '', delay = false } =
   return { page, release: held.resolve };
 }
 
-// JB-L6. Isolate the contribution of the asphalt in the actual map camera.
+// JB-L6. Isolate the contribution of the gravel in the actual map camera.
 // Compare two renders of one still scene, then restore the public material.
-async function pavement(page) {
+async function gravel(page) {
   const pixels = await page.evaluate(() => {
     const { renderer, scene, camera } = window.mapFrame;
-    const mat = scene.getObjectByName('Parking bays').material;
+    const mat = scene.getObjectByName('South Shore road').material;
     const original = mat.map;
     const gl = renderer.getContext();
     function sample() {
@@ -107,7 +107,7 @@ async function pavement(page) {
       renderer.render(scene, camera);
     }
   });
-  assert.ok(pixels > 500, 'Pavement texture contributed to ' + pixels + ' pixels');
+  assert.ok(pixels > 500, 'Gravel texture contributed to ' + pixels + ' pixels');
 }
 
 async function photo(page, name) {
@@ -119,10 +119,10 @@ async function photo(page, name) {
   return page.screenshot({ path: join(CAPTURES, name + '.png') });
 }
 
-// The actual final pixels need to show a dark vertical joint flanked by
-// lighter stone, even at 320 px. Read the captured PNG in a separate canvas.
-// This detects a missing or badly misframed feature, not human recognition.
-async function split(page, png) {
+// The view from over the tree must show open sky, the warm, pale shore
+// and water in that order on narrow and rotated phones. Check the actual
+// screenshot, away from the compass, labels and modal controls.
+async function horizon(page, png) {
   const result = await page.evaluate(async (bytes) => {
     const image = await createImageBitmap(new Blob([Uint8Array.from(atob(bytes), (ch) => ch.charCodeAt(0))]));
     const canvas = document.createElement('canvas');
@@ -131,33 +131,32 @@ async function split(page, png) {
     const g = canvas.getContext('2d');
     g.drawImage(image, 0, 0);
     const rect = document.querySelector('#map canvas').getBoundingClientRect();
-    const x = Math.round(rect.left + rect.width / 2),
-      reach = Math.round(rect.height * 0.047);
-    const luma = (u, v) => {
-      const [r, g0, b] = g.getImageData(u, v, 1, 1).data;
-      return (r + g0 + b) / 3;
+    const data = g.getImageData(rect.left, rect.top, rect.width, rect.height);
+    const { width, height } = data;
+    const band = (start, end, warm) => {
+      let rows = 0;
+      for (let y = Math.round(start * height); y <= Math.round(end * height); y++) {
+        let count = 0;
+        for (let x = Math.floor(width * .29); x < width * .71; x++) {
+          const i = 4 * (x + width * y);
+          if ((data.data[i] - data.data[i + 2]) * (warm ? 1 : -1) > 20) count++;
+        }
+        if (count > width * .22) rows++;
+      }
+      return rows;
     };
-    let rows = 0,
-      dark = 0;
-    for (let v = Math.round(rect.top + rect.height * 0.421); v < rect.top + rect.height * 0.544; v++) {
-      const middle = Math.min(luma(x, v), luma(x - 1, v));
-      const sides = (luma(x + reach, v) + luma(x - reach, v)) / 2;
-      rows++;
-      if (middle < 104 && sides - middle > 27) dark++;
-    }
-    return { rows, dark };
+    return [band(.30, .43, false), band(.43, .56, true), band(.58, .70, false)];
   }, png.toString('base64'));
-  assert.ok(result.rows > 15 && result.dark / result.rows > 0.47, JSON.stringify(result));
-  console.log('Split contrast', result);
+  assert.ok(result.every(count => count >= 3), 'Sky, shore, water rows: ' + result.join(', '));
 }
 
 const place = (id) => '#stops [data-place=' + id + ']';
 async function qualification(page) {
   const text = await page.innerText('#finds');
-  assert.match(text, /surface above the pickup/i);
-  assert.match(text, /vertical (crack|split)/i);
-  assert.match(text, /north/i);
-  assert.match(text, /approximate/i);
+  assert.match(text, /Look south/i);
+  assert.match(text, /strip of gravel/i);
+  assert.match(text, /point is on your left/i);
+  assert.match(text, /water can cover it/i);
 }
 async function compare(page, option = '#photo-level') {
   await page.click('#layers');
@@ -173,11 +172,11 @@ async function mapLayer(page, id) {
 async function angle(page, id) {
   await page.click('#book');
   await page.click(place(id));
-  if (id === 'wreck') {
+  if (id === 'snag') {
     await qualification(page);
     const button = page.getByRole('button', { name: 'Look ashore from the surface' });
-    assert.equal(await button.getAttribute('aria-describedby'), 'split-note');
-    assert.equal(await page.locator('#split-note').count(), 1);
+    assert.equal(await button.getAttribute('aria-describedby'), 'shore-view-note');
+    assert.equal(await page.locator('#shore-view-note').count(), 1);
     await button.focus();
     await photo(page, 'entry-' + page.viewportSize().width + '-' + (await page.inputValue('#pool')));
     await button.press('Enter');
@@ -191,10 +190,10 @@ async function back(page, id) {
   assert.ok(await page.isHidden('#angle-note'));
   await page.click('#back');
   assert.ok(await page.isVisible(place(id) + ':focus'));
-  if (id === 'wreck') {
+  if (id === 'snag') {
     await page.click(place('parking'));
     assert.equal(await page.getAttribute('#near-view', 'aria-describedby'), null);
-    assert.equal(await page.locator('#split-note').count(), 0);
+    assert.equal(await page.locator('#shore-view-note').count(), 0);
     await page.click('#back');
   }
   await page.click('#fold');
@@ -203,7 +202,7 @@ async function back(page, id) {
 test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers and return on a small phone', async (t) => {
   const { page: p } = await open(t);
   await p.click('#enter');
-  assert.equal(await p.inputValue('#pool'), '4857.83');
+  assert.equal(await p.inputValue('#pool'), '6177.53');
   assert.equal(await p.getAttribute('#book', 'aria-expanded'), 'false');
   assert.equal(await p.locator('#stops [data-place]').count(), 7);
   await p.evaluate(() => {
@@ -214,14 +213,14 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
   });
   const depth = await p.inputValue('#depth');
   await compare(p);
-  assert.equal(await p.inputValue('#pool'), '4861.07');
-  assert.equal(await p.innerText('#pool-badge'), 'Dec 20, 2026 preview · 4861.07 ft');
+  assert.equal(await p.inputValue('#pool'), '6181.32');
+  assert.equal(await p.innerText('#pool-badge'), 'Dec 25, 2026 preview · 6181.32 ft');
   for (const [id, subject] of [
-    ['parking', 'Picnic Road pullout'],
-    ['inlet', 'The V from the lake'],
-    ['bluff', 'Cliff from the lake'],
-    ['wall', 'Underwater wall'],
-    ['wreck', 'Above the pickup'],
+    ['parking', 'South Shore pin'],
+    ['inlet', 'Shore from the lake'],
+    ['bluff', 'Point from the lake'],
+    ['wall', 'Shale shelf'],
+    ['snag', 'Above the tree'],
   ]) {
     await angle(p, id);
     assert.equal(await p.innerText('#angle-note'), subject + ' · Model');
@@ -237,25 +236,25 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       }),
       'Readouts clear the compass and historical level at ' + id,
     );
-    if (id === 'parking') await pavement(p);
+    if (id === 'parking') await gravel(p);
     if (id === 'inlet') {
       await p.click('#layers');
       await p.locator('#pool').press('Home');
       await p.click('#close-options');
-      assert.equal(await p.inputValue('#pool'), '4845');
+      assert.equal(await p.inputValue('#pool'), '6170');
       await photo(p, 'low-inlet');
       await compare(p);
     }
-    if (id === 'wreck') {
-      assert.match(await p.innerText('#gauge'), /^View N /);
-      await split(p, png);
+    if (id === 'snag') {
+      assert.match(await p.innerText('#gauge'), /^Model · View S /);
+      await horizon(p, png);
       await mapLayer(p, 'ledges');
       assert.match(await p.innerText('#angle-note'), /Shelves hidden/);
       await photo(p, 'bare-bank');
       await mapLayer(p, 'ledges');
-      await split(p, await photo(p, 'shelves-restored'));
+      await horizon(p, await photo(p, 'shelves-restored'));
       await p.setViewportSize({ width: 749, height: 375 });
-      await split(p, await photo(p, 'rotated'));
+      await horizon(p, await photo(p, 'rotated'));
       await p.setViewportSize({ width: 320, height: 568 });
       await p.click('#night');
       await photo(p, 'night');
@@ -265,7 +264,7 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
       await p.mouse.down();
       await p.mouse.move(x + width * 0.58, y + height / 2, { steps: 3 });
       await p.mouse.up();
-      assert.doesNotMatch(await p.innerText('#angle-note'), /Above the pickup/);
+      assert.doesNotMatch(await p.innerText('#angle-note'), /Above the tree/);
       await p.click('#book');
       await qualification(p);
       assert.match(await p.innerText('#bubble-line'), /moved the view/);
@@ -274,7 +273,7 @@ test('JB-025 JB-030 JB-032 JB-059 JB-144 JB-205 JB-L6 five viewpoints, layers an
     await back(p, id);
   }
   await compare(p, '#pool-reset');
-  assert.equal(await p.inputValue('#pool'), '4857.83');
+  assert.equal(await p.inputValue('#pool'), '6177.53');
   assert.equal(await p.inputValue('#depth'), depth);
   await p.click('#overview');
   assert.ok(await p.isHidden('#angle-note'));
@@ -286,13 +285,13 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await p.click('#enter');
   const original = await p.inputValue('#depth');
   await compare(p);
-  await angle(p, 'wreck');
+  await angle(p, 'wall');
   const canvas = p.locator('#map canvas');
   const { x, y, width, height } = await canvas.boundingBox();
   const center = { x: x + width / 2, y: y + height / 2 };
   const cdp = await p.context().newCDPSession(p);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
-  const hidden = 'Rock detail hidden. Pick a point on the surveyed slope.';
+  const hidden = 'Rock detail hidden. Pick a point on the modeled slope.';
   await p.getByText(hidden, { exact: true }).waitFor();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await photo(p, 'touch-measure');
@@ -302,28 +301,30 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await p.click('#measure');
   await p.click('#layers');
   await p.locator('#pool').press('End');
-  assert.equal(await p.inputValue('#pool'), '4870');
+  assert.equal(await p.inputValue('#pool'), '6190');
   await p.click('#close-options');
   await photo(p, 'high');
   await p.mouse.click(center.x, center.y, { button: 'right' });
   assert.equal(await p.innerText('#gauge'), hidden);
-  // At High the independent (-3, -24) survey control has 8.6 ft of
-  // water above it. Project the control through the 44-degree map lens.
-  const pitch = Math.atan2(71.4 - 65.1, 58);
-  const delta = Math.atan2(71.4 - 61.371, 61.5) - pitch;
-  const py = center.y + (height * 0.5 * Math.tan(delta)) / Math.tan((22 * Math.PI) / 180);
+  // The illustrated shelf camera is centered on (71, 25.007 + 3.2, -756).
+  // At High, look through the rock to the model control (71, 25.007, -756).
+  const range = Math.hypot(14, 17);
+  const pitch = Math.atan2(2.8, range);
+  const delta = Math.atan2(6, range) - pitch;
+  const zoom = Math.max(.43, Math.min(1, (width / height) * 1.52));
+  const py = center.y + (height * 0.5 * zoom * Math.tan(delta)) / Math.tan(22 * Math.PI / 180);
   await p.mouse.click(center.x, py);
-  assert.match(await p.innerText('#gauge'), /8\.[567] ft deep/);
+  assert.match(await p.innerText('#gauge'), /45\.0 ft deep/);
   await p.click('#spans');
-  assert.match(await p.innerText('#content'), /Last point · 8\.[567] ft deep/);
+  assert.match(await p.innerText('#content'), /Last point · 45\.0 ft deep/);
   await p.click('#close');
   assert.equal(await p.inputValue('#depth'), original);
   await p.click('#settings > summary');
   await p.click('#display-units');
   await p.keyboard.press('Escape');
-  await p.waitForFunction(() => document.querySelector('#gauge').textContent.includes('2.6 m deep'));
+  await p.waitForFunction(() => document.querySelector('#gauge').textContent.includes('13.7 m deep'));
   await photo(p, 'metric-measure');
-  // A bed zoom retires the surface viewpoint. Inspect after Done too,
+  // A bed zoom retires the shelf viewpoint. Inspect after Done too,
   // since measurement temporarily hides all angle labels with CSS.
   await p.click('#spans');
   await p.getByRole('button', { name: 'Zoom to this point' }).click();
@@ -332,15 +333,15 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await photo(p, 'after-bed-zoom');
   assert.ok(await p.isHidden('#angle-note'), 'Surface title survived a bed zoom');
   await p.click('#book');
-  assert.equal(await p.innerText('#near-view'), 'Look ashore from the surface');
+  assert.equal(await p.innerText('#near-view'), 'Look along the shelf');
   await p.locator('#near-view').press('Enter');
   assert.ok(await p.isVisible('#book:focus'));
   await p.click('#measure');
   await p.mouse.click(center.x, py);
-  assert.match(await p.innerText('#gauge'), /2\.6 m deep/);
+  assert.match(await p.innerText('#gauge'), /13\.7 m deep/);
   await p.click('#layers');
   await p.locator('#pool').press('Home');
-  assert.equal(await p.inputValue('#pool'), '4845');
+  assert.equal(await p.inputValue('#pool'), '6170');
   await p.click('#close-options');
   assert.ok(await p.isHidden('#tape'));
   assert.equal(await p.getAttribute('#measure', 'aria-pressed'), 'false');
@@ -349,7 +350,7 @@ test('JB-025 JB-059 JB-116 JB-117 touch and right-click wait for a fresh, unobsc
   await p.click('#book');
   await p.locator('#near-view').press('Enter');
   await p.locator('#back').press('Enter');
-  assert.ok(await p.isVisible(place('wreck') + ':focus'));
+  assert.ok(await p.isVisible(place('wall') + ':focus'));
 });
 
 for (const recover of [true, false])
@@ -366,7 +367,7 @@ for (const recover of [true, false])
           message: 'Practice meeting',
           meet,
           profile: {
-            altitude: ['4858', 'ft'],
+            altitude: ['6178', 'ft'],
             depth: ['45', 'ft'],
             duration: ['20', 'min'],
             oxygen: ['21', '%'],
@@ -392,7 +393,7 @@ for (const recover of [true, false])
       const check = async () => {
         assert.match(await p.innerText('#dossier'), /Revised shop/);
         assert.doesNotMatch(await p.innerText('#dossier'), /First meeting|Local draft only/);
-        assert.match(await p.innerText('#meet-pin'), /Lake parking/);
+        assert.match(await p.innerText('#meet-pin'), /South Shore pin · Google Maps/);
         assert.equal(await p.inputValue('#meet'), 'Local draft only');
         assert.equal(await p.getAttribute('#pro', 'aria-pressed'), 'false');
         assert.equal(await p.inputValue('#url'), '');
@@ -408,8 +409,8 @@ for (const recover of [true, false])
       await check();
       await p.click('#open-world');
       if (recover) {
-        await angle(p, 'wreck');
-        await split(p, await photo(p, 'late-success'));
+        await angle(p, 'snag');
+        await horizon(p, await photo(p, 'late-success'));
         const lost = await p.evaluate(() => {
           const canvas = document.querySelector('#map canvas');
           const ext = (canvas.getContext('webgl2') || canvas.getContext('webgl')).getExtension(
@@ -421,7 +422,7 @@ for (const recover of [true, false])
         assert.ok(lost);
         await p.waitForFunction(() => !document.body.classList.contains('ready'));
       } else {
-        await p.click(place('wreck'));
+        await p.click(place('snag'));
       }
       assert.ok(await p.isHidden('#near-view'));
       assert.ok(await p.isHidden('#angle-note'));
@@ -447,10 +448,10 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
     meet: 'Practice shop',
     host: '',
     message: '',
-    goal: 'Truck & trailer',
+    goal: 'Sunken tree',
     system: 'US',
     profile: {
-      altitude: ['4858', 'ft'],
+      altitude: ['6178', 'ft'],
       depth: ['45', 'ft'],
       duration: ['20', 'min'],
       oxygen: ['21', '%'],
@@ -529,7 +530,7 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       assert.ok(await p.isHidden('#received'));
       assert.ok(await p.isHidden('#visit'));
       assert.ok(await p.isHidden('#plan'));
-      assert.deepEqual(requests, variant === 'old reader' ? [base, base + '?v=Shore1'] : [base + query]);
+      assert.deepEqual(requests, variant === 'old reader' ? [base, base + '?v=Trinidad1'] : [base + query]);
       if (variant === 'old reader') {
         await p.screenshot({ path: join(CAPTURES, 'mixed-version.png') });
         restored = true;
@@ -540,10 +541,10 @@ test('JB-054 JB-188 a partial update can retry once before the guide opens', asy
       await p.waitForSelector('#arrival');
       assert.match(await p.innerText('#arrival'), /Practice shop/);
       assert.match(await p.innerText('#arrival'), /11:00 AM MT/);
-      assert.equal(await p.textContent('#edition-label'), 'Shore 1');
+      assert.equal(await p.textContent('#edition-label'), 'Trinidad 1');
       assert.equal(new URL(p.url()).hash, '');
-      const urls = [base, base + '?v=Shore1'];
-      if (restored) urls.push(base + '?v=Shore1');
+      const urls = [base, base + '?v=Trinidad1'];
+      if (restored) urls.push(base + '?v=Trinidad1');
       assert.deepEqual(requests, urls);
       await p.click('#visit');
       assert.match(await p.innerText('#dossier'), /Practice shop/);

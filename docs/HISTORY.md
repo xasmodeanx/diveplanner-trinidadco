@@ -1,6 +1,12 @@
-# Recovering earlier Juniper Breaks evidence
+# Trinidad Lake · Prior project evidence
+
+> Archive of the parent project through 862aa74. Locations, trials, URLs and release decisions below apply to that project. For current work use the [Trinidad engineering guide](engineering/index.md).
 
 Use [engineering](engineering/index.md) for current decisions and [assurance](engineering/VERIFICATION.md#assurance-by-obligation) for gaps. The links below freeze the original material at the Plan 4 production merge. Run historical exercises only with their corresponding application revision.
+
+## Last parent revision
+
+The fork preserves the [original register](https://github.com/xasmodeanx/diveplanner-trinidadco/blob/862aa74551da86f7d2a1ff5e0586e819c8754c17/docs/engineering/REQUIREMENTS.md), [original evidence](https://github.com/xasmodeanx/diveplanner-trinidadco/blob/862aa74551da86f7d2a1ff5e0586e819c8754c17/docs/engineering/VERIFICATION.md) and [shoreline record](https://github.com/xasmodeanx/diveplanner-trinidadco/blob/862aa74551da86f7d2a1ff5e0586e819c8754c17/docs/TERRAIN.md) at 862aa74. The following inventory predates that last parent revision.
 
 ## Inventory and disposition
 

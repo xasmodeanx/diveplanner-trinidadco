@@ -23,7 +23,7 @@ function showGasExamples(host, el, initialUnits) {
     [60, '60 ft'],
   ]);
   const surface = choose('surface', 'Air pressure', [
-    [0.85, 'Altitude'],
+    [Site.stationBar, 'Trinidad Lake'],
     [1.01325, 'Sea level'],
   ]);
   const mix = choose('mix', 'Breathing gas', [

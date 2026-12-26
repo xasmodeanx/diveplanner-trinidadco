@@ -33,7 +33,7 @@ test('JB-105 ZH-L16C matches 16 nitrogen pressures, required pressure, ceiling, 
   );
   for (const {
     input: [station, , , depth],
-    juniper: a,
+    trinidad: a,
     tengu: b,
   } of cases) {
     assert.equal(a.hold, b.hold);
@@ -44,7 +44,7 @@ test('JB-105 ZH-L16C matches 16 nitrogen pressures, required pressure, ceiling, 
     assert.equal(b.n2.length, 16);
     a.n2.forEach((v, i) => assert.ok(Math.abs(v - b.n2[i]) < 1e-9, 'T' + (i + 1)));
   }
-  assert.ok(cases[5].juniper.ceiling > 0);
+  assert.ok(cases[5].trinidad.ceiling > 0);
 });
 test('JB-106 the fixed examples stay out of recorded data even with an injected field', () => {
   const data = demo();

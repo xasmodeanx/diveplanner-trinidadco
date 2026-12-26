@@ -1,5 +1,5 @@
 // Original miniature props use four feet per local unit. Transform once at
-// each root and use the inverse mapping for all contact with the DEM.
+// each root and use the inverse mapping for all contact with the terrain.
 globalThis.createScenery = function createScenery(scene, grid, geography, basin) {
   const v = (...p) => new THREE.Vector3(...p),
     color = (n) => new THREE.Color(n);
@@ -13,10 +13,11 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
   const cliff = new THREE.Group();
   scene.add(cliff);
 
-  const ground = (x, z) => grid.surface(4 * x - 90, 4 * z - 20) / 4;
+  const { x: gx, z: gz } = Site.garden;
+  const ground = (x, z) => grid.surface(4 * x + gx, 4 * z + gz - 32) / 4;
   for (const group of [siteGroup, boats]) {
     group.scale.setScalar(4);
-    group.position.set(-90, 0, -20);
+    group.position.set(gx, 0, gz - 32);
   }
   function buildBoatsAndBoulders() {
     boat1Group = new THREE.Group();
@@ -143,7 +144,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     reverse.position.z = -0.008;
     float.add(buoy, mast, flag, stripe, reverse);
     float.name = 'Dive flag';
-    float.position.set(-14.5, 0, 9.5);
+    float.position.set(0, 0, 8);
     boats.add(float);
     // Point and boat bystanders use the same pixel grid at all scales.
     function visitor(parent, x, y, z, shirt, scale) {
@@ -154,7 +155,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
       (parent === scene ? cliff : parent).add(sprite);
       let arm = -1;
       spectators.push((time, pool) => {
-        sprite.visible = parent !== scene || y > pool;
+        sprite.visible = parent !== scene || Site.pointExposed(pool + Site.level.origin);
         const wave = parent === scene ? Math.floor(1.5 + 1.46 * Math.sin(time * 3 + x)) : 0;
         if (arm === wave) return;
         arm = wave;
@@ -186,9 +187,9 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
       });
     }
     for (const [x, z, c] of [
-      [-50, -29, 0xff5b32],
-      [-45, -26, 0x12bace],
-      [-41, -27, 0xf6cc4f],
+      [99, -72, 0xff5b32],
+      [104, -74, 0x12bace],
+      [109, -71, 0xf6cc4f],
     ])
       visitor(scene, x, grid.surface(x, z), z, c, 1);
     visitor(boat1Group, -0.44, 0.59, 0.15, 0xff7151, 0.25);
@@ -220,9 +221,9 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     [
       [-8, -10, 0.9],
       [-6, -7, 1.4],
-      [-3, -4, 0.8],
-      [0, 0, 1.7],
-      [3, 3, 1.1],
+      [-7, -3, 0.8],
+      [-12, 2, 1.7],
+      [11, -4, 1.1],
       [6, 8, 2.1],
       [9, 11, 1.5],
       [11, 13, 1.9],
@@ -258,11 +259,9 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
         corridors.push({ x: p.x, z: p.z, width: width + 1.6 });
     }
     reserve(geography.road, 14);
-    reserve(
-      geography.bays.map(([, edge]) => edge),
-      26,
-    );
-    for (const path of geography.paths) reserve(path, 1.7);
+    reserve(geography.approachRoad, 15);
+    corridors.push({ ...geography.restroom, width: 17 });
+    for (const path of geography.paths) reserve(path, 6.5);
     function clear(x, z, r) {
       return !corridors.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (r + p.width) ** 2);
     }
@@ -371,8 +370,8 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     }
     for (const { x, z } of geography.trees) plant(x, z, 4 + random() * 3, true);
     for (let i = 0; i < 1150; i++) {
-      const x = -570 + random() * 664,
-        z = -453 + random() * 490;
+      const x = -510 + random() * 1050,
+        z = 35 + random() * 281;
       const patch = Math.sin(x * 0.045 + z * 0.022) + Math.cos(z * 0.077 - x * 0.039);
       if (patch > 0.38 || random() < 0.16) {
         const tall = patch > 0.64 && random() < 0.13;
@@ -387,22 +386,18 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
         grass(a, y, b, r, r * 1.35, r, [0xd6a451, 0xf1cc7f, 0xb19850][j % 3], 0, i);
       }
     }
-    // Small, single-crown silhouettes beyond the foreground. Draw after
-    // the original plants so the seeded placements around the V stay put.
+    // Smaller silhouettes on the far hillsides.
     if (!basin) return;
-    reserve([...geography.loop, geography.loop[0]], 15);
-    reserve(geography.approachRoad, 15);
-    corridors.push({ ...geography.restroom, width: 17 });
     const distant = batch(
-      'Distant junipers',
+      'Distant piñon and juniper',
       new THREE.IcosahedronGeometry(1, 0),
       new THREE.MeshLambertMaterial(),
       1150,
     );
     for (let i = 0; i < 1150; i++) {
-      const x = random() * 3150 - 1870,
-        z = random() * 2000 - 1720;
-      if (x > -575 && x < 105 && z > -462 && z < 47) continue;
+      const x = random() * 5380 - 2700,
+        z = random() * 4290 - 3100;
+      if (x > -510 && x < 540 && z > 35 && z < 320) continue;
       const y = basin.surface(x, z),
         r = 2.2 + random() * 4.8;
       if (y < 74 || !clear(x, z, r)) continue;
@@ -411,8 +406,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     }
   }
   plantBanks();
-  // JB-025, JB-119. A single leafless fork and a broken stump are visible
-  // above the gravel in the December views. All joints are in world feet.
+  // JB-025, JB-119. An illustrated driftwood fork near the group pin.
   // Branches use the same visibility and instancing as the other trees.
   function inletTree(x, z) {
     let seed = 2039;
@@ -452,7 +446,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
       new THREE.CylinderGeometry(.62, 1, 1, 5),
       new THREE.MeshLambertMaterial(), limbs.length,
     );
-    tree.name = 'Fork above the V';
+    tree.name = 'Driftwood at South Shore';
     const part = new THREE.Object3D();
     limbs.forEach(([start, finish, width, shade], i) => {
       part.position.lerpVectors(start, finish, .5);
@@ -465,7 +459,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     treesLayerGroup.add(tree);
     return tree;
   }
-  const fork = inletTree(-189, -110);
+  const fork = inletTree(-76, 62);
   buildBoatsAndBoulders();
   function solid(parent, geo, tint, x, y, z) {
     const obj = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: tint }));
@@ -481,7 +475,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
   const updateHabitat = createHabitat(THREE, scene, animals, grid);
   // The forked tail pivots at the narrow end of the body.
   const school = [];
-  function makeFish() {
+  function makeFish(walleye = false) {
     const fish = new THREE.Group(),
       fins = [];
     const body = new THREE.SphereGeometry(1, 24, 12);
@@ -493,7 +487,8 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
         z = pos.getZ(i);
       const width = 0.76 + 0.41 * x;
       pos.setXYZ(i, x, y * width * 0.38, z * width * 0.2);
-      const tint = color(0xe2dab5).lerp(color(0x4f5726), THREE.MathUtils.smoothstep(y, -0.75, 0.68));
+      const tint = color(walleye ? 0xf3e2bb : 0xe4ecdb)
+        .lerp(color(walleye ? 0x585b28 : 0x4b827e), THREE.MathUtils.smoothstep(y, -0.75, 0.68));
       tint.multiplyScalar(0.9 + 0.1 * Math.cos(x * 24));
       colors.push(tint.r, tint.g, tint.b);
     }
@@ -501,7 +496,7 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
     body.computeVertexNormals();
     fish.add(new THREE.Mesh(body, new THREE.MeshLambertMaterial({ vertexColors: true })));
     const finMat = new THREE.MeshLambertMaterial({
-      color: 0x947439,
+      color: walleye ? 0x917939 : 0xb4cda3,
       side: THREE.DoubleSide,
     });
     function fin(points) {
@@ -517,50 +512,75 @@ globalThis.createScenery = function createScenery(scene, grid, geography, basin)
       0, 0, 0, 0, 0, -0.086, 0, 0, 0, 0, -0.59, -0.37, 0,
     ]);
     tail.position.x = -0.91;
-    fin([0.39, 0.21, 0, -0.14, 0.49, 0, -0.39, 0.12, 0]);
+    if (walleye) {
+      // The tall spiny dorsal and shorter soft fin make the silhouette legible.
+      for (let k = 0; k < 7; k++) {
+        const a = .48 - k * .079, h = .41 + .18 * Math.sin(k * .46);
+        fin([a, .204, 0, a - .077, h, 0, a - .16, .196, 0]);
+      }
+      fin([-.15, .19, 0, -.36, .41, 0, -.59, .35, 0, -.15, .19, 0, -.59, .35, 0, -.63, .11, 0]);
+    } else fin([0.39, 0.21, 0, -0.14, 0.49, 0, -0.39, 0.12, 0]);
     for (const s of [-1, 1]) {
       fins.push(fin([0.43, 0, 0.12 * s, -0.08, -0.19, 0.45 * s, 0.04, -0.15, 0.11 * s]));
       oval(fish, 0xcaa64b, 0.7, 0.06, s * 0.13, 0.066, 0.068, 0.048);
       oval(fish, 0x101819, 0.71, 0.06, s * 0.16, 0.045, 0.046, 0.032);
     }
-    fish.scale.setScalar(0.53 + school.length * 0.013);
-    fish.name = 'School fish';
+    fish.scale.setScalar(walleye ? 1.07 : 0.43 + school.length * 0.013);
+    fish.name = walleye ? 'Walleye' : 'School fish';
     animals.add(fish);
-    school.push({ fish, tail, fins });
+    school.push({ fish, tail, fins, walleye });
   }
-  for (let i = 0; i < 8; i++) makeFish();
+  for (let i = 0; i < 15; i++) makeFish();
+  makeFish(true);
+  const fishHome = (p, rise) => v(p.x, grid.surface(p.x, p.z) + rise, p.z);
+  const walleyeHome = fishHome(Site.walleye, 1.43);
+  const treeHome = fishHome(Site.snag, 7.5);
+  const gardenHome = fishHome(Site.garden, 3.5);
+  function placeFlag({ x, z }) {
+    const float = boats.getObjectByName('Dive flag');
+    float.position.set((x - gx + 6) / 4, 0, (z - gz + 32) / 4);
+  }
   function update(time, pool, action = '', elapsed = 0, swimmer = null, still = false) {
     updateHabitat(time, action, elapsed, !!swimmer);
     boats.position.y = pool;
     const float = boats.getObjectByName('Dive flag');
     float.rotation.set(0.05 * Math.sin(time), -0.45 + 0.17 * Math.sin(time * 2), 0.07 * Math.cos(time * 2));
     spectators.forEach((update) => update(time, pool));
-    for (const [boat, angle] of [
-      [boat1Group, time * 0.036 - 0.63],
-      [jetSkiGroup, time * 0.036 + Math.PI - 0.63],
+    // Keep both wakes in open water alongside the model swim. The
+    // positions and radii here are site feet, before the miniature scale.
+    for (const [boat, angle, x, z, rx, rz] of [
+      [boat1Group, time * 0.034 - 0.55, 306, -640, 92, 133],
+      [jetSkiGroup, time * 0.029 + 2.43, -341, -823, 78, 146],
     ]) {
-      boat.position.set(51 * Math.sin(angle), 0, 39 - 7 * Math.cos(angle));
-      boat.rotation.y = -Math.atan2(7 * Math.sin(angle), 51 * Math.cos(angle));
+      boat.position.set((x + rx * Math.sin(angle) - gx) / 4, 0,
+        (z - rz * Math.cos(angle) - gz + 32) / 4);
+      boat.rotation.y = -Math.atan2(rz * Math.sin(angle), rx * Math.cos(angle));
     }
-    school.forEach(({ fish, tail, fins }, i) => {
-      fish.visible = !action;
-      const phase = time * 0.23 + ((i + 1) * Math.PI) / 4;
-      const wide = 6 + (i + 1) * 0.23;
-      fish.position.set(
-        -90 + wide * Math.sin(phase),
-        29.87 + i * 0.25 + 0.54 * Math.sin(phase * 2),
-        34 + 4.8 * Math.cos(phase),
-      );
+    school.forEach(({ fish, tail, fins, walleye }, i) => {
+      const amongBranches = i < 10;
+      const phase = time * .37 + (i % 5) * .36 + (i % 3) * .07;
+      const wide = 4.75 + i * .2;
+      if (walleye) {
+        fish.visible = !!swimmer || !action || action === 'loose' || action === 'buddy';
+        fish.position.copy(walleyeHome);
+        fish.position.y += .06 * Math.sin(time * 2.4);
+        fish.rotation.y = -.38 + .08 * Math.cos(time);
+      } else {
+        fish.visible = !action || (amongBranches && ['trunk', 'joke', 'circle', 'school'].includes(action));
+        fish.position.copy(amongBranches ? treeHome : gardenHome);
+        fish.position.add(v(wide * Math.sin(phase), (i % 5) * .56 + .35 * Math.sin(phase * 2),
+          4.55 * Math.cos(phase) + (i % 2) * .94));
+        fish.rotation.y = Math.atan2(4.55 * Math.sin(phase), wide * Math.cos(phase));
+      }
       // Recompute from the school path each frame so a passing swimmer leaves no drift.
       if (swimmer && !still) {
         const space = 1 - THREE.MathUtils.smoothstep(fish.position.distanceTo(swimmer), 1, 6);
         fish.position.y += space * (i % 2 ? 1.3 : -0.8);
         fish.position.z += space * (i % 2 ? -1.2 : 1.2);
       }
-      fish.rotation.y = Math.atan2(4.8 * Math.sin(phase), wide * Math.cos(phase));
       tail.rotation.y = Math.sin(time * 5.6 + i) * 0.47;
       fins.forEach((fin, j) => (fin.rotation.x = 0.28 * Math.sin(time * 4 + j)));
     });
   }
-  return { treesLayerGroup, fork, boats, animals, update, cliff, rocks: siteGroup };
+  return { treesLayerGroup, fork, boats, animals, walleyeHome, placeFlag, update, cliff, rocks: siteGroup };
 };

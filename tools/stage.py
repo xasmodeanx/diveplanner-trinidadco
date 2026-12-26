@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "index.html", "style.css", "LICENSE",
     *(f"src/{name}.js" for name in (
-        "adventure", "app", "buddy", "preferences", "basin", "conditions", "juniper", "guide", "instrument", "world", "atlas", "compass", "lens", "pixels", "sound", "crew", "field", "geography", "grid", "habitat", "journey", "lake",
+        "adventure", "app", "buddy", "preferences", "basin", "conditions", "trinidad", "guide", "instrument", "world", "atlas", "compass", "lens", "pixels", "sound", "crew", "field", "geography", "grid", "habitat", "journey", "lake",
         "estimates", "calculators", "nitrogen", "limits", "review", "itinerary", "legs", "budget", "scenario", "outing", "team", "profile", "cove", "replay", "gas", "comparison", "planner", "clearance", "presenter", "scene", "scenery", "session", "shore", "site", "terrain",
-        "ledges", "wreck",
+        "ledges", "snag",
     )),
     "assets/divers.webp", "assets/buddies.webp", "assets/bubbles.webp", "assets/field.svg",
     "assets/flag.svg", "assets/lake.svg",
@@ -47,7 +47,7 @@ def stage(folder, check):
     # JB-086. Fixed synthetic generator only. The build accepts no log path.
     files["site/compare.html"] = subprocess.check_output(
         ["node", str(ROOT / "tools" / "compare.cjs")],
-        cwd=ROOT, stdin=subprocess.DEVNULL, env={"PATH": os.environ["PATH"]},
+        cwd=ROOT, stdin=subprocess.DEVNULL, env={key: os.environ[key] for key in ("PATH", "SystemRoot") if key in os.environ},
     )
     # JB-124. Production Pages serves the checked-in root without a Node build.
     if files["site/compare.html"] != (ROOT / "compare.html").read_bytes():

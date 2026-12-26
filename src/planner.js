@@ -98,7 +98,9 @@ const ProPlanner = (() => {
       if (ambient) {
         ambient.add(new Option('Choose pressure', ''));
         ambient.add(new Option('1 atm · 1.01325 bar', '1.01325'));
-        ambient.add(new Option('Altitude · 0.85 bar', '0.85'));
+        ambient.add(new Option('Trinidad · ' + Site.stationBar + ' bar', String(Site.stationBar)));
+        // Historical SAC references belong to the rate, never to the planned dive.
+        ambient.add(new Option('Other log · 0.85 bar', '0.85'));
         ambient.parentElement.className = 'sac-source';
       }
       const fields = {

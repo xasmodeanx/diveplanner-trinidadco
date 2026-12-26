@@ -5,7 +5,7 @@ function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
   el('h3', 'Shape the swim', form);
   el(
     'p',
-    'Minutes for each leg, from descent to surface. The line follows the cove. You set the depths independently of the lakebed.',
+    'Enter minutes for each leg, from descent to surface. The line shows an example swim. Your depths are independent of the illustrated lakebed.',
     form,
     'fine',
   );
@@ -22,7 +22,7 @@ function buildLegs(parent, el, si, update, initial = Itinerary.sample) {
       return input;
     });
   const grid = el('div', '', form, 'trial-grid');
-  const controls = ['Wall', 'Truck', 'Stop'].map((title, i) => {
+  const controls = ['Outbound', 'Bottom', 'Stop'].map((title, i) => {
     const label = el('label', '', grid),
       name = el('span', '', label),
       input = el('input', '', label);

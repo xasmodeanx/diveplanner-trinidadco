@@ -38,7 +38,7 @@ function examples() {
   return references(readFileSync(join(__dirname, 'engine.ndjson'))).map(({ input, ...tengu }) => ({
     input,
     tengu,
-    juniper: project(input),
+    trinidad: project(input),
   }));
 }
 module.exports = { examples, references };

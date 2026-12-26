@@ -108,9 +108,9 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     'Profile',
     'route',
     [
-      ...(hasCove ? [['cove', 'Cove']] : []),
+      ...(hasCove ? [['cove', 'South Shore']] : []),
       ...(editable ? [['custom', 'Edit swim']] : []),
-      ['wall', 'Wall'],
+      ['wall', 'Shelf'],
       ['45', '45 ft'],
       ['60', '60 ft'],
     ],
@@ -146,7 +146,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
   ]);
   season.value = '6';
   const surface = choose('Surface pressure · bar absolute', 'station', [
-    [0.85, '0.85 · Altitude'],
+    [Site.stationBar, Site.stationBar + ' · Trinidad Lake'],
     [1.01325, '1.01325 · Sea level'],
   ]);
   surface.parentElement.style.gridColumn = '1 / -1';
@@ -207,7 +207,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     const useDraft = runtime.value === 'draft';
     runtime.parentElement.hidden = !cove;
     timing.hidden = !cove;
-    let note = 'Descent to surface · 5 min around the truck and a 3 min stop included.';
+    let note = 'Descent to surface · 5 min around the tree and a 3 min stop included.';
     if (team) {
       if (useDraft) note += ' Only time comes from your plan. Depth and mix follow the example.';
       else if (fromDraft) note += ' Choose Plan under Total time for ' + draftMinutes + ' min.';
@@ -240,10 +240,10 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     if (transfer && custom) {
       transfer.hidden = false;
       details.replaceChildren();
-      el('h3', 'Truck & trailer', details);
+      el('h3', 'Sunken tree', details);
       el(
         'p',
-        'Use this swim, time, depth limit and mix in your plan. Your pressure entries stay the same.',
+        'Apply this timing, depth limit and mix. Your pressure entries stay the same. The replay cannot verify the route or available depth.',
         details,
       );
       el(
@@ -283,11 +283,11 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
       route.value === 'wall'
         ? [
             'Descent',
-            'Along the wall',
+            'Along the shelf',
             'Down the slope',
             'At the bottom',
             'Up the slope',
-            'Return along wall',
+            'Return along shelf',
             'Rise to stop',
             'Safety stop',
             'Final ascent',
@@ -341,7 +341,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
     if (cove)
       el(
         'p',
-        'The swim follows the cove at the reference lake level. Five minutes take you around the truck. Changing total time changes the pace along the wall. Entry, the circuit, the stop and final ascent keep their timing.',
+        'The example follows the illustrated route at the recreation pool. Five minutes take you around the tree. Changing total time changes the pace along the shelf. Entry, the circuit, the stop and final ascent keep their timing.',
         assumptions,
       );
     if (team)
@@ -468,7 +468,7 @@ function showDiveReplay(host, el, system, team, draftMinutes, draft) {
 }
 
 // JB-079. The route and amber marker share local coordinates with the atlas.
-// The backdrop is optional. A missing survey leaves the complete line drawing.
+// The backdrop is optional. Missing relief leaves the complete line drawing.
 function replayTrack(el, board) {
   const frame = el('div', '', board, 'replay-map');
   frame.setAttribute('aria-hidden', 'true');
@@ -476,7 +476,7 @@ function replayTrack(el, board) {
   canvas.width = 720;
   canvas.height = 320;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '-190 -25 240 106.666667');
+  svg.setAttribute('viewBox', '0 0 240 106.666667');
   frame.append(svg);
   function shape(tag, attrs, text = '') {
     const node = document.createElementNS(svg.namespaceURI, tag);
@@ -503,13 +503,14 @@ function replayTrack(el, board) {
   function set(track) {
     frame.hidden = !track;
     if (!track) return;
-    const path = 'M' + track.map((p) => p.x + ',' + p.z).join(' L');
+    const path = 'M' + track.map((p) => Site.replay.point(p).join(',')).join(' L');
     for (const n of [line, border]) n.setAttribute('d', path);
     if (!labels.childElementCount) {
       for (const [x, y, title] of [
-        [-145, -7, 'The V'],
-        [-46, 15, 'East wall'],
-        [Site.wreck.x, Site.wreck.z + 3, 'Truck'],
+        [9, 30, 'South Shore'],
+        [153, 89, 'Shale shelf'],
+        [211, 51, 'Tree'],
+        [214, 13, 'N →'],
       ]) {
         const text = shape(
           'text',
@@ -523,17 +524,12 @@ function replayTrack(el, board) {
             'paint-order': 'stroke',
             'font-size': 9,
             'font-weight': 700,
-            'text-anchor': title === 'The V' ? 'start' : 'middle',
+            'text-anchor': title === 'South Shore' ? 'start' : 'middle',
           },
           title,
         );
         labels.append(text);
       }
-    }
-    if (globalThis.JuniperGeography) {
-      // Rotate the two layers together around their common centre.
-      const north = 'rotate(' + -JuniperGeography.north + 'rad) scale(1.02)';
-      canvas.style.transform = svg.style.transform = north;
     }
     if (!canvas.dataset.ready && globalThis.CoveAtlas) {
       try {
@@ -544,7 +540,8 @@ function replayTrack(el, board) {
       }
     }
   }
-  function move({ x, z }) {
+  function move(point) {
+    const [x, z] = Site.replay.point(point);
     marker.setAttribute('cx', x);
     marker.setAttribute('cy', z);
   }

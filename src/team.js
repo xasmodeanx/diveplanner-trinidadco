@@ -2,6 +2,7 @@
 // explicit replay time. No invitation, storage or browser state here.
 const TeamPrep = ((engine) => {
   'use strict';
+  const localStation = typeof module !== 'undefined' ? require('./site.js').stationBar : Site.stationBar;
   // Named examples, never inferred from a custom label. Free gas at 1 atm.
   const models = {
     AL80: { model: 'Catalina S80', ratedFt3: 77.4, ratedPsi: 3000 },
@@ -55,7 +56,7 @@ const TeamPrep = ((engine) => {
     if (!pressure && !['L/min', 'ft³/min'].includes(basis)) return error('basis', 'Choose the rate units.');
     if (pressure && (!source || source.tank !== signature(row) || source.basis !== basis))
       return error('amount', 'Clear the old SAC and enter a rate for this cylinder.');
-    if (pressure && (!['1.01325', '0.85'].includes(reference) || source.reference !== reference))
+    if (pressure && (!['1.01325', String(localStation), '0.85'].includes(reference) || source.reference !== reference))
       return error('reference', 'Choose the surface pressure used for this SAC.');
     const rate = pressure
       ? {

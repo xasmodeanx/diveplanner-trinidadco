@@ -1,11 +1,12 @@
 // Close-up models share the terrain's local feet. Loose finds rest on
-// the rendered surface and leave survey elevations unchanged.
+// the rendered surface and leave model elevations unchanged.
 globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
   const v = (...a) => new T.Vector3(...a),
     color = (n) => new T.Color(n);
   const { sin, cos, PI } = Math,
     tau = 2 * PI;
   const ground = grid.surface;
+  const { x: gx, z: gz } = Site.garden;
   const root = new T.Group();
   scene.add(root);
   function group(parent, x = 0, y = 0, z = 0) {
@@ -131,76 +132,6 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
     );
     parent.add(mesh);
   }
-  // JB-L2. A loose casing on the way home, separate from the pickup's wheels.
-  // Cross-section in radial/axial feet. The axle points out from the wall.
-  const rubber = batch(root, matte);
-  const section = [
-    [0.76, -0.28],
-    [0.73, -0.33],
-    [0.76, -0.38],
-    [0.88, -0.41],
-    [1.09, -0.43],
-    [1.27, -0.38],
-    [1.33, -0.32],
-    [1.34, 0.32],
-    [1.27, 0.38],
-    [1.09, 0.43],
-    [0.88, 0.41],
-    [0.76, 0.38],
-    [0.73, 0.33],
-    [0.76, 0.28],
-    [1.12, 0.3],
-    [1.21, 0.23],
-    [1.21, -0.23],
-    [1.12, -0.3],
-    [0.76, -0.28],
-  ];
-  rubber.add(
-    new T.LatheGeometry(
-      section.map(([r, y]) => new T.Vector2(r, y)),
-      64,
-    ),
-    (x, y, z) =>
-      color(Math.abs(y) < 0.31 ? 0x151b18 : 0x2d322d).lerp(
-        color(0x645b43),
-        Math.max(0, z - 0.65) * (0.62 + 0.31 * sin(21 * x)),
-      ),
-    0,
-    0,
-    0,
-    PI / 2,
-  );
-  for (const s of [-1, 1]) {
-    rubber.ring(0x49473b, 0, 0, s * 0.397, 0.84, 0.021);
-    rubber.ring(0x222827, 0, 0, s * 0.414, 1.15, 0.016);
-  }
-  for (let k = 0; k < 44; k++) {
-    for (let lane = -1; lane <= 1; lane++) {
-      const a = (tau * (k + (lane ? 0.32 : 0))) / 44;
-      rubber.add(
-        new T.BoxGeometry(0.15, 0.093, 0.218),
-        k % 5 ? 0x353b37 : 0x47493c,
-        -sin(a) * 1.36,
-        cos(a) * 1.36,
-        lane * 0.232,
-        0,
-        lane * 0.24,
-        a,
-      );
-    }
-  }
-  const casing = rubber.finishMesh('Loose tire');
-  casing.rotation.x = (-25 * PI) / 180; // 65 degrees above horizontal
-  casing.position.set(-45, 0, 22.2);
-  const tread = casing.geometry.attributes.position;
-  const vertex = new T.Vector3();
-  let contact = -Infinity;
-  for (let i = 0; i < tread.count; i++) {
-    vertex.fromBufferAttribute(tread, i).applyEuler(casing.rotation).add(casing.position);
-    contact = Math.max(contact, ground(vertex.x, vertex.z) - vertex.y);
-  }
-  casing.position.y = contact - 0.085;
-  shade(root, casing.position.x, casing.position.z, 1.67, 1.39);
   const fish = group(animals);
   fish.name = 'Catfish';
   fish.scale.setScalar(0.64);
@@ -330,10 +261,10 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
   eyes.finishMesh('Catfish eyes');
   trunk.finishMesh('Mottled catfish');
   // The near bank runs uphill toward -Z. Seat the cluster in that bank.
-  const crab = group(root, -92, ground(-92, 35) + 0.088, 35);
+  const crab = group(root, gx - 2, ground(gx - 2, gz + 1) + 0.088, gz + 1);
   crab.rotation.set(0.555, 0, -0.05);
   const crawlShade = group(root);
-  shade(crawlShade, -92, 35, 0.265, 0.44);
+  shade(crawlShade, gx - 2, gz + 1, 0.265, 0.44);
   const carapace = batch(crab);
   const rust = (x, y, z, i) =>
     color(0xa33d19).lerp(
@@ -401,8 +332,8 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
   const bed = batch(root, matte);
   const shells = batch(root);
   for (let j = 0; j < 15; j++) {
-    const x = -92.53 + 0.426 * sin(2.4 * j) * (0.29 + 0.05 * j),
-      z = 35.11 + 0.299 * cos(j * 2.4) * (0.25 + 0.055 * j);
+    const x = gx - 2.53 + 0.426 * sin(2.4 * j) * (0.29 + 0.05 * j),
+      z = gz + 1.11 + 0.299 * cos(j * 2.4) * (0.25 + 0.055 * j);
     const y = ground(x, z);
     const size = 0.084 + 0.017 * sin(54 * j);
     const shell = skin(42, 40, (t, a) => {
@@ -431,7 +362,7 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
     );
     bed.oval(0x171f1f, x, y, z, size * 1.04, 0.008, size * 0.77, 0.556, 0, -0.05);
   }
-  shells.finishMesh('Black freshwater clams');
+  shells.finishMesh('Dark freshwater shells');
   // Angular rock shelves and scattered gravel break the uniform slope.
   const ledge = batch(root, matte);
   function stone(x, z, r, h, d, seed, target = bed) {
@@ -462,18 +393,18 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
       r = i < 2 ? 1.61 : 2.33 + i * 0.157,
       s = i < 2 ? 0.63 : 0.13 + 0.32 * Math.abs(sin(a * 8));
     if (r * sin(a) > 4 && Math.abs(r * cos(a)) < 1.6) continue;
-    stone(-90 + r * cos(a), 34 + r * sin(a), s, s * 0.92, s * 0.83, i);
+    stone(gx + r * cos(a), gz + r * sin(a), s, s * 0.92, s * 0.83, i);
   }
   for (let i = 0; i < 16; i++) {
-    const x = -112 + i * 1.57;
-    stone(x, 11.7, 2.14, 3.24 + 1.12 * cos(i * 1.5), 1.68, i, ledge);
-    stone(x + 0.42, 12.72, 0.78, 0.69, 0.82, 4 * i, ledge);
+    const x = gx - 22 + i * 1.57;
+    stone(x, gz - 22.3, 2.14, 3.24 + 1.12 * cos(i * 1.5), 1.68, i, ledge);
+    stone(x + 0.42, gz - 21.28, 0.78, 0.69, 0.82, 4 * i, ledge);
   }
   for (let i = 0; i < 560; i++) {
-    const x = -91 + 3.7 * sin(i * 297),
-      z = 36.5 + 3.2 * cos(i * 67.3),
+    const x = gx - 1 + 3.7 * sin(i * 297),
+      z = gz + 2.5 + 3.2 * cos(i * 67.3),
       r = 0.01 + 0.043 * (sin(i * 67) + 1) * 0.5;
-    if (Math.abs(x + 90) < 1.5 && Math.abs(z - 39) < 0.65) continue;
+    if (Math.abs(x - gx) < 1.5 && Math.abs(z - gz - 5) < 0.65) continue;
     bed.add(
       new T.IcosahedronGeometry(1, 0).scale(r, r * 0.51, r * 0.69),
       i % 3 === 0 ? 0x736c53 : 0x434738,
@@ -484,7 +415,7 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
       i,
     );
   }
-  const { x: tx, z: tz } = casing.position;
+  const { x: tx, z: tz } = Site.walleye;
   for (const [dx, dz, r] of [
     [-1.66, 0.3, 0.75],
     [0.48, -1.37, 0.72],
@@ -517,12 +448,12 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
   wall.visible = false;
   wall.material = rockFinish;
   // A cork grip, spinning reel and guides lead the eye across the return shot.
-  const finds = group(root, -90, ground(-90, 39) + 0.078, 39);
+  const finds = group(root, gx, ground(gx, gz + 5) + 0.078, gz + 5);
   finds.rotation.set(0.535, 0.19, 0.079);
   const litterShade = group(root);
-  shade(litterShade, -90, 39, 2.01, 0.24);
-  shade(litterShade, -90.85, 38.98, 0.36, 0.49);
-  shade(litterShade, -89.99, 39.52, 0.41, 0.28);
+  shade(litterShade, gx, gz + 5, 2.01, 0.24);
+  shade(litterShade, gx - .85, gz + 4.98, 0.36, 0.49);
+  shade(litterShade, gx + .01, gz + 5.52, 0.41, 0.28);
   const rod = batch(finds);
   rod.rod(0x44362d, [-1.45, 0, 0], [-0.61, 0, 0], 0.077, 0.047, 18);
   rod.rod(0xaa8052, [-1.4, 0, 0], [-0.67, 0, 0], 0.072, 0.054, 18);
@@ -605,7 +536,7 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
   }
   for (const u of [-0.67, 0.67]) fabric.rod(0xe2b967, [u, 0.138, -1.37], [u, 0.138, 0.48], 0.018);
   fabric.finishMesh('Overturned camp chair');
-  shade(litterShade, -89.89, 37.85, 1.03, 0.73);
+  shade(litterShade, gx + .11, gz + 3.85, 1.03, 0.73);
   // Rig motion is a pure function of the current beat and its elapsed seconds.
   // Returning to the map restores the shared wildlife and removes story props.
   return function update(time, action, elapsed, swimming) {
@@ -622,9 +553,9 @@ globalThis.createHabitat = function createHabitat(T, scene, animals, grid) {
     details.visible = action !== 'shadow';
     fish.visible = !action || ['shadow', 'fish', 'away'].includes(action);
     fish.position.set(
-      -90 + away * 1.36,
-      ground(-90, 34) + 0.28 + away * 0.81 + 0.017 * sin(time * 3),
-      34 - away * 1.05,
+      gx + away * 1.36,
+      ground(gx, gz) + 0.28 + away * 0.81 + 0.017 * sin(time * 3),
+      gz - away * 1.05,
     );
     fish.rotation.y = -0.23 + 0.04 * sin(time * 2) + away * 1.38;
     tail.rotation.y = 0.37 * sin(time * 3.8) + 0.21 * sin(away * 18);

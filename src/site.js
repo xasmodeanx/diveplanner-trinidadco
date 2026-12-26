@@ -1,17 +1,28 @@
 // Display coordinates in feet, east/up/south. No route or depth goes into a plan.
 const Site = (() => {
-  const level = Object.freeze({ min: 4845, max: 4870, reference: 4857.83, origin: 4800 });
-  const wreck = Object.freeze({ x: -2.5, z: 37.5 });
-  // Progress, x, y above local origin at reference pool, z. The camera
-  // rises and falls near the surface and stays fixed over the deeper bed.
+  // Feet NGVD 29. The recreation pool and a dated comparison are independent of the pin.
+  const level = Object.freeze({ min: 6170, max: 6190, reference: 6177.53, comparison: 6181.32, origin: 6120 });
+  // JB-144. Gravel tip at (105, -86) on the illustrated tile.
+  // Retire the waving group together when water reaches the point.
+  const pinExposed = pool => pool < level.origin + 57.97;
+  const pointExposed = pool => pool < level.origin + 58.236;
+  const altitudeFt = Math.round(level.reference);
+  // Standard atmosphere estimate, rounded to hundredths of a bar absolute. Never a live reading.
+  const stationBar = 0.81;
+  const snag = Object.freeze({ x: 38, z: -988 });
+  const garden = Object.freeze({ x: -90, z: -590 });
+  const walleye = Object.freeze({ x: 69, z: -768 });
+  const shelf = Object.freeze({ x: 71, z: -756 });
+  // Local feet. The route responds to the waterline in the shallows.
   const tilt = 0.395;
+  const arc = (a) => [snag.x + 19.5 * Math.cos(a), 16.1 + 2.9 * Math.sin(a + tilt), snag.z + 19.5 * Math.sin(a)];
   const knots = [
-    [0, -153, 53, -7],
-    [0.065, -144, 48, 12],
-    [0.14, -110, 37, 29],
-    [0.245, -67, 30, 43],
-    [0.312, -32, 24, 59],
-    [0.36, wreck.x, 23.46 - 10 * Math.cos(tilt), wreck.z + 19.5],
+    [0, -142, 53.53, -204],
+    [0.065, -134, 49.35, -477],
+    [0.14, -105, 37, -661],
+    [0.245, -52, 29, -789],
+    [0.312, -6, 22, -910],
+    [0.36, ...arc(Math.PI / 2)],
   ];
   // Travel the exact same curve home. The tilted circle follows the model slope.
   const circuitExtrema = Object.freeze([0.36, 0.5].map((t) => t + (0.28 * tilt) / (2 * Math.PI)));
@@ -19,7 +30,7 @@ const Site = (() => {
     if (t <= 0.36) return interpolate(t);
     if (t >= 0.64) return interpolate(1 - t);
     const a = Math.PI / 2 - (2 * Math.PI * (t - 0.36)) / 0.28;
-    return [wreck.x + 19.5 * Math.cos(a), 23.46 - 10 * Math.sin(a + tilt), wreck.z + 19.5 * Math.sin(a)];
+    return arc(a);
   }
   function facing(t, pool) {
     const start = position(Math.max(0, t - 0.009), pool);
@@ -28,12 +39,16 @@ const Site = (() => {
     // Look inward through the circuit. Turn back toward the inlet on departure.
     const [x, y, z] = position(t, pool);
     const blend = Math.min(1, Math.max(0, Math.min((t - 0.31) / 0.05, (0.69 - t) / 0.05)));
-    return dir.map((v, i) => v * (1 - blend) + [wreck.x - x, 10 - y, wreck.z - z][i] * 0.32 * blend);
+    return dir.map((v, i) => v * (1 - blend) + [snag.x - x, 10 - y, snag.z - z][i] * 0.32 * blend);
   }
   function position(t, pool = level.reference) {
     const point = route(t);
     const submergence = level.reference - level.origin - point[1];
-    point[1] += (pool - level.reference) * Math.max(0, Math.min(1, (30 - submergence) / 24));
+    const shallow = Math.max(0, Math.min(1, (30 - submergence) / 24));
+    const change = pool - level.reference;
+    point[1] += change * shallow;
+    // The exposed flat gets much wider at low water. Ease offshore with the shallows.
+    point[2] += (change < 0 ? 37 : 14) * change * shallow * shallow;
     return point;
   }
   function interpolate(t) {
@@ -56,63 +71,27 @@ const Site = (() => {
       );
     });
   }
+  // Landscape replay: north points right. Both layers and the cursor use
+  // this single transform (240 by 106 2/3 SVG units, 3 pixels per unit).
+  const replay = Object.freeze({
+    point: ({ x, z }) => [19 - z / 5, 62 + x / 5],
+    local: (u, v) => [(v / 3 - 62) * 5, (19 - u / 3) * 5],
+  });
   const stops = [
-    [
-      'Picnic Road',
-      'The pullout',
-      'The parking bays are on the lake side of the bend.',
-      'parking',
-      'CarFront',
-      'See the cars on the bend? Look downhill for the V.',
-    ],
-    [
-      'The V',
-      'Shore entry',
-      'The V moves as the lake rises and falls.',
-      'inlet',
-      'Waves',
-      'See where the two banks come together? I call that the V.',
-    ],
-    [
-      'The cliff',
-      'Rocky point east of the V',
-      'The rocky point east of the V rises above the water.',
-      'bluff',
-      'Mountain',
-      'See the folks waving on the point? That’s the landmark I remember from the water.',
-    ],
-    [
-      'Rock garden',
-      'Catfish and crayfish',
-      'The shadow between the boulders is a catfish.',
-      'rocks',
-      'Fish',
-      'Slow down a second. See those whiskers?',
-    ],
-    [
-      'The wreck',
-      'Pickup and trailer',
-      'The pickup is upside down with the trailer folded over it.',
-      'wreck',
-      'Truck',
-      'The truck’s upside down, with the trailer folded over the top!',
-    ],
-    [
-      'East wall',
-      'Submerged ledges',
-      'The submerged rock face drops into the cove below the point.',
-      'wall',
-      'Waves',
-      'See the ledges? We’re looking at the underwater side of the point.',
-    ],
-    [
-      'Restroom',
-      'West bend',
-      'Follow Picnic Road west from the pullout. The restroom is on the lake side of the bend.',
-      'restroom',
-      'House',
-      'From the pullout, follow the loop west. The restroom’s on the lake side of the bend.',
-    ],
+    ['South Shore', 'Lake pin', 'The pin stays put as the lake rises. At the starting level it’s near the waterline.',
+      'parking', 'MapPin', 'See the pale track beside the lake? Our pin is near the point.'],
+    ['Water’s edge', 'Shore entry', 'Here’s the waterline in this view. Check the actual entry and exit together on site.',
+      'inlet', 'Waves', 'Watch the waterline move when you change the lake level.'],
+    ['The point', 'Gravel spit', 'The narrow tip of land east of the pin separates two curves in the shore.',
+      'bluff', 'Mountain', 'Look for the folks waving on the point. How much of the gravel is above water?'],
+    ['Rock garden', 'Catfish and crayfish', 'A channel catfish rests in the shadows between the rocks.',
+      'rocks', 'Fish', 'Slow down a second. See those whiskers?'],
+    ['Sunken tree', 'A school in the branches', 'Look for a fork in the trunk. The tree is part of our story. Its location is imaginary.',
+      'snag', 'Trees', 'I count two branches. Wait a second. Is one of them swimming?'],
+    ['Shale shelf', 'Under the point', 'Follow the stripes in the rock down the slope. These layers are illustrated.',
+      'wall', 'Waves', 'Look how the pale ledges stand out against the dark shale.'],
+    ['Restroom', 'South Shore Trailhead', 'Colorado Trail Explorer lists bathrooms at South Shore Trailhead. Check seasonal access with the park.',
+      'restroom', 'House', 'The trailhead is inland, south of our lake pin.'],
   ];
   // JB-067. Distances in feet, playback in seconds. Locate the final
   // ascent on the unchanged route so its tangent remains well defined.
@@ -146,15 +125,15 @@ const Site = (() => {
     return { t: Math.min(1, t + Math.min(delta, maxTravel) / travelSeconds), elapsed };
   }
   const chapters = [
-    [0, 'The V'],
-    [0.085, 'Submerged ledges'],
+    [0, 'Off South Shore'],
+    [0.085, 'Shallows'],
     [0.166, 'Rock garden'],
-    [0.235, 'East wall'],
-    [0.335, 'The wreck'],
-    [0.415, 'Around the pickup'],
-    [0.641, 'Back along the wall'],
+    [0.235, 'Shale shelf'],
+    [0.335, 'Sunken tree'],
+    [0.415, 'Around the branches'],
+    [0.641, 'Back along the shelf'],
     [0.915, 'The shallows'],
-    [1, 'Back at the V'],
+    [1, 'Back at South Shore'],
   ];
   const chapter = (t) => chapters.filter((p) => p[0] <= t).at(-1)[1];
   // Artistic screen brightness for a murky day. Feet below the simulated
@@ -164,8 +143,17 @@ const Site = (() => {
     return Math.pow(1 - Math.min(60, Math.max(0, feet)) / 60, 1.25);
   }
   return {
+    id: 'trinidad-co',
+    stationBar,
+    altitudeFt,
+    pinExposed,
+    pointExposed,
     level,
-    wreck,
+    snag,
+    garden,
+    shelf,
+    walleye,
+    replay,
     position,
     facing,
     stops,

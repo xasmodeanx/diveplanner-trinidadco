@@ -1,14 +1,14 @@
 // Each entry names an existing camera and an illustration on the local sheet.
 // The caption is complete even when neither graphics path is available.
 const FieldBook = (() => {
-  const park = 'https://cpw.state.co.us/state-parks/lake-pueblo-state-park';
-  const reservoir = 'https://www.usbr.gov/gp/ecao/pueblo/pueblo.html';
+  const park = 'https://cpw.state.co.us/state-parks/trinidad-lake-state-park';
+  const reservoir = 'https://www.spa.usace.army.mil/Missions/Civil-Works/Recreation/Trinidad-Lake/';
   const spots = [
     {
       stop: 4,
       art: 0,
-      title: 'The upside-down pickup',
-      text: 'Look for the round tire against the rocks. The wheels face up, with the trailer folded over the pickup.',
+      title: 'A tree full of fish',
+      text: 'Look for a fork in the bare trunk. In our story a school of little fish slips between the branches.',
     },
     {
       stop: 3,
@@ -17,7 +17,7 @@ const FieldBook = (() => {
       text: 'Look for the long whiskers on either side of the mouth. The catfish rests between boulders.',
     },
     {
-      stop: 3,
+      stop: 5,
       art: 2,
       title: 'Two fins on a walleye',
       text: 'A walleye has two fins along its back. The front fin has stiff spines. The second is soft and fan-shaped.',
@@ -31,14 +31,14 @@ const FieldBook = (() => {
     {
       stop: 1,
       art: 4,
-      title: 'The moving V',
-      text: 'The banks meet in a V. As the water rises, the tip of the V moves toward Picnic Road.',
+      title: 'The moving shore',
+      text: 'Watch the narrow spit of gravel on the right. A higher lake can cover the tip and leave a smooth curve.',
     },
     {
       stop: 0,
       art: 5,
-      title: 'The bend in Picnic Road',
-      text: 'Picnic Road curves around the parking bays northwest of the inlet. The parking bays sit between the road and the lake.',
+      title: 'The South Shore track',
+      text: 'The pale track runs along the water. Check the signs and the shoreline before you park.',
     },
     {
       stop: 1,
@@ -49,49 +49,42 @@ const FieldBook = (() => {
   ];
   const stories = [
     {
-      stop: 2,
-      art: 4,
-      title: 'An older sea',
-      text: 'A sea once covered this part of Colorado. Its sediment became layers of rock. Pick a pale band on the bluff and follow it to the water.',
-      source: ['layers of rock', park],
+      stop: 2, art: 4, title: 'Two colors of rock',
+      text: 'Look for pale Trinidad sandstone and dark Pierre shale in the valley. The Purgatoire River cut through both. In the model, follow one pale band below the water.',
+      source: ['Pierre shale', park],
     },
     {
-      stop: 1,
-      art: 4,
-      title: 'Water from two slopes',
-      text: 'Pueblo Reservoir stores Arkansas River water. The Fryingpan–Arkansas Project also brings water here from across the Continental Divide.',
-      source: ['Fryingpan–Arkansas Project', reservoir],
+      stop: 1, art: 6, title: 'A river runs through it',
+      text: 'The lake holds water from the Purgatoire River. Trinidad Dam helps protect the city downstream from floods and stores water for irrigation.',
+      source: ['Trinidad Dam', reservoir],
     },
     {
-      stop: 2,
-      art: 5,
-      title: 'Before the lake',
-      text: 'In January 1974 the reservoir began filling. The town of Swallows once stood in this valley. Trains ran along the Arkansas River long before boats crossed the lake.',
-      source: ['Swallows', 'https://www.pueblowestmetro.us/322/History'],
+      stop: 0, art: 5, title: 'The streets of Sopris',
+      text: 'Before there was a lake, families lived here in the mining town of Sopris. The 1951 map shows streets, a school and a railroad where today you see the reservoir and its shores.',
+      source: ['1951 map', 'https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CO/24000/CO_Trinidad_401980_1951_24000_geo.pdf'],
     },
     {
-      stop: 4,
-      art: 0,
-      title: 'The mystery of the pickup',
-      text: 'An upside-down pickup and a folded trailer lie together on the slope below the point. When did they end up here, and how? Both questions remain open.',
+      stop: 4, art: 0, title: 'A hiding place',
+      text: 'Fish use cover to hide. The park lists a deep fish habitat farther west along South Shore. The tree you see here is part of our story.',
+      source: ['fish habitat', park + '/trinidad-lake-state-park-park-highlights'],
     },
   ];
   const buddies = [
     {
       stop: 0, portrait: 'offer', title: 'An invitation in October',
-      text: 'Bubbles here. I was brand new to diving when my instructor Wink invited me to Pueblo. I was worried about the cold. I didn’t have a drysuit. Wink said, “If you wear a wetsuit, I’ll wear a wetsuit.”',
+      text: 'Bubbles here. I was brand new to diving when my instructor Wink invited me diving. I was worried about the cold. I didn’t have a drysuit. Wink said, “If you wear a wetsuit, I’ll wear a wetsuit.”',
     },
     {
       stop: 1, portrait: 'laugh', title: 'What I found out later',
       text: 'He always wears a wetsuit. He just wanted me to come diving.',
     },
     {
-      stop: 4, art: 6, title: 'Farther out than I thought',
-      text: 'A buddy marked the pickup with a buoy. I was already floating when I spotted it. I lined it up with the point on the bluff. Even from the water, it looked a long way out. Some days I miss the truck completely.',
+      stop: 4, art: 0, title: 'The classroom',
+      text: 'Wink says there’s a school in that tree. I’m looking for a door. Then the whole school swims out.',
     },
     {
       stop: 3, light: true, title: 'A night dive in broad daylight',
-      text: 'On murky days at Pueblo, I’ve seen twilight at 45 feet. Too dark to read. By 60 feet it was pitch black. I joke that I got a day dive and a night dive in one.',
+      text: 'Try Lake water in the model. At 45 feet the light fades. By 60 feet I’m glad I brought my torch. A day dive and a night dive in one!',
     },
   ];
   return { spots, stories, buddies };
@@ -103,7 +96,7 @@ if (typeof module !== 'undefined') module.exports = FieldBook;
 function createFieldGuide(byId, visit, leave) {
   const books = {
     spot: ['Spotter’s guide', FieldBook.spots],
-    tales: ['Cove history', FieldBook.stories],
+    tales: ['Lake history', FieldBook.stories],
     'dive-log': ['Meet Wink and Bubbles', FieldBook.buddies],
   };
   const panel = byId('journal');
@@ -139,7 +132,7 @@ function createFieldGuide(byId, visit, leave) {
     byId('memory').className = entry.portrait || '';
     byId('twilight').hidden = !entry.light;
     byId('earlier').disabled = index === 0;
-    byId('later').textContent = index === pages.length - 1 ? 'Back to Cove guide' : 'Next';
+    byId('later').textContent = index === pages.length - 1 ? 'Back to Shore guide' : 'Next';
     visit(entry.stop, title);
     byId('subject').focus({ preventScroll: true });
   }

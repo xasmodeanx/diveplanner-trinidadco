@@ -1,12 +1,12 @@
-// JB-108. One cove itinerary expressed as seven durations (tenths of
+// JB-108. One South Shore itinerary expressed as seven durations (tenths of
 // minutes) then three depths (micrometres). Integer wire values keep unit
 // switches lossless. Units on the public proposal are still explicit.
 const Itinerary = (() => {
   'use strict';
   const names = [
-    'Descend at the V',
-    'Follow the wall',
-    'Circle the truck',
+    'Descend off shore',
+    'Swim out',
+    'Begin the bottom leg',
     'Turn for home',
     'Begin rising to the stop',
     'Stop',
@@ -16,7 +16,7 @@ const Itinerary = (() => {
   const sample = Object.freeze([20, 80, 50, 80, 20, 30, 20, 9144000, 13716000, 4572000]);
   // JB-113. Optional trusted configuration for a seven-leg out-and-back.
   // Four progress fractions locate the ends of the moving legs before the
-  // stop. The site supplies the stop itself. Invitations always use Juniper.
+  // stop. The site supplies the stop itself. Invitations always use Trinidad.
   const cove = { names, marks: [0.14, 0.36, 0.64, 0.86] };
   function describe(values, route = cove) {
     if (
@@ -36,17 +36,17 @@ const Itinerary = (() => {
     const total = durations.reduce((a, b) => a + b, 0);
     if (durations.some((v) => v < 1 || v > 600) || total > 1200)
       throw RangeError('Use 0.1–60 minutes per leg and up to 120 minutes total.');
-    const [wall, truck, stop] = values.slice(7);
-    if (stop < 1e6 || stop >= wall || wall > truck || truck > 4e7)
+    const [shelf, tree, stop] = values.slice(7);
+    if (stop < 1e6 || stop >= shelf || shelf > tree || tree > 4e7)
       throw RangeError(
-        'Keep the stop at least 1 m deep and shallower than the wall. The truck must be at least as deep as the wall, up to 40 m.',
+        'Keep the stop at least 1 m deep and shallower than the outbound leg. Use a bottom depth at least as deep as that leg, up to 40 m.',
       );
     let elapsed = 0;
-    const stages = [0, wall, truck, truck, wall, stop, stop, 0].map((micro, i) => {
+    const stages = [0, shelf, tree, tree, shelf, stop, stop, 0].map((micro, i) => {
       if (i) elapsed += durations[i - 1];
       return { name: route.names[i], min: elapsed / 10, m: micro / 1e6, kind: i === 5 ? 'hold' : undefined };
     });
-    return { stages, minutes: total / 10, maxM: truck / 1e6 };
+    return { stages, minutes: total / 10, maxM: tree / 1e6 };
   }
   // Timing and horizontal progress follow the same legs. Depth comes from
   // the guide, independent of illustrated terrain. No bottom clearance model.
@@ -56,7 +56,7 @@ const Itinerary = (() => {
     const stop = site.stopAt(pool);
     const marks = [0, ...route.marks, stop, stop, 1];
     if (!Number.isFinite(pool) || !Number.isFinite(stop) || !(stop > marks[4] && stop < 1))
-      throw RangeError('Cove route unavailable.');
+      throw RangeError('South Shore route unavailable.');
     const track = [];
     stages.forEach((p, i) => {
       const last = stages[i + 1],
@@ -95,7 +95,7 @@ const Itinerary = (() => {
     const value = m => system === 'SI' ? m : +(m / 0.3048).toFixed(6);
     const label = m => guest && m !== maxM ? guest.format(value(m)) : String(value(m));
     // Compare all distinct levels together. If a pair collapses or reverses,
-    // keep stage precision for this schedule, including both visits to the wall.
+    // keep stage precision for this schedule, including both visits to the shelf.
     const levels = [...new Set(stages.map(s => s.m))].sort((a, b) => a - b);
     const compact = guest && levels.every((m, i) => !i || +label(m) > +label(levels[i - 1]));
     return stages.map(({ min, m, name }, i) => {
@@ -117,6 +117,6 @@ const Itinerary = (() => {
       [elapsed, stage, depth].filter(Boolean).join(' · '),
     );
   }
-  return { sample, describe, compile, timeline, schedule };
+  return { destination: 'trinidad-co', sample, describe, compile, timeline, schedule };
 })();
 if (typeof module !== 'undefined') module.exports = Itinerary;

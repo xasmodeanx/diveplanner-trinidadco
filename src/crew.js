@@ -102,7 +102,7 @@ globalThis.createSwimPair = function createSwimPair(T, cels) {
       );
     });
   }
-  function project(camera, canvas, terrain, wreck, night) {
+  function project(camera, canvas, terrain, snag, night) {
     if (!overlay) return;
     const w = canvas.width,
       h = canvas.height;
@@ -123,7 +123,7 @@ globalThis.createSwimPair = function createSwimPair(T, cels) {
       const ray = point.clone().sub(eye),
         length = ray.length();
       ray.normalize();
-      if (wreck.visible && new T.Raycaster(eye, ray, 0, length).intersectObject(wreck, true).length) continue;
+      if (snag.visible && new T.Raycaster(eye, ray, 0, length).intersectObject(snag, true).length) continue;
       let hidden = false;
       for (let d = 1; d < length; d += 2) {
         if (eye.y + ray.y * d < terrain(eye.x + ray.x * d, eye.z + ray.z * d)) {

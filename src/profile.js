@@ -117,7 +117,7 @@ const DiveProfile = ((gas) => {
     if (
       !['wall', '45', '60'].includes(route) ||
       ![21, 32].includes(oxygen) ||
-      ![0.85, gas.atm].includes(stationBar)
+      !gas.stations.includes(stationBar)
     )
       throw new RangeError('Unknown replay');
     const feet = Number(route),

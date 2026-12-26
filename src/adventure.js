@@ -1,15 +1,15 @@
 // One reader-paced script. Each row names a shot, a map landmark, the speaker,
 // the line, the next action, an optional sound and a description for text mode.
 const CoveStory = [
-  ['meet', 0, 'Wink', 'Who’s ready to go diving?!', 'I’m in!', 'cheer', 'Wink waves from the parking lot.'],
+  ['meet', 0, 'Wink', 'Who’s ready to go diving?!', 'I’m in!', 'cheer', 'Wink waves beside Trinidad Lake.'],
   [
     'pair',
     0,
     'Bubbles',
-    'This is Wink. He’s the reason I love diving Pueblo.',
+    'This is Wink. He’s the reason I’m in a wetsuit on the South Shore of Trinidad Lake.',
     'Next',
     'hm',
-    'The two buddies get ready at the pullout.',
+    'The two buddies get ready beside the lake.',
   ],
   [
     'october',
@@ -25,19 +25,19 @@ const CoveStory = [
     'inlet',
     1,
     'Bubbles',
-    'See where the two banks come together? That’s the V.',
+    'See that thin strip of gravel? The lake pin stays put, but the shoreline moves.',
     'See the point',
     null,
-    'The two banks of the inlet form a V.',
+    'A strip of pale gravel runs along South Shore.',
   ],
   [
     'point',
     2,
     'Wink',
-    'See them waving? That’s the cliff just east of the V.',
-    'Into the V',
+    'See them waving? That little point sticks out just east of our pin.',
+    'To the shallows',
     null,
-    'Three people wave from the bluff.',
+    'Three people wave from the point.',
   ],
   [
     'float',
@@ -63,7 +63,7 @@ const CoveStory = [
     5,
     'Wink',
     'All three of us. Let’s go!',
-    'Along the wall',
+    'Along the shelf',
     'ok',
     'You return the signal with a black-gloved hand.',
   ],
@@ -71,16 +71,16 @@ const CoveStory = [
     'wall',
     5,
     'Bubbles',
-    'On my first dive here I could barely see a thing. We had to go slow and stay close.',
+    'See how the pale rock sits on top of the dark stuff? Keep an eye on those fins.',
     'Closer to the rocks',
     null,
-    'Your beam lights the rock wall beside the inlet.',
+    'Your beam picks out the edge of the shelf.',
   ],
   [
     'shells',
     3,
     'Bubbles',
-    'Those little black shells? Freshwater clams.',
+    'Look at all the little dark shells down there.',
     'Look closer',
     null,
     'Black shells cluster in the silt.',
@@ -126,9 +126,9 @@ const CoveStory = [
     5,
     'Wink',
     'See where the rock drops away?',
-    'Follow the wall',
+    'Follow the shelf',
     null,
-    'You pass a dark curve tucked against the rock on your left.',
+    'A small shape hides in the shadow of the shelf.',
   ],
   [
     'dim',
@@ -146,38 +146,38 @@ const CoveStory = [
     'Something catches the edge of your light.',
     'What’s that?',
     null,
-    'A curved shape breaks the outline of the rocks.',
+    'A forked shape stands out against the rocks.',
   ],
   [
-    'tire',
+    'branch',
     4,
     'Bubbles',
-    'Is that a tire?',
-    'Follow the axle',
+    'Is that a branch?',
+    'Follow the branch',
     null,
-    'You point at the wheel. Bubbles looks over.',
+    'You point at a fork in the wood. Bubbles looks over.',
   ],
-  ['axle', 4, 'Bubbles', 'Wait a minute. That’s a whole truck!', 'Next', 'fanfare', 'Four wheels face up.'],
-  ['joke', 4, 'Wink', 'Now THAT’S a parking job.', 'Take a closer look', null, 'The wheels are facing up.'],
+  ['trunk', 4, 'Bubbles', 'Wait a minute. That’s a whole tree!', 'Next', 'fanfare', 'The trunk rises out of the silt.'],
+  ['joke', 4, 'Wink', 'School’s in session.', 'Take a closer look', null, 'Small silver shapes flicker in the branches.'],
   [
-    'trailer',
+    'school',
     4,
     'Bubbles',
-    'And a trailer! It’s folded right over the truck.',
-    'Circle the wreck',
+    'Oh! A SCHOOL of fish!',
+    'Circle the tree',
     null,
-    'A second frame rests over the upside-down pickup.',
+    'A school of fish slips past the fork in the trunk.',
   ],
   [
     'circle',
     4,
     '',
-    'In the beam of your light, you can see the cab and the bed of the pickup.',
+    'Light catches the fish as they turn together between the branches.',
     'Head back',
     null,
-    'The light picks out the cab beneath the trailer.',
+    'The beam follows the fish around a bare tree.',
   ],
-  ['sweep', 5, '', 'A second light crosses yours and circles twice on the wall.', 'Turn around'],
+  ['sweep', 5, '', 'A second light crosses yours and circles twice on the shelf.', 'Turn around'],
   [
     'loose',
     5,
@@ -185,14 +185,14 @@ const CoveStory = [
     'How did I swim right past that?!',
     'Next',
     null,
-    'You and Bubbles dip back down. Wink shines his light on a loose tire leaning against the rock.',
+    'You and Bubbles dip back down. Wink shines his light on a walleye hovering beside the rock.',
   ],
   ['buddy', 5, 'Wink', 'Good thing you brought a buddy!', 'Look down the slope'],
   [
     'return',
     3,
     'Bubbles',
-    'The wind’s blown half the picnic area down here.',
+    'How’d a whole camp chair get down here?',
     'Visit our little friend',
     null,
     'A crushed can and an old fishing pole lie beside an overturned camp chair.',
@@ -202,7 +202,7 @@ const CoveStory = [
     3,
     'Wink',
     'This little guy still thinks he owns the place.',
-    'Back to the V',
+    'Back to shore',
     null,
     'The crayfish is still there.',
   ],
@@ -229,7 +229,7 @@ const CoveStory = [
     'oct',
     1,
     'Bubbles',
-    'You know, I almost didn’t come out here that first October.',
+    'You know, I almost skipped that first October dive.',
     'Next',
     'shore',
     'You surface with your buddies.',
@@ -240,9 +240,9 @@ const CoveStory = [
     1,
     'Bubbles',
     'Yeah. Good thing you did.',
-    'Explore the cove',
+    'Explore the shore',
     null,
-    'The cove comes into view from above.',
+    'The shore comes into view from above.',
   ],
 ];
 // JB-188. Adventure is the only public shortcut. Saved cameras are retired.
@@ -276,10 +276,10 @@ const divePhase = {
   pass: 'Bottom',
   dim: 'Bottom',
   beam: 'Bottom',
-  tire: 'Bottom',
-  axle: 'Bottom',
-  joke: 'The truck',
-  trailer: 'The truck',
+  branch: 'Bottom',
+  trunk: 'Bottom',
+  joke: 'The tree',
+  school: 'The tree',
   circle: 'The turn',
   sweep: 'Return',
   loose: 'Return',
@@ -296,22 +296,22 @@ const divePhase = {
 
 function createAdventure($, reduced, onLeave) {
   const neutral = {
-    meet: 'The parking bays are on the lake side of the bend in Picnic Road.',
-    wall: 'Your beam lights the east wall of the inlet.',
+    meet: 'Wink and Bubbles meet at Trinidad Lake.',
+    wall: 'Your beam lights the edge of the shale shelf.',
     shadow: 'Something stirs between two stones.',
     check: 'Two divers check in underwater.',
     okay: 'An OK signal.',
-    float: 'At the surface of the V.',
+    float: 'At the surface off South Shore.',
     sun: 'Sunlight filters through the ripples as you swim up.',
     sink: 'Your light cuts through the green as the water gets darker.',
     rise: 'The shoreline is getting closer.',
     dim: 'The light fades with depth.',
     beam: 'Something catches the edge of your light.',
-    loose: 'Back down the slope, a loose tire leans against the rock.',
-    tire: 'A tire rests on the slope.',
-    axle: 'An upside-down pickup comes into view.',
-    oct: 'Back in the inlet.',
-    end: 'The cove from above.',
+    loose: 'A walleye waits in the shade of the shelf.',
+    branch: 'A bare branch points out from the slope.',
+    trunk: 'A sunken tree comes into view.',
+    oct: 'Back at South Shore.',
+    end: 'The shore from above.',
   };
   const dialog = $('cinema'),
     sound = typeof createCoveSound === 'function' ? createCoveSound($) : null;
@@ -337,6 +337,20 @@ function createAdventure($, reduced, onLeave) {
   const canceled = () => !dialog.open;
   function dialogue() {
     const [key, , speaker, line, , , alt] = CoveStory[index];
+    if (key === 'inlet' && !Site.pinExposed($('pool').valueAsNumber)) {
+      return {
+        key, speaker, moon: false,
+        line: 'The lake pin stays put, but look how far the water’s come up!',
+        alt: 'In this view the lake covers the pin.',
+      };
+    }
+    if (key === 'point' && !Site.pointExposed($('pool').valueAsNumber)) {
+      return {
+        key, speaker, moon: false,
+        line: 'Where’s our little point gone? The lake is high enough to cover it!',
+        alt: 'Water covers the gravel point east of the pin.',
+      };
+    }
     if (key === 'hover') {
       const depth = $('display-units').value === 'SI' ? 'about 5 m' : Site.safety.feet + ' ft';
       const hold = 'We’ll stay at ' + depth + ' for ' + Site.safety.seconds / 60 + ' minutes.';
@@ -359,7 +373,7 @@ function createAdventure($, reduced, onLeave) {
     $('talker').textContent = voice;
     $('dive-phase').textContent = divePhase[key];
     $('face').hidden = !voice || !globalThis.CoveCels?.portrait($('face'), voice === 'Wink', key);
-    // Let the guest see the wreck in silence. Keep the description for audio
+    // Let the guest see the tree in silence. Keep the description for audio
     // and reading. Let Bubbles make the discovery before the fish is named.
     // The second lamp stops moving. Its unspeaking caption must still
     // explain the turn after resume or a change to reduced motion.
@@ -377,7 +391,7 @@ function createAdventure($, reduced, onLeave) {
     const next =
       (reduced.matches || !driver) && key === 'fish'
         ? 'Next'
-        : (reduced.matches || !driver) && key === 'trailer'
+        : (reduced.matches || !driver) && key === 'school'
           ? 'Another angle'
           : action;
     $('advance').textContent =

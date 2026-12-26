@@ -21,15 +21,17 @@
       <circle r="8" fill="#aaa790"/><circle r="4" fill="#284754"/>
     </g>
     <g id="shore">
-      <path fill="#84d9cf" d="M0 0h400v100H0z"/>
-      <circle fill="#fff1c8" cx="265" cy="30" r="19"/>
-      <path fill="#55969d" d="m0 40 36-19 78 11 54-16 54 26 61-7 81-20 36 8v54H0"/>
-      <path fill="url(#sand)" d="m0 8 70 7 30 21 69 5 14 9 67-2 150-19v51H0"/>
-      <path fill="#9c5743" d="m0 27 68 1 28 16 53 2 24 8 104 3 49-8 74-9v48H0"/>
-      <path fill="#efb86f" d="m0 34 81 6 54 13 89 9-111 8L0 55"/>
-      <path fill="url(#water)" d="m0 66 140-2 72-9 78 7 110-2v40H0z"/>
-      <path stroke="#a4ede0" stroke-width="2" fill="none" d="m0 66 140-2 72-9 78 7 110-2M208 84h42m-37 6h22M45 76h74m206-4h48"/>
+      <path fill="#87d4d4" d="M0 0h400v100H0z"/>
+      <circle fill="#fff1c8" cx="265" cy="28" r="19"/>
+      <path fill="#5b8492" d="M0 48l45-12 34 2 44-13 8-7 19-2 4-6 25-1 5 8 18 10 12-5 25 3 5 5 42 6 36 7 52-18 26 5v48H0Z"/>
+      <path fill="#e1b577" d="m108 30 15-5 8-7 19-2 4-6 25-1 5 8-21-3-5 6-23 3zm94-3 12-5 25 3 5 5-27-3-13 4z"/>
+      <path fill="#294d53" d="m0 40 81-7 65 12 71 3 58-8 28 1 52-9 45 2v39H0Z"/>
+      <path fill="#efb86f" d="M0 48l97 5 33 5 51-1 89-5 43 3 87-9v35H0Z"/>
+      <path fill="url(#water)" d="m0 55 140 5 72-1 78-1 110-5v47H0z"/>
+      <path stroke="#a4ede0" stroke-width="2" fill="none" d="m0 55 140 5 72-1 78-1 110-5M208 84h42m-37 6h22M45 76h74m206-4h48"/>
     </g>
+    <g id="school"><path fill="#ddf6da" d="M0 0q10-9 22 0-12 8-22 0l-9 5 1-10Z"/>
+      <path fill="#8bcfbd" d="M0 0q10-9 22 0H0Z"/><circle fill="#0a3743" cx="17" cy="-.7" r="1.4"/></g>
     <g id="tree">
       <path d="M-2 0v-25h4V0" fill="#513a31"/>
       <path fill="#15564e" d="M-13-7q-8-8 2-13-1-9 7-10 5-13 12 0 12 3 8 13 7 10-3 12z"/>
@@ -40,14 +42,12 @@
     </g>
   </defs>
   <use href="#lake"/>
-  <g transform="translate(205 57) rotate(-7)">
-    <path stroke="#d49161" stroke-width="4" fill="none" d="M-97-10 65-29l23 15-174 12zm21-11 146-18 9 13m-102-2v15m43-23v18"/>
-    <path fill="#995038" d="m-104-6 215-5-1 20-30 1-15 23H3L-9 12l-92 2z"/>
-    <path fill="#e8975f" d="m-103-4 212-4v12l-210 5z"/>
-    <path fill="#0d3546" d="m5 12 59-1-10 17H14z"/>
-    <path stroke="#bd6544" stroke-width="5" d="M34 9v21"/>
-    <use href="#wheel" x="-68" y="-6"/><use href="#wheel" x="73" y="-10"/>
-  </g>
+  <path fill="#573e34" d="m142 91 25-9 18-9 6-14-11-16-22-5-13-14-20-6-19-1 19-4 22 5 3-13 3 16 12 12 16 3-4-16 11 19 10 11 3-20-8-14 12 11 4 20 19-16 9-21-1 19 17-12 22-7-19 13-8 8-17 6-19 21 16-2 20-14-11 15-27 8 8 15 20 10-37-7-26 11 9-9z"/>
+  <path fill="#c68652" d="m180 82 15-13 1-13-14-17 18 12 5-8 23-13-21 20-6 18 12 11-15-6zm-57-69 23 6 14 17-18-15zm108 19 20-15 15-4-15 6z"/>
+  <use href="#school" x="213" y="48"/><use href="#school" x="248" y="37"/>
+  <use href="#school" x="269" y="54"/><use href="#school" x="296" y="43"/>
+  <use href="#school" x="223" y="66"/><use href="#school" x="253" y="64"/>
+  <use href="#school" x="301" y="61"/>
   <g transform="translate(0 100)">
     <use href="#lake"/>
     <path fill="#62938e" d="m145 46 41-10 23-23 19 21 40 7 46-22-11 31 7 27-38-18-21 12-55 3 13-21"/>
@@ -78,15 +78,16 @@
   </g>
   <g transform="translate(0 400)">
     <use href="#shore"/>
-    <path fill="#c88952" d="m0 49 186 13-130 24L0 99m400-60L253 60l147 38"/>
-    <use href="#tree" x="63" y="66"/><use href="#tree" x="350" y="62"/>
+    <path fill="#eabc7c" d="m0 71 43 5 37 11 60 1 50-9 28-13 6-8 7 14 45 12 58-8 66-19v43H0Z"/>
+    <path fill="#ffdfa1" d="M0 72l52 7 36 10 43 1 44-6 40-16 9-10-3 12-38 16-53 7-48-1Z"/>
+    <use href="#tree" x="28" y="88"/><use href="#tree" x="381" y="83"/>
   </g>
   <g transform="translate(0 500)">
     <use href="#shore"/>
-    <path fill="#c58b5b" d="m0 46 400 50v4H0"/>
-    <path stroke="#424755" fill="none" stroke-width="24" d="M-8 55Q151 77 91 119"/>
-    <path stroke="#ffdd87" fill="none" stroke-dasharray="14 6" stroke-width="2" d="M-8 55Q151 77 91 119"/>
-    <use href="#tree" x="154" y="77"/>
+    <path fill="#c58b5b" d="M0 62l102 11 83-7 75 5 107-16 33 5v40H0Z"/>
+    <path fill="#edd3a4" d="M0 80l136 1 75-4 189-6v24l-150-5-122 6-128-1z"/>
+    <path fill="none" stroke="#b69b80" stroke-width="2" d="M0 87l117 2 181-8 102-2M0 93l109 2 228-11 63 2"/>
+    <use href="#tree" x="63" y="79"/><use href="#tree" x="353" y="76"/>
     <path fill="#f5d157" d="m186 81v-15l23-2 10-13h28l14 13 18 4v13z"/>
     <path fill="#154450" d="m216 64 6-10h23l10 10z"/>
     <use href="#wheel" transform="translate(205 80) scale(.55)"/><use href="#wheel" transform="translate(261 80) scale(.55)"/>

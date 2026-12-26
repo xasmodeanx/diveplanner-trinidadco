@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { check } = require('../src/clearance.js');
 const route = require('../src/itinerary.js').sample;
-const base = { altitude:['4858','ft'], depth:['45','ft'], duration:['30','min'], oxygen:['21','%'],
+const base = { altitude:['6178','ft'], depth:['45','ft'], duration:['30','min'], oxygen:['21','%'],
   start:['140','bar'], turn:['85','bar'], reserve:['50','bar'] };
 const diver = (waterL=12, litresMin=18) => ({
   title:'A', diver:{ tank:{waterL}, rate:{litresMin}, startBar:140 },
@@ -36,7 +36,7 @@ test('JB-199 full-depth NDL and direct ascent failure between timed points', () 
 test('JB-200 independently integrated turn and reserve across the entire team', () => {
   const pass=plan({},route,[diver()]);
   assert.equal(pass.turnAt,15);
-  assert.ok(Math.abs(pass.ends[0]-(140-18*(.85*30+.0980665*292.608)/12)) < 1e-6);
+  assert.ok(Math.abs(pass.ends[0]-(140-18*(.81*30+.0980665*292.608)/12)) < 1e-6);
   assert.equal(plan({},route,[diver(),diver(10)]).key,'reserve');
   assert.equal(plan({turn:['100','bar']},route,[diver()]).key,'turn');
   assert.equal(plan({},null,[diver()]).key,'reserve');
